@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import { installGrabObservation, assertGrabObservation } from './lib/motion-observation.mjs';
+import { queueFinalRelease, acquireFinalInertia, installInertiaObservation } from './lib/motion-inertia.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const source = readFileSync(join(root, 'docs/core/templates/motion.ts'), 'utf8');
@@ -27,9 +28,34 @@ const { chromium } = req('playwright-core');
 const scratch = join(os.homedir(), '.hermes/cache/scratch');
 mkdirSync(scratch, { recursive: true });
 const work = mkdtempSync(join(scratch, 'motion-run-'));
+const failureEvidence = { result: 'INCOMPLETE', preparationAttempts: [], pages: [] };
+process.on('uncaughtExceptionMonitor', error => {
+  failureEvidence.result = 'FAIL';
+  failureEvidence.error = String(error);
+  writeFileSync(join(work, 'diagnostics.json'), JSON.stringify(failureEvidence, null, 2));
+  console.error('Failure diagnostics:', join(work, 'diagnostics.json'));
+});
 const fixtures = join(root, 'docs/research/design-agent-upgrade/rollout/motion-pilot');
 writeFileSync(join(work, 'motion.ts'), source);
-writeFileSync(join(work, 'fixture.ts'), readFileSync(join(fixtures, 'fixture.ts'), 'utf8').replace('../../../../core/templates/motion', './motion'));
+// Read-only engine diagnostics in the disposable bundle; original fixture stays unchanged.
+const fixtureSource = readFileSync(join(fixtures, 'fixture.ts'), 'utf8');
+assert.ok(fixtureSource.includes('onRelease() { releases++ }'));
+writeFileSync(join(work, 'fixture.ts'), fixtureSource
+  .replace('../../../../core/templates/motion', './motion')
+  .replace('onRelease() { releases++ }', 'onRelease() { releases++; motionReleases.push(readMotionState()) }') + `
+const motionReleases: ReturnType<typeof readMotionState>[] = [];
+function readMotionState() {
+  const d = handle?.draggable;
+  return { ...snapshot(), velocity: d?.velocity, velocityTime: d?.velocityTime,
+    velocityStack: d ? [...d.velocityStack] : [], destX: d?.destX,
+    reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    animations: d ? Object.values(d.animate.animations).map(a => ({
+      paused: a.paused, duration: a.duration, currentTime: a.currentTime,
+    })) : [],
+  };
+}
+Object.assign(window, { motionDiagnostics: { state: readMotionState, releases: motionReleases } });
+`);
 const versions = Object.fromEntries(['animejs', 'typescript', 'esbuild', 'playwright-core'].map(name => [name, JSON.parse(readFileSync(join(deps, 'node_modules', name, 'package.json'))).version]));
 const options = {
   strict: true, noEmit: true, skipLibCheck: false,
@@ -75,11 +101,23 @@ const server = createServer((request, response) => {
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 let browser;
+let page;
 const errors = [];
+const collectDiagnostics = async () => {
+  if (page && !page.isClosed()) {
+    const value = await page.evaluate(() => window.motionDiagnostics ? ({
+      events: window.motionInertia?.events ?? [],
+      releases: window.motionDiagnostics.releases,
+      state: window.motionDiagnostics.state(),
+      acquisition: window.motionInertia?.read() ?? null,
+    }) : null);
+    if (value) failureEvidence.pages.push(value);
+  }
+};
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.MOTION_BROWSER });
   receipt.browserVersion = browser.version();
-  const page = await browser.newPage({ viewport: { width: 1200, height: 650 } });
+  page = await browser.newPage({ viewport: { width: 1200, height: 650 } });
   page.on('pageerror', error => errors.push(String(error)));
   const url = `http://127.0.0.1:${server.address().port}`;
   const sample = async label => {
@@ -89,10 +127,12 @@ try {
   };
   const shot = label => page.screenshot({ path: join(work, `${label}.png`) });
   const load = async reducedMotion => {
+    await collectDiagnostics();
     await page.emulateMedia({ reducedMotion });
     await page.goto(url);
     await page.waitForFunction(() => window.pilot);
     await page.evaluate(installGrabObservation);
+    await page.evaluate(installInertiaObservation);
   };
   const latency = Number(process.argv.find(arg => arg.startsWith('--observation-latency='))?.split('=')[1] ?? 0);
   assert.ok(latency === 0 || latency === 80, 'observation latency must be 0 or controlled 80ms');
@@ -216,10 +256,26 @@ try {
   });
   assert.equal(touchPrevented, false, 'destroy must remove engine touch-prevention listeners during a live drag');
   receipt.touchPreventedAfterDestroy = touchPrevented;
-  await load('no-preference'); await drag(); await page.mouse.up();
-  const moving = await sample('destroy-inertia-before');
+  const acquisition = await acquireFinalInertia(async attempt => {
+    await load('no-preference');
+    const { box } = await grab();
+    for (let i = 1; i <= 4; i++) {
+      await page.mouse.move(box.x + 23 + i * 22, box.y + 31);
+      await page.waitForTimeout(18);
+    }
+    const id = await page.evaluate(() => window.motionInertia.arm());
+    await queueFinalRelease(page.mouse, box.x + 23 + 5 * 22, box.y + 31);
+    await page.waitForFunction(() => window.motionInertia.read().done, null, { timeout: 2000 });
+    const value = await page.evaluate(() => window.motionInertia.read());
+    assert.equal(value.id, id);
+    console.log('Final inertia preparation:', JSON.stringify({ attempt, ...value }));
+    return value;
+  }, failureEvidence.preparationAttempts);
+  receipt.finalInertia = failureEvidence.preparationAttempts;
+  const moving = acquisition.moving;
+  receipt.samples['destroy-inertia-before'] = moving;
   assert.equal(moving.inertiaPaused, false);
-  const disposed = await page.evaluate(() => window.pilot.destroy());
+  const disposed = acquisition.disposed;
   receipt.samples['destroy-inertia-disposed'] = disposed;
   assert.equal(disposed.adds, disposed.removes);
   const afterInertia = await stable('destroy-inertia-cleanup', 450);
@@ -237,6 +293,11 @@ try {
 } catch (error) {
   receipt.result = 'FAIL'; receipt.error = String(error); throw error;
 } finally {
+  try { await collectDiagnostics(); }
+  catch (error) { failureEvidence.collectionError = String(error); }
+  failureEvidence.result = receipt.result;
+  if (receipt.error) failureEvidence.error = receipt.error;
+  writeFileSync(join(work, 'diagnostics.json'), JSON.stringify(failureEvidence, null, 2));
   receipt.errors = errors;
   writeFileSync(join(work, 'receipt.json'), JSON.stringify(receipt, null, 2));
   console.log('Receipt:', join(work, 'receipt.json'));

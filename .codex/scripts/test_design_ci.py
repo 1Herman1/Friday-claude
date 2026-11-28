@@ -9,8 +9,9 @@ ACTIONS = (
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
     'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
     'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0',
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
 )
-OWNED_EXPORT = 'printf \'TMPDIR=%s\\nMOTION_DEPS=%s\\nPLAYWRIGHT_BROWSERS_PATH=%s\\n\' "$TMPDIR" "$MOTION_DEPS" "$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"'
+OWNED_EXPORT = 'printf \'TMPDIR=%s\\nTMP=%s\\nTEMP=%s\\nMOTION_DEPS=%s\\nPLAYWRIGHT_BROWSERS_PATH=%s\\nMOTION_EVIDENCE=%s\\n\' "$TMPDIR" "$TMPDIR" "$TMPDIR" "$MOTION_DEPS" "$PLAYWRIGHT_BROWSERS_PATH" "$TMPDIR/motion-evidence" >> "$GITHUB_ENV"'
 OWNED_STEP = (
     '      - name: Owned temporary directory\n'
     '        env:\n'
@@ -19,6 +20,7 @@ OWNED_STEP = (
     '          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/design-ci-owned/browsers\n'
     '        run: |\n'
     '          mkdir -p "$TMPDIR" "$HOME/.hermes/cache/scratch"\n'
+    '          touch "$TMPDIR/motion-start"\n'
     f'          {OWNED_EXPORT}\n'
 )
 COMMANDS = (
@@ -27,7 +29,7 @@ COMMANDS = (
     'python .codex/scripts/selftest.py',
     'python .codex/scripts/sync-roles.py',
     "python -m unittest discover -s .codex/scripts -p 'test_*.py' -v",
-    'node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs',
+    'node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs .codex/scripts/test-motion-inertia.mjs',
     'mkdir -p "$MOTION_DEPS"',
     f'cp {PILOT}/dependencies.package.json "$MOTION_DEPS/package.json"',
     f'cp {PILOT}/dependencies.lock.json "$MOTION_DEPS/package-lock.json"',
@@ -39,18 +41,23 @@ COMMANDS = (
 )
 
 
+ARTIFACT_STEPS = '      - name: Collect bounded motion JSON evidence\n        if: ${{ always() }}\n        run: |\n          if [[ -z "${MOTION_EVIDENCE:-}" || ! -f "$TMPDIR/motion-start" ]]; then\n            printf \'::warning::Motion evidence directory was not initialized; no receipt available.\\n\'\n            exit 0\n          fi\n          receipts=0\n          for run in "$HOME"/.hermes/cache/scratch/motion-run-*; do\n            [[ -d "$run" && ! -L "$run" ]] || continue\n            for name in receipt.json diagnostics.json; do\n              file="$run/$name"\n              if [[ -f "$file" && ! -L "$file" && "$file" -nt "$TMPDIR/motion-start" ]]; then\n                destination="$MOTION_EVIDENCE/$(basename "$run")"\n                mkdir -p "$destination"\n                cp -- "$file" "$destination/$name"\n                if [[ "$name" == receipt.json ]]; then receipts=$((receipts + 1)); fi\n              fi\n            done\n          done\n          if [[ "$receipts" == 0 ]]; then\n            printf \'::warning::No fresh motion receipt.json (diagnostics may exist); primary test status is unchanged.\\n\'\n          fi\n      - name: Upload bounded motion JSON evidence\n        if: ${{ always() && env.MOTION_EVIDENCE != \'\' }}\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n        with:\n          name: motion-json-evidence\n          path: |\n            ${{ env.MOTION_EVIDENCE }}/motion-run-*/receipt.json\n            ${{ env.MOTION_EVIDENCE }}/motion-run-*/diagnostics.json\n          if-no-files-found: warn\n          retention-days: 3\n          include-hidden-files: false\n          overwrite: false\n'
+
 def contract_errors(text):
     """Text guards only, not YAML or Actions expression/runtime validation."""
     errors = []
     job_env = re.search(r'(?m)^    env:\n((?:      [^\n]*\n)+)', text)
     if job_env and re.search(r'\$\{\{\s*runner\s*[.\[]', job_env.group(1)):
         errors.append('runner context is unavailable in jobs.<job_id>.env')
+    if text.count(ARTIFACT_STEPS) != 1:
+        errors.append('exact bounded always-run artifact evidence steps required')
+    guarded_text = text.replace(ARTIFACT_STEPS, '')
     for forbidden in (
         r'(?i)secrets\s*[.\[]', r'continue-on-error\s*:', r'(?m)^\s*if\s*:',
         r'\|\|', r'pull_request', r'(?m)^\s*(?:environment|inputs|token)\s*:',
         r'--apply', r'upload-artifact', r'write-all',
     ):
-        if re.search(forbidden, text):
+        if re.search(forbidden, guarded_text):
             errors.append('forbidden construct: ' + forbidden)
     permissions = re.findall(r'(?m)^[ \t]*permissions\s*:.*$', text)
     block = re.search(r'(?m)^permissions:\n((?:  [^\n]*\n)+)', text)
@@ -134,6 +141,22 @@ class DesignCIContractTests(unittest.TestCase):
     def test_workflow_contract(self):
         self.assertEqual(contract_errors(WORKFLOW.read_text()), [])
 
+    def test_rejects_missing_inertia_unit_command(self):
+        text = WORKFLOW.read_text()
+        self.assertIn(' .codex/scripts/test-motion-inertia.mjs', text)
+        self.assertTrue(contract_errors(text.replace(' .codex/scripts/test-motion-inertia.mjs', '')))
+
+    def test_rejects_missing_or_broadened_failure_artifacts(self):
+        text = WORKFLOW.read_text()
+        self.assertIn(ARTIFACT_STEPS, text)
+        for old, new in ((ARTIFACT_STEPS, ''), ('if: ${{ always() }}', 'if: failure()'),
+                         ('/motion-run-*/receipt.json', '/**'),
+                         ('/motion-run-*/diagnostics.json', '/**/*.png'),
+                         ('retention-days: 3', 'retention-days: 90'),
+                         ('if-no-files-found: warn', 'if-no-files-found: ignore')):
+            with self.subTest(mutation=old):
+                self.assertTrue(contract_errors(text.replace(old, new)))
+
     def test_rejects_unsafe_mutations(self):
         text = WORKFLOW.read_text()
         mutations = {
@@ -163,7 +186,7 @@ class DesignCIContractTests(unittest.TestCase):
             'python .codex/scripts/selftest.py',
             'python .codex/scripts/sync-roles.py',
             "python -m unittest discover -s .codex/scripts -p 'test_*.py' -v",
-            'node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs',
+            'node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs .codex/scripts/test-motion-inertia.mjs',
             'node .codex/scripts/test-motion-template.mjs --integration',
             'node "$MOTION_DEPS/node_modules/playwright-core/cli.js" install --with-deps chromium',
         ):

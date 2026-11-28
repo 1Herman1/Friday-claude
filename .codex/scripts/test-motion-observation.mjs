@@ -50,7 +50,7 @@ for (const scenario of ['latency', 'dom-jump', 'default-input', 'queued-input'])
   mkdirSync(join(work, '.codex/scripts/lib'), { recursive: true });
   mkdirSync(join(work, 'docs/core/templates'), { recursive: true });
   mkdirSync(join(work, 'docs/research/design-agent-upgrade/rollout/motion-pilot'), { recursive: true });
-  for (const path of ['.codex/scripts/lib/motion-observation.mjs', 'docs/core/templates/motion.ts',
+  for (const path of ['.codex/scripts/lib/motion-observation.mjs', '.codex/scripts/lib/motion-inertia.mjs', 'docs/core/templates/motion.ts',
     ...['fixture.ts', 'fixture.html'].map(f => 'docs/research/design-agent-upgrade/rollout/motion-pilot/' + f)]) {
     writeFileSync(join(work, path), readFileSync(join(root, path)));
   }

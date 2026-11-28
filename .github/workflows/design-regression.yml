@@ -49,7 +49,8 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/design-ci-owned/browsers
         run: |
           mkdir -p "$TMPDIR" "$HOME/.hermes/cache/scratch"
-          printf 'TMPDIR=%s\nMOTION_DEPS=%s\nPLAYWRIGHT_BROWSERS_PATH=%s\n' "$TMPDIR" "$MOTION_DEPS" "$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          touch "$TMPDIR/motion-start"
+          printf 'TMPDIR=%s\nTMP=%s\nTEMP=%s\nMOTION_DEPS=%s\nPLAYWRIGHT_BROWSERS_PATH=%s\nMOTION_EVIDENCE=%s\n' "$TMPDIR" "$TMPDIR" "$TMPDIR" "$MOTION_DEPS" "$PLAYWRIGHT_BROWSERS_PATH" "$TMPDIR/motion-evidence" >> "$GITHUB_ENV"
       - name: Selftest and readonly role sync
         run: |
           python .codex/scripts/selftest.py
@@ -69,6 +70,41 @@ jobs:
           test -x "$MOTION_BROWSER"
           printf 'MOTION_BROWSER=%s\n' "$MOTION_BROWSER" >> "$GITHUB_ENV"
       - name: Explicit Node regression suites including real observation regressions
-        run: node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs
+        run: node --test .codex/scripts/test-design-lint.mjs .codex/scripts/test-design-library.mjs .codex/scripts/test-motion-dependency-isolation.mjs .codex/scripts/test-motion-observation.mjs .codex/scripts/test-motion-inertia.mjs
       - name: Strict TypeScript, SSR and real headless motion replay
         run: node .codex/scripts/test-motion-template.mjs --integration
+      - name: Collect bounded motion JSON evidence
+        if: ${{ always() }}
+        run: |
+          if [[ -z "${MOTION_EVIDENCE:-}" || ! -f "$TMPDIR/motion-start" ]]; then
+            printf '::warning::Motion evidence directory was not initialized; no receipt available.\n'
+            exit 0
+          fi
+          receipts=0
+          for run in "$HOME"/.hermes/cache/scratch/motion-run-*; do
+            [[ -d "$run" && ! -L "$run" ]] || continue
+            for name in receipt.json diagnostics.json; do
+              file="$run/$name"
+              if [[ -f "$file" && ! -L "$file" && "$file" -nt "$TMPDIR/motion-start" ]]; then
+                destination="$MOTION_EVIDENCE/$(basename "$run")"
+                mkdir -p "$destination"
+                cp -- "$file" "$destination/$name"
+                if [[ "$name" == receipt.json ]]; then receipts=$((receipts + 1)); fi
+              fi
+            done
+          done
+          if [[ "$receipts" == 0 ]]; then
+            printf '::warning::No fresh motion receipt.json (diagnostics may exist); primary test status is unchanged.\n'
+          fi
+      - name: Upload bounded motion JSON evidence
+        if: ${{ always() && env.MOTION_EVIDENCE != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: motion-json-evidence
+          path: |
+            ${{ env.MOTION_EVIDENCE }}/motion-run-*/receipt.json
+            ${{ env.MOTION_EVIDENCE }}/motion-run-*/diagnostics.json
+          if-no-files-found: warn
+          retention-days: 3
+          include-hidden-files: false
+          overwrite: false
