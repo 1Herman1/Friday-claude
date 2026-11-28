@@ -1,0 +1,13 @@
+# R8 — source routing and bounded runtime acceptance
+
+Published commit `be14f8ec6a35f87889d6aa8becbc729343ba5489`, tree `ba469214a70b8dc6588738afdead5addc6a0d7f8`: exactly14 own paths (11 implementation +3 progress metadata), built from HEAD + owned insertions, not whole foreign-dirty working files. Working before/after transformations, all unrelated TOML fields/prose and semantic index preservation independently checked. Existing46 registered roles remain; no extra department/agent.
+
+Main CODEX invocation → registry/MD/parsed TOML → `docs/core/code-video-handoff.md` → complete accepted R7 recipe is reachable. LIVE_UI remains CSS/anime wrapper; explicit CODE_VIDEO routes through existing media-generator/motion-curator and actual renderer/brand-guard; NEURAL_MEDIA keeps the published readiness/rights/budget route. Generic video/auth failure does not silently fall back to Remotion. Figma/Canva remain gated and not connected. No provider/image default replaced.
+
+Local independent admission:124Python/93Node/selftest/read-only sync PASS;19 negative mutations and2 extra boundaries rejected. Actual Hermes-adapted complete-role load plus one native Remotion MP4, ffprobe/full decode and independent brand/design review verified. This proves the bounded adapted workflow, not native Codex IDE activation/auth/hot reload or general semantic enforcement. Private utility branding only; client-brand acceptance not applicable, owner approval for production/scale remains separate. Playback115/180 drops retained, not smoothness proof.
+
+Actual dedicated [run46165120570](https://github.com/1Herman1/Friday-claude/actions/runs/46165120570) SUCCESS on exact published SHA:124Python/93Node/strictTS/SSR/motion, every step passed. Coordinator downloaded artifact15271606787 and checked ZIP/parsed18JSON:9receipts =6PASS +3expected-negativeFAIL. All positive receipts contain live four-phase progress and same-page restored preference history. ZIP SHA256 `8fc206cec12e28e534fbe1d0ac38ed54409bff4bc715335ba5d0750cbd3b51d9`. Durable private readback `/Users/germanbryzgalov/.hermes/cache/scratch/r8-publication-x6h1l22w/linux-ci-46165120570`.
+
+Independent report: `followup-09-specialized-independent-review.md`. The initial successful reviewer batch inherited GIT_OPTIONAL_LOCKS=0; preserved as non-admission evidence. The fully scrubbed fresh admitted batch passed separately. No failure was erased, no source fix was performed by reviewer.
+
+R8 is COMPLETE for source routes and bounded Hermes execution only. R4 native IDE and R6 design-tool pilots remain blocked. R9 Herdr is a separate execution-host pilot, not a new coordinator or sandbox; not yet accepted.

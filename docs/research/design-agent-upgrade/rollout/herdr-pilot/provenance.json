@@ -1,0 +1,202 @@
+{
+  "result": "PARTIAL_NATIVE_START_BLOCKED",
+  "observed_at_utc": "2026-11-28T16:41:32.392462+00:00",
+  "repo_base": "be14f8ec6a35f87889d6aa8becbc729343ba5489",
+  "host": {
+    "os": "macOS 15.6",
+    "architecture": "arm64",
+    "python": "3.14.9 (main, Oct 21 2026, 17:47:42) [Clang 23.1.3 ]",
+    "python_executable": "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+  },
+  "upstream": {
+    "repository": "https://github.com/herdrdev/herdr-core",
+    "initial_pin": "c0a21b938794657b4a1a02325d220c349630ef8d",
+    "release_tag": "v0.1.22",
+    "release_commit": "6e2984629fcd600b0165f69b2e5b0bda5985ec1c",
+    "release_commit_lookup": "https://api.github.com/repos/herdrdev/herdr-core/git/ref/tags/v0.1.22",
+    "license": "Apache-2.0",
+    "root_NOTICE_present": false
+  },
+  "downloads": [
+    {
+      "url": "https://releases.herdr.dev/core/install.sh",
+      "bytes": 5385,
+      "sha256": "9d29a920d796d11b00fde9ab0958b616179d88acc25edf0fde8b574bde0227d2"
+    },
+    {
+      "url": "https://releases.herdr.dev/core/latest.json",
+      "bytes": 1632,
+      "sha256": "9779fcb2274e002151d525063136b3c7bb9dee2a094826ed4e57a1fca65b3a7b"
+    },
+    {
+      "url": "https://releases.herdr.dev/core/0.1.22/herdr-core-macos-aarch64.tar.gz",
+      "bytes": 5404856,
+      "sha256": "90798daadefa8d126b90ef0bcdbe9c7dda9c6cfbf011a247065ab5da348f350e"
+    },
+    {
+      "url": "https://codeload.github.com/herdrdev/herdr-core/tar.gz/6e2984629fcd600b0165f69b2e5b0bda5985ec1c",
+      "bytes": 584102,
+      "sha256": "4dc68886784e1f8e6ad2860387c6f039f60d12b4be3d4e526ad0904f957a4f32"
+    },
+    {
+      "url": "https://codeload.github.com/herdrdev/herdr-core/tar.gz/c0a21b938794657b4a1a02325d220c349630ef8d",
+      "bytes": 620135,
+      "sha256": "375286d755b80fa099152711f6df9a91dcefd8ce4c79fd419b184706fc716b37"
+    }
+  ],
+  "native_version": {
+    "argv": [
+      "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/prefix/herdr-core",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "hc 0.1.22\n",
+    "stderr": ""
+  },
+  "signing": {
+    "strict_bundle_verification_exit": 0,
+    "identifier": "dev.herdr.core",
+    "team": "2W9652Q7QR",
+    "authority": "Developer ID Application: Herdr, Inc. (2W9652Q7QR)",
+    "notarization_checked": false,
+    "manifest_independently_signed": false
+  },
+  "runtime": {
+    "private_prefix": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw",
+    "env_allowlist": {
+      "PATH": "/usr/bin:/bin",
+      "HOME": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/home",
+      "SHELL": "/bin/sh",
+      "XDG_CONFIG_HOME": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/config",
+      "XDG_STATE_HOME": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/state",
+      "XDG_CACHE_HOME": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/cache",
+      "XDG_RUNTIME_DIR": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/run",
+      "HC_SESSION": "r9",
+      "HC_SOCKET": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/c.sock",
+      "TMPDIR": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/tmp",
+      "TMP": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/tmp",
+      "TEMP": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/tmp"
+    },
+    "core_started": false,
+    "terminals_created": 0,
+    "actual_terminal_ids": []
+  },
+  "offline_fixture_receipt": {
+    "transport": "local Python subprocess, NOT Herdr",
+    "input_sha256": "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+    "deliveries": [
+      {
+        "delivery": 1,
+        "pid": 82157,
+        "argv": [
+          "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+          "-I",
+          "-B",
+          "/Users/germanbryzgalov/Friday-claude/docs/research/design-agent-upgrade/rollout/herdr-pilot/adapter.py",
+          "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/delivery.sqlite",
+          "r9-offline-01",
+          "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "done"
+        ],
+        "exit": 0,
+        "receipt": {
+          "revision": "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "state": "done",
+          "attempts": 1,
+          "deliveries": 1,
+          "job_id": "r9-offline-01"
+        },
+        "stderr": ""
+      },
+      {
+        "delivery": 2,
+        "pid": 82158,
+        "argv": [
+          "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+          "-I",
+          "-B",
+          "/Users/germanbryzgalov/Friday-claude/docs/research/design-agent-upgrade/rollout/herdr-pilot/adapter.py",
+          "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/delivery.sqlite",
+          "r9-offline-01",
+          "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "done"
+        ],
+        "exit": 0,
+        "receipt": {
+          "revision": "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "state": "done",
+          "attempts": 1,
+          "deliveries": 2,
+          "job_id": "r9-offline-01"
+        },
+        "stderr": ""
+      }
+    ],
+    "ledger": {
+      "jobs": 1,
+      "effects": 1,
+      "rows": [
+        [
+          "r9-offline-01",
+          "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "done",
+          1,
+          2
+        ]
+      ],
+      "events": [
+        [
+          "r9-offline-01",
+          "04a58ec822b244fce1f535278ecfe251bb517ee7a4aadff7089db465bac0df00",
+          "fixture-completed"
+        ]
+      ]
+    }
+  },
+  "cleanup": {
+    "prefix_processes": [],
+    "sockets": [],
+    "core_started": false,
+    "native_terminals_created": 0,
+    "delivery_pids": [
+      82157,
+      82158
+    ]
+  },
+  "guards": {
+    "baseline": {
+      "head": "be14f8ec6a35f87889d6aa8becbc729343ba5489",
+      "ref": "refs/heads/claude/greeting-nnz368",
+      "index": "824c23073b08059c926dbff29c86ffd19b1084eac692620858607c2a8a74f4f4",
+      "config": "528dd8f32b23aa5182e68303045fd999c82b92fe79e9031ecedf5a1f20092a6c"
+    },
+    "after": {
+      "head": "be14f8ec6a35f87889d6aa8becbc729343ba5489",
+      "ref": "refs/heads/claude/greeting-nnz368",
+      "index": "824c23073b08059c926dbff29c86ffd19b1084eac692620858607c2a8a74f4f4",
+      "config": "528dd8f32b23aa5182e68303045fd999c82b92fe79e9031ecedf5a1f20092a6c"
+    },
+    "tracked_working_byte_changes": [
+      "docs/research/design-agent-upgrade/rollout/FOLLOWUP-PLAN.md"
+    ]
+  },
+  "evidence_private": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw",
+  "binary": {
+    "path": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw/prefix/herdr-core",
+    "sha256": "b2659aed26da796b31d95c0a3de8a2b7e9df7f6a11ce627b10adce37583a6386",
+    "bytes": 6603232
+  },
+  "source_files": {
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "README.md": "653a715bb8992ed4ca268db46144a5a71c5834ce5f7b301b2d1a395603dc6448",
+    "docs/security.md": "4de5d627265e2f9e428d690dad9dc102a2a627dd2fc4d22b11d94c0bf1364c2f",
+    "docs/commands.md": "233d0086efd26420e0f1aae20c780bfef032397e2d6ad0817999faea44c6122a",
+    "docs/templates.md": "a92bfeeb6047199029fdae1cd2593458d946a548ed3a27e42797db5e507da5f0",
+    "schema/hc.openrpc.json": "e4f018b6b7b11f9b18a1a6bc8d6fb48c89d57e67c930f11bca8da6a068abeeb4",
+    "crates/herdr-core/src/paths.rs": "b2a0f3b10d4fcae8d19e6d068b08c63226ebf0b8903ec6c36194b1d48da9e781",
+    "crates/herdr-core/src/client.rs": "9c1f3e9d2c38bb710cbcd4f2329f0f46d0346cd7011c4cf8acc7e5223aeb2683",
+    "crates/herdr-core/src/cli.rs": "737abc81a83bc44e33b4536ffcdf4fd2d88da7ea6689971a9c0ce8e95ede96dd",
+    "crates/herdr-core/src/platform/mod.rs": "697b0db597abc27672bb3b99c431cdd9a40a7de0f9d1e27bce208e5760c683c2",
+    "crates/herdr-core/src/platform/macos_launchd.rs": "804c17c5432d465c87a361c12363ecd00816efda7f757a4c2d33a0a39460bd01"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "status": "PARTIAL_NATIVE_BLOCKED",
+  "base": "be14f8ec6a35f87889d6aa8becbc729343ba5489",
+  "frozen_at_utc": "2026-11-28T16:43:32.929785+00:00",
+  "owned_files": {
+    "docs/research/design-agent-upgrade/rollout/herdr-pilot/adapter.py": "894f8b362037c997b9bd091734434ed2e1bcde44875543329cff602c7130cc91",
+    "docs/research/design-agent-upgrade/rollout/herdr-pilot/test_adapter.py": "c131defab0b00d1602fc66bb1fc04f76d4be35a22696c020eca098c8bb2d8754",
+    "docs/research/design-agent-upgrade/rollout/herdr-pilot/README.md": "d2a62a0fd66d55c705a29ad6e9b2860804fc0807b86a1ab87b24bbc20bc53205",
+    "docs/research/design-agent-upgrade/rollout/herdr-pilot/provenance.json": "d12f121c76fe22e8710f19c3ada79744b4b1c4491afeec1844df18e75b2f3373",
+    "docs/research/design-agent-upgrade/rollout/followup-10-herdr.md": "cbc31f288002c8ad4414bd07d1f3e507242a2266ffcceed90fa7ecf9b559f109"
+  },
+  "private_evidence": "/Users/germanbryzgalov/.hermes/cache/scratch/r9-herdr-4tid44cw",
+  "evidence_sha256": {
+    "tdd-01-green.txt": "195c79827001d73c00103c633d1bfdb3915df6f95832d837ca2317478bd084c7",
+    "tdd-01-red.txt": "dd03081f53a2b7989c304b89beaef06b90c31be1b70dd8f98aaa683d7864bf6d",
+    "tdd-02-green.txt": "551d89759ef2859e3b86bcc724f0e93d154682f6853a60de054e008b7e5bf642",
+    "tdd-02-red.txt": "307f8f6b1bb50f082386d3c7d70b3c4da03267658578b75c4a62b352b1681483",
+    "tdd-03-green.txt": "5b2bfbaedea204c35cdb46cb3f7b427852ae3a85079b0f2a0e2ca844a2179ee1",
+    "tdd-03-red.txt": "3355ce7e087d0e4e17aa07179902cd8bbd1de0f10115470ffe710ac5eaa0730d",
+    "tdd-04-green.txt": "3475cc2a28b6186415e3281bd8c199fa6d0d4e9b8c54ed95da64161a01ca2b22",
+    "tdd-04-red.txt": "45d3ff6a1717bf62115daf79a4c6305bafd1bf545f733ab2c075f4631b7262bf",
+    "tdd-05-green.txt": "8493ef9316f0ed7a4ba833b3dc08c72763ddb4db33b7e84266abe89802019f69",
+    "tdd-05-red.txt": "c78e11db31f0cda2166a30626e77a12578269f63f90047a6441f9776c9bdb036"
+  },
+  "tests": {
+    "final_command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-I",
+      "-B",
+      "/Users/germanbryzgalov/Friday-claude/docs/research/design-agent-upgrade/rollout/herdr-pilot/test_adapter.py"
+    ],
+    "tests": 5,
+    "failures": 0,
+    "native_terminals": 0
+  },
+  "cleanup": {
+    "delivery_pids_verified_absent": [
+      82157,
+      82158
+    ],
+    "private_prefix_processes": 0,
+    "private_sockets": 0,
+    "native_core_started": false
+  },
+  "remaining": [
+    "safe native bootstrap",
+    "all native lifecycle/heartbeat/OSC/validator cases",
+    "independent review",
+    "parent admission/publication"
+  ]
+}
