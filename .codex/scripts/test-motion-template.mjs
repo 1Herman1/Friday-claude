@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import { installGrabObservation, assertGrabObservation } from './lib/motion-observation.mjs';
-import { queueFinalRelease, acquireFinalInertia, installInertiaObservation } from './lib/motion-inertia.mjs';
+import { queueFinalRelease, acquireInertia, assertInertiaPhase, installInertiaObservation } from './lib/motion-inertia.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const source = readFileSync(join(root, 'docs/core/templates/motion.ts'), 'utf8');
@@ -54,7 +54,8 @@ function readMotionState() {
     })) : [],
   };
 }
-Object.assign(window, { motionDiagnostics: { state: readMotionState, releases: motionReleases } });
+Object.assign(window, { motionDiagnostics: { state: readMotionState, releases: motionReleases,
+  pageId: crypto.randomUUID(), media: matchMedia('(prefers-reduced-motion: reduce)') } });
 `);
 const versions = Object.fromEntries(['animejs', 'typescript', 'esbuild', 'playwright-core'].map(name => [name, JSON.parse(readFileSync(join(deps, 'node_modules', name, 'package.json'))).version]));
 const options = {
@@ -160,6 +161,31 @@ try {
       await page.waitForTimeout(18);
     }
   };
+  const releaseLive = async (phase, mode = 'observe', expected) => {
+    const baseline = expected ?? await page.evaluate(() => window.motionInertia.context());
+    const attempts = [];
+    (receipt.inertiaPhases ??= {})[phase] = attempts;
+    return acquireInertia(async attempt => {
+      const preparation = { phase, attempt, status: 'started' };
+      failureEvidence.preparationAttempts.push(preparation);
+      assertInertiaPhase(await page.evaluate(() => window.motionInertia.context()), baseline);
+      const { box } = await grab();
+      for (let i = 1; i <= 4; i++) {
+        await page.mouse.move(box.x + 23 + i * 22, box.y + 31);
+        await page.waitForTimeout(18);
+      }
+      if (phase === 'normal') await sample('normal-drag');
+      const id = await page.evaluate(mode => window.motionInertia.arm({ mode }), mode);
+      await queueFinalRelease(page.mouse, box.x + 23 + 5 * 22, box.y + 31);
+      await page.waitForFunction(() => window.motionInertia.read().done, null, { timeout: 2000 });
+      const value = await page.evaluate(() => window.motionInertia.read());
+      // Retain even an unexpected receipt before failing; never retry protocol errors.
+      Object.assign(preparation, value, { status: value.ok ? 'acquired' : 'not-acquired' });
+      console.log('Native inertia preparation:', JSON.stringify({ phase, attempt, ...value }));
+      assert.equal(value.id, id, 'receipt must belong to this native release');
+      return value;
+    }, attempts, { mode, phase: baseline });
+  };
   const stable = async (label, milliseconds = 300) => {
     const a = await sample(label + '-before');
     const trace = await page.evaluate(milliseconds => new Promise(resolve => {
@@ -180,16 +206,16 @@ try {
   };
   await load('no-preference');
   await sample('normal-before'); await shot('before');
-  await drag();
-  const during = await sample('normal-drag');
+  const normal = await releaseLive('normal');
+  const during = receipt.samples['normal-drag'];
   assert.ok(during.x > 100, 'real mouse drag must move DOM');
-  await page.mouse.up();
-  const release = await sample('normal-release');
+  const release = receipt.samples['normal-release'] = normal.release;
   await page.waitForFunction(x => window.pilot.snapshot().x > x + 1, release.x, { timeout: 800 });
   const mid = await sample('normal-mid'); await shot('mid');
   assert.ok(mid.x > release.x + 1, 'normal release must exhibit real temporal inertia');
   const positionBeforeGrab = await sample('interrupt-before');
   const interrupted = await grab();
+  assert.equal(interrupted.observation.before.inertiaPaused, false, 'normal grab must interrupt actual live inertia');
   const positionAfterGrab = await sample('interrupt-after');
   assert.ok(Math.abs(interrupted.observation.after.x - interrupted.observation.before.x) < 30, 'interrupt must start near current visual position');
   await stable('interrupt-held', 100);
@@ -211,8 +237,9 @@ try {
   await stable('reduced-release', 450); await shot('reduced-settled');
   assert.equal((await sample('reduced-count')).releases, 1);
   // Switch preference during normal inertia; no reload, no teleport.
-  await load('no-preference'); await drag(); await page.mouse.up();
-  const dynamicRelease = await sample('preference-release');
+  await load('no-preference');
+  const dynamic = await releaseLive('dynamic');
+  const dynamicRelease = receipt.samples['preference-release'] = dynamic.release;
   await page.waitForFunction(x => window.pilot.snapshot().x > x + 1, dynamicRelease.x, { timeout: 800 });
   await sample('preference-before');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -220,8 +247,9 @@ try {
   await stable('preference-reduced', 450);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await stable('preference-restored-no-replay');
-  await drag(); await page.mouse.up();
-  const restored = await sample('restored-release');
+  const restoredPhase = { ...dynamic.context, preferences: [false, true, false] };
+  const restoredAcquisition = await releaseLive('restored', 'observe', restoredPhase);
+  const restored = receipt.samples['restored-release'] = restoredAcquisition.release;
   await page.waitForFunction(x => window.pilot.snapshot().x > x + 1, restored.x, { timeout: 800 });
   assert.ok((await sample('restored-mid')).x > restored.x + 1, 'normal inertia returns for new gestures');
   // Preference change while held must not disable direct pointer following.
@@ -256,22 +284,9 @@ try {
   });
   assert.equal(touchPrevented, false, 'destroy must remove engine touch-prevention listeners during a live drag');
   receipt.touchPreventedAfterDestroy = touchPrevented;
-  const acquisition = await acquireFinalInertia(async attempt => {
-    await load('no-preference');
-    const { box } = await grab();
-    for (let i = 1; i <= 4; i++) {
-      await page.mouse.move(box.x + 23 + i * 22, box.y + 31);
-      await page.waitForTimeout(18);
-    }
-    const id = await page.evaluate(() => window.motionInertia.arm());
-    await queueFinalRelease(page.mouse, box.x + 23 + 5 * 22, box.y + 31);
-    await page.waitForFunction(() => window.motionInertia.read().done, null, { timeout: 2000 });
-    const value = await page.evaluate(() => window.motionInertia.read());
-    assert.equal(value.id, id);
-    console.log('Final inertia preparation:', JSON.stringify({ attempt, ...value }));
-    return value;
-  }, failureEvidence.preparationAttempts);
-  receipt.finalInertia = failureEvidence.preparationAttempts;
+  await load('no-preference');
+  const acquisition = await releaseLive('final-destroy', 'destroy');
+  receipt.finalInertia = receipt.inertiaPhases['final-destroy'];
   const moving = acquisition.moving;
   receipt.samples['destroy-inertia-before'] = moving;
   assert.equal(moving.inertiaPaused, false);

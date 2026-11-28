@@ -102,7 +102,9 @@ for (const scenario of ['latency', 'dom-jump', 'default-input', 'queued-input'])
     };`);
   }
   writeFileSync(join(work, '.codex/scripts/test-motion-template.mjs'), source);
-  const result = spawnSync(process.execPath, [join(work, '.codex/scripts/test-motion-template.mjs'), '--integration', ...(defaultInput || queuedInput ? [] : ['--observation-latency=80'])], { encoding: 'utf8', timeout: 90000 });
+  const result = spawnSync(process.execPath, [join(work, '.codex/scripts/test-motion-template.mjs'), '--integration', ...(defaultInput || queuedInput ? [] : ['--observation-latency=80'])], { encoding: 'utf8', timeout: 90000,
+    env: Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      !key.startsWith('GIT_') && !['PYTHONPATH', 'NODE_PATH', 'NODEPATH'].includes(key))) });
   writeFileSync(join(work, 'output.log'), result.stdout + result.stderr);
   console.log('Actual browser regression evidence:', work);
   assert.equal(result.error, undefined);
