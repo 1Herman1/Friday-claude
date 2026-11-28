@@ -1,0 +1,45 @@
+import {reserveRun} from './output-guard.mjs';
+import {validateMedia,validateSpec} from './contract.mjs';
+import {nativeCommand,decodeVideo} from './native.mjs';
+import {createRequire} from 'node:module';
+import {join,resolve} from 'node:path';
+import {readFileSync,writeFileSync,realpathSync,statSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const root=process.env.MOTION_ROOT;
+// First side effect: exclusive reservation. No SDK import or subprocess before this guard.
+const {out}=reserveRun(process.env,root);
+const deps=process.env.MOTION_DEPS;
+const requireDeps=createRequire(join(deps,'package.json'));
+const renderer=requireDeps('@remotion/renderer');
+const {bundle}=requireDeps('@remotion/bundler');
+for(const name of ['remotion','@remotion/renderer','@remotion/bundler'])if(requireDeps(name+'/package.json').version!=='4.0.547')throw Error('exact SDK pin mismatch');
+for(const name of Object.keys(process.env))if(name.startsWith('GIT_')||['PYTHONPATH','NODE_PATH','NODEPATH'].includes(name))throw Error('unscrubbed child environment');
+const tmp=process.env.TMPDIR;
+if(!tmp||realpathSync(tmp)!==tmp||process.env.TEMP!==tmp||process.env.TMP!==tmp||!tmp.startsWith(join(process.env.HOME,'.hermes/cache/scratch')+'/'))throw Error('private launch TMPDIR/TMP/TEMP required');
+const browserExecutable=process.env.MOTION_BROWSER;
+if(!browserExecutable||!statSync(browserExecutable).isFile())throw Error('explicit existing cached headless browser required');
+const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const save=(name,value)=>writeFileSync(join(out,name),JSON.stringify(value,null,2)+'\n');
+const binariesDirectory=join(deps,'node_modules/@remotion/compositor-darwin-arm64');
+const cmd=(exe,args)=>execFileSync(exe,args,{encoding:'utf8',maxBuffer:32*1024*1024});
+const serveUrl=await bundle({entryPoint:resolve(import.meta.dirname,'Composition.tsx'),outDir:join(out,'bundle'),rootDir:deps,enableCaching:false,gitSource:null,publicDir:null});
+let browser;
+try{
+ browser=await renderer.openBrowser('chrome',{browserExecutable,chromeMode:'headless-shell',chromiumOptions:{headless:true},logLevel:'error'});
+ const ps=cmd('/bin/ps',['-axo','pid=,command=']);
+ const lines=ps.split('\n').filter(l=>l.includes(browserExecutable)&&l.includes('--user-data-dir=')&&l.includes(tmp));
+ if(lines.length!==1||!lines[0].includes('--headless'))throw Error('actual hidden browser argv/private profile not proven');
+ save('render-browser-argv.json',{lines,tmp,browserExecutable,browserSHA256:hash(browserExecutable)});
+ const composition=await renderer.selectComposition({serveUrl,id:'CodeToVideo',puppeteerInstance:browser,browserExecutable});validateSpec(composition);save('composition.json',composition);
+ const common={serveUrl,composition,puppeteerInstance:browser,browserExecutable,chromiumOptions:{headless:true},overwrite:false,logLevel:'error'};
+ await renderer.renderMedia({...common,outputLocation:join(out,'evaluation.mp4'),codec:'h264',pixelFormat:'yuv420p',crf:18,muted:true,enforceAudioTrack:false,concurrency:2,binariesDirectory,isProduction:false,onProgress:p=>{if(p.progress===1)console.log('render complete',p.renderedFrames,p.encodedFrames);}});
+ for(const frame of [0,12,44,45,57,89,90,102,134,135,147,179])await renderer.renderStill({...common,output:join(out,`frame-${String(frame).padStart(3,'0')}.png`),frame,imageFormat:'png',isProduction:false});
+ await renderer.renderStill({...common,output:join(out,'frame-102-repeat.png'),frame:102,imageFormat:'png',isProduction:false});
+ const first=hash(join(out,'frame-102.png')),repeat=hash(join(out,'frame-102-repeat.png'));if(first!==repeat)throw Error('selected frame nondeterministic');save('determinism.json',{frame:102,first,repeat,scope:'same frozen bundle, browser, host and dependencies; not bit-identical MP4 claim'});
+}finally{if(browser)await browser.close({silent:true});}
+const video=join(out,'evaluation.mp4');
+const probe=JSON.parse(nativeCommand(join(binariesDirectory,'ffprobe'),['-v','error','-count_frames','-show_streams','-show_format','-of','json',video]));save('probe.json',probe);validateMedia(video,probe);
+const decoded=decodeVideo(join(binariesDirectory,'ffmpeg'),video);writeFileSync(join(out,'decode.log'),decoded);
+save('render-receipt.json',{status:'PASS',renderer:'@remotion/renderer 4.0.547 renderMedia',video,bytes:statSync(video).size,sha256:hash(video),metadataValidated:true,fullDecodeExit:0,audioStreams:0});
+console.log('RENDER_VERIFIED',video);

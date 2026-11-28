@@ -1,0 +1,19 @@
+{
+  "guard": {
+    "local": "output-guard.mjs",
+    "publishedSource": "../motion-product-pilot/output-guard.mjs",
+    "sha256": "42b299931e4258fda50c163081510e8c2188522920d956ff4257d14cd2dbe123",
+    "byteIdentical": true
+  },
+  "license": {
+    "local": "REMOTION-LICENSE.md",
+    "npmSource": "/Users/germanbryzgalov/.hermes/cache/scratch/r7-remotion-f7h3u_2e/deps/node_modules/@remotion/renderer/LICENSE.md",
+    "officialSource": "https://github.com/remotion-dev/remotion/blob/v4.0.547/LICENSE.md",
+    "officialCommit": "4955ebc1ba196dd186446153cc5060e229386bcc",
+    "sha256": "53e92b6560f26f9d913a8ac97e4861e013c99ee9164fa0b11c25d8a02672fc09",
+    "byteIdenticalToSavedOfficialLicense": true
+  },
+  "renderFrozenSourceManifest": "/Users/germanbryzgalov/.hermes/cache/scratch/r7-remotion-f7h3u_2e/final-frozen-source.json",
+  "renderSourceCarryReadback": "/Users/germanbryzgalov/.hermes/cache/scratch/r7-remotion-f7h3u_2e/render-source-carry-readback.json",
+  "finalCleanTestSource": "/Users/germanbryzgalov/.hermes/cache/scratch/r7-remotion-f7h3u_2e/ci-deps/source"
+}

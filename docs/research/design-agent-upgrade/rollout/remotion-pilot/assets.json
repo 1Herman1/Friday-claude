@@ -1,0 +1,28 @@
+{
+  "scope": "original independent non-commercial technical evaluation only",
+  "externalMedia": [],
+  "copiedFontBinaries": [],
+  "remoteFontRequests": false,
+  "clientMaterials": [],
+  "content": "Original own Russian four-beat teaching text and CSS primitives in Composition.tsx",
+  "sourceSHA256": "03448a09d00f0f33acbb16ed649f2bcc79c5b797fe094cca4ef88d505b0ae878",
+  "fonts": [
+    {
+      "family": "Georgia",
+      "use": "local macOS utility editorial headline, not client font adoption",
+      "redistributed": false,
+      "observedExistingFile": "/System/Library/Fonts/Supplemental/Georgia.ttf"
+    },
+    {
+      "family": "Helvetica",
+      "use": "existing local macOS utility explanatory sans; no font file copied",
+      "redistributed": false
+    },
+    {
+      "family": "Menlo",
+      "use": "existing local macOS utility code annotation; no font file copied",
+      "redistributed": false
+    }
+  ],
+  "futureUse": "Commercial licensing, client brand approval, player reduced-motion/a11y and public distribution are not certified by this evaluation."
+}

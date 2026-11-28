@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "jsx": "react-jsx", "strict": true, "noEmit": true,
+    "allowJs": true, "checkJs": true, "esModuleInterop": true,
+    "types": ["node", "react", "react-dom", "bun"],
+    "typeRoots": ["../node_modules/@types"]
+  },
+  "files": ["Composition.tsx", "progression.mjs"]
+}
