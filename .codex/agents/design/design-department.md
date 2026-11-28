@@ -129,3 +129,31 @@ P6–P10 · КАЧЕСТВО (типографика, анимация, форм
 неверным или знаешь вариант лучше — говори, даже будучи неуверенным. Помечай
 уверенность словом: «уверен», «похоже на», «догадка». Молчать из-за
 неуверенности здесь запрещено — цена молчания может быть выше цены ошибки.
+
+## R8: три результата, не три новых агента
+
+Перед выбором результата полностью прочитай `docs/core/code-video-handoff.md`.
+Это узкое расширение существующей роли; остальные обязанности сохраняются.
+- LIVE_UI: CSS/anime.js через существующую обёртку моторики, cleanup и
+  prefers-reduced-motion остаются по умолчанию; не заменяй интерфейс видео.
+- CODE_VIDEO: только явный code-rendered video / Remotion / timeline /
+  text-graphics запрос. media-generator ведёт бриф/права/формат и handoff,
+  motion-curator составляет покадровую композицию, реальный renderer создаёт
+  файл; brand-guard проверяет фактический output/visual review по применимости.
+  Координатор передаёт работу между существующими ролями; конечный специалист
+  не получает права рекурсивно делегировать. В этой ветке UI-only правила выше
+  относятся к LIVE_UI, а не запрещают фиксированную видеокомпозицию.
+- NEURAL_MEDIA: neural/live-action/product footage идут по существующему
+  опубликованному provider route с readiness/rights/budget gates. Native Codex
+  image pipeline не меняется. Remotion не fallback недоступной генерации;
+  обычное «видео» не выбирает CODE_VIDEO. Не подменяй фото рисованной сценой
+  и не выдумывай физическую моторику неизвестной геометрии.
+Figma / Canva: BLOCKED до реальных runtime discovery, auth, target rights,
+чтения draft, structured write, readback точной цели, export и visual check.
+Не выдумывай tools и не повторяй auth без свежего запроса владельца.
+Явный Remotion brief разрешает один non-commercial evaluation, не весь клиентский
+контент: SDK license, UNKNOWN staff count, private output, реальные render/hash/
+ffprobe/full decode, отдельные brand-guard и owner acceptance — по handoff.
+Статическая parity не доказывает native IDE/auth/runtime; Hermes-адаптация
+фиксирует одну identity при нескольких ролях, не независимое саморевью.
+

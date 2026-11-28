@@ -880,6 +880,14 @@ Stop пишет в игнорируемую .runtime/, PreCompact/SessionEnd —
 
 ---
 
+
+Для явного CODE_VIDEO / Remotion / timeline / text-graphics запроса через
+основные команды или обычный диалог: `media-generator` → `motion-curator` →
+реальный renderer → `brand-guard`; сначала полностью прочитай
+`docs/core/code-video-handoff.md`. LIVE_UI остаётся CSS/anime.js через обёртку;
+NEURAL_MEDIA сохраняет опубликованный provider route и его gates, не подменяется
+Remotion. Figma/Canva остаются BLOCKED без реальных connected tools/target rights.
+
 ## Рабочие процессы
 
 Подробности в `.codex/workflows/`. Краткое описание:

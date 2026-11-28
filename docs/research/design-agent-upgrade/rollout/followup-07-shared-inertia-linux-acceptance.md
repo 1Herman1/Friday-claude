@@ -1,0 +1,11 @@
+# Shared native-inertia repair — exact-SHA Linux acceptance
+
+Published commit `18293f07cf4af59a2db06a929e617917730ffad8`, tree `1d86b45f0fff4543cdf62a4d95cc114ba4c2e1a3`. Dedicated [run46161895616](https://github.com/1Herman1/Friday-claude/actions/runs/46161895616) SUCCESS on this exact SHA. Coordinator independently read actual run/job/step metadata and full log: **104 Python / 93 Node**, strict TypeScript/SSR/real motion, all steps successful. No unchanged failed-run rerun was used for this acceptance.
+
+Actual artifact **15269791995** `motion-json-evidence` downloaded and ZIP-CRC checked; **18 JSON / 9 receipts = 6 PASS + 3 expected-negative FAIL**. All six positive receipts independently verified all four named phases (normal/dynamic/restored/final-destroy), actual unpaused release entry and >1px unpaused rAF progress. Observe phases never dispose; final destroy shares its live-progress callback. Dynamic/restored share the same document ID, actual preferences false→true→false and unchanged wrapper listener counters. Preparations remain bounded1–3 and all failures retained.
+
+The three negative receipts are actual12px DOM discontinuity, true zero-inertia after3 native preparations and fresh-page replacement rejected by original page ID. They are deliberate rejected controls, not failed Node tests or ordinary motion PASS. Historical46158627504 remains84/85 FAIL with native zero restored release; older46148496572 cause remains unknown. Neither historical receipt was rewritten.
+
+ZIP SHA256 `59a1a9259c6d22e30784bb9371d94411cc36488da9ef32a7364cc8ced9c203ce`. Private readback `/Users/germanbryzgalov/.hermes/cache/scratch/shared-inertia-publication-3ju02kam/linux-ci-46161895616` contains run/jobs/artifacts/log/ZIP/parsed payloads and programmatically aggregated phase proof. GitHub artifacts expire; the local snapshot is the evidence copy. See `followup-07-shared-inertia-repair.md` and `followup-07-shared-inertia-independent-review.md`. Production wrapper/engine/client and R7 pilot unchanged.
+
+R5 still PARTIAL for real hidden-page/physical/client acceptance. R7 is accepted only as private noncommercial technical evaluation, without smooth30Hz or production licensing claims. R4 IDE and R6 authorizations stay blocked; next stage R8 extends existing role routes before the separate Herdr pilot.
