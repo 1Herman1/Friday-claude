@@ -1,0 +1,688 @@
+{
+  "type": "SYNTHETIC_FIXTURES_NOT_REAL_TENDERS",
+  "execution_status": "SPECIFICATION_ONLY_NO_CLASSIFIER_IMPLEMENTED",
+  "cases": [
+    {
+      "id": "SYN-coal_mineral-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Поставка каменного угля марки Д, фракция 50–200 мм, 80 т; разгрузка включена."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "coal_mineral"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-coal_mineral-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "таблетки активированного угля"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-coal_wood-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Уголь древесный березовый кусковой, мешки по 5 кг, всего 600 кг."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "coal_wood"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-coal_wood-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "набор художественных угольных карандашей"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-coal_briquette-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Брикеты из антрацита, 12 т, состав и связующее в приложении."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "coal_briquette"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-coal_briquette-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "топливные брикеты из опилок"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-frozen_plants-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Клубника замороженная без сахара, 400 кг нетто; температура по маркировке изготовителя."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "frozen_plants"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-frozen_plants-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "сушеные ягоды"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-meat-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Говядина бескостная замороженная, 2000 кг, поставка четырьмя партиями."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "meat"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-meat-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "растительный аналог мяса"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-poultry-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Тушки цыплят-бройлеров замороженные, 900 кг, категория 1."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "poultry"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-poultry-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "корм для птицы"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-landscape-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Уход за зелеными насаждениями парка: полив и посадка кустарников."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "landscape"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-landscape-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "капитальный ремонт здания"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-trees-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Спил 8 аварийных деревьев у школы с вывозом веток, автовышка."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "trees"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-trees-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "поставка пиломатериалов"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-mowing-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Покос травы на 3 га за один проход, 4 прохода в сезон, сбор травы."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "mowing"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-mowing-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "поставка газонокосилки"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-snow-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Уборка, погрузка и вывоз снега с двора, 200 м³, по заявкам."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "snow"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-snow-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "поставка снегоуборщика"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-waste-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Транспортирование строительных отходов IV класса, ФККО указан в приложении, 30 т."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "waste"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-waste-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "утилизация программных ошибок"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-local_haul-P",
+      "synthetic": true,
+      "kind": "positive_topic",
+      "input": {
+        "text": "Перевозка поддонов между двумя адресами одного города, машина 5 т с водителем."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "local_haul"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Тема подтверждается предметом; ресурсы компании и полная документация не заданы."
+      }
+    },
+    {
+      "id": "SYN-local_haul-N",
+      "synthetic": true,
+      "kind": "negative_topic",
+      "input": {
+        "text": "международная перевозка грузов"
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "operational": "NOT_APPLICABLE",
+        "reason": "Иной товар/работа; отсутствие тематического совпадения не юридический запрет."
+      }
+    },
+    {
+      "id": "SYN-coal-amb",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Поставка: карандашный уголь, 10 т."
+      },
+      "expected": {
+        "topic": "NEEDS_REVIEW",
+        "normalized_product": null,
+        "operational": "UNKNOWN",
+        "reason": "Сохранить диктовку; никаких подстановок типа угля."
+      }
+    },
+    {
+      "id": "SYN-coal-art",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Художественный уголь прессованный для рисунка, 100 наборов."
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "reason": "Прессованный не делает художественный материал топливом."
+      }
+    },
+    {
+      "id": "SYN-mixed-lot",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Лот: древесный уголь 300 кг; угольные карандаши 20 наборов."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "coal_wood"
+        ],
+        "mixed_lot": true,
+        "manual_review": true,
+        "reason": "Негатив позиции 2 не исключает позицию 1; возможность раздельного участия неизвестна."
+      }
+    },
+    {
+      "id": "SYN-frozen-negation",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Овощи свежие; поставка замороженных овощей не допускается."
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "reason": "Заморозка упомянута в запрете, а не как объект поставки."
+      }
+    },
+    {
+      "id": "SYN-meat-cold",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Поставка охлажденной говядины, 500 кг."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "meat"
+        ],
+        "thermal_state": "CHILLED",
+        "operational": "UNKNOWN",
+        "reason": "ТЗ включает мясо; охлажденное не превращать в замороженное."
+      }
+    },
+    {
+      "id": "SYN-poultry-unknown",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Филе куриное, 400 кг."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "poultry"
+        ],
+        "thermal_state": "UNKNOWN",
+        "operational": "UNKNOWN",
+        "reason": "Часть/вид известны, термосостояние отсутствует."
+      }
+    },
+    {
+      "id": "SYN-fruit-code-noise",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Сладкий пищевой лед, ОКПД2 10.39.21.140."
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "reason": "Родительская группа не равна ягодам/фруктам."
+      }
+    },
+    {
+      "id": "SYN-potato-gap",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Картофель замороженный резаный, 500 кг."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "frozen_plants"
+        ],
+        "okpd2_candidate": null,
+        "reason": "Тема есть; код картофеля не проверен, 10.39.11 не подставлять."
+      }
+    },
+    {
+      "id": "SYN-landscape-build",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Благоустройство: капитальный ремонт подпорной стены и новая дорога."
+      },
+      "expected": {
+        "topic": "NEEDS_REVIEW",
+        "labels": [],
+        "reason": "Слово благоустройство не подтверждает целевой состав; строительная часть требует решения."
+      }
+    },
+    {
+      "id": "SYN-mowing-area",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Покос травы на 3 га за один проход, 4 прохода в сезон, сбор травы."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "physical_area": {
+          "value": "3",
+          "unit": "га"
+        },
+        "passes": "4",
+        "workload": {
+          "value": "12",
+          "unit": "га·проход"
+        },
+        "reason": "Объем работ не равен физической площади."
+      }
+    },
+    {
+      "id": "SYN-snow-density",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Вывоз снега 100 м³; плотность не указана."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "snow"
+        ],
+        "mass_tonnes": null,
+        "operational": "UNKNOWN",
+        "reason": "Без плотности не конвертировать."
+      }
+    },
+    {
+      "id": "SYN-waste-unknown",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Вывоз мусора 20 м³; класс и ФККО отсутствуют."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "waste"
+        ],
+        "operational": "UNKNOWN",
+        "license_required": "UNKNOWN",
+        "banned": false
+      }
+    },
+    {
+      "id": "SYN-waste-v",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Вывоз отходов V класса; класс подтвержден. Наличие лицензии I–IV неизвестно."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "waste"
+        ],
+        "license_I_IV_by_this_class": "NOT_APPLICABLE",
+        "operational": "UNKNOWN",
+        "banned": false,
+        "reason": "Другие требования/прием и ресурсы не подтверждены."
+      }
+    },
+    {
+      "id": "SYN-waste-no-license",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Транспортирование отходов IV класса обязательно. У компании нет нужной лицензии; субподряд запрещен и нет альтернативного законного исполнения."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "waste"
+        ],
+        "operational": "INFEASIBLE_CONFIRMED",
+        "decision": "DECLINE_CONFIRMED",
+        "reason": "Есть положительное доказательство конфликта, не просто пропуск данных."
+      }
+    },
+    {
+      "id": "SYN-subcontract-unknown",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Отходы IV класса; лицензия компании неизвестна, субподряд не изучен."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "waste"
+        ],
+        "operational": "UNKNOWN",
+        "decision": "NEEDS_REVIEW",
+        "banned": false
+      }
+    },
+    {
+      "id": "SYN-haul-abroad",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Международная перевозка груза Москва — Минск."
+      },
+      "expected": {
+        "topic": "NO_MATCH",
+        "labels": [],
+        "decision": "OUT_OF_SCOPE",
+        "reason": "Международная логистика не включена по умолчанию, не banned."
+      }
+    },
+    {
+      "id": "SYN-haul-radius",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Грузоперевозка автотранспортом, маршрут в закрытом приложении."
+      },
+      "expected": {
+        "topic": "NEEDS_REVIEW",
+        "labels": [
+          "local_haul"
+        ],
+        "operational": "UNKNOWN",
+        "reason": "Локальность без маршрута не подтверждена."
+      }
+    },
+    {
+      "id": "SYN-food-absent-vsd",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Курица замороженная; в карточке нет сведений о ВСД."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "poultry"
+        ],
+        "operational": "UNKNOWN",
+        "banned": false,
+        "reason": "Отсутствие сведений не доказывает невозможность оформления."
+      }
+    },
+    {
+      "id": "SYN-frozen-temp-conflict",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Замороженные ягоды: изготовитель требует не выше −18 °C, подтвержденная доставка компании только +4 °C; другого исполнения нет."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "frozen_plants"
+        ],
+        "operational": "INFEASIBLE_CONFIRMED",
+        "reason": "Это температура конкретного synthetic изготовителя, не универсальная норма."
+      }
+    },
+    {
+      "id": "SYN-payment-separate",
+      "synthetic": true,
+      "kind": "edge_case",
+      "input": {
+        "text": "Поставка угля: аванс 20%; остаток через 60 рабочих дней."
+      },
+      "expected": {
+        "topic": "MATCH",
+        "labels": [
+          "coal_mineral"
+        ],
+        "payment": "MIXED_NEEDS_REVIEW",
+        "operational": "UNKNOWN",
+        "reason": "Тематическое совпадение и положительный аванс не скрывают длинный остаток."
+      }
+    }
+  ],
+  "canonical_records": "records.synthetic.json",
+  "crosswalk": "qualification-crosswalk.json"
+}

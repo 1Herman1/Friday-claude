@@ -1,0 +1,939 @@
+{
+  "scope": "OFFLINE_CONTRACT_CHECKS_ONLY",
+  "profile": "offline_contract_v2 (explicit stdlib date-time/date/URI, HTTP(S)/URN subset; no leap seconds; no network)",
+  "python": "3.14.9 (main, Oct 21 2026, 17:47:42) [Clang 23.1.3 ]",
+  "jsonschema": "4.26.0",
+  "formats_registered": [
+    "date-time",
+    "date",
+    "uri"
+  ],
+  "meta_schema": "PASS",
+  "wire_cases": [
+    {
+      "name": "example-0",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "example-1",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "example-2",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "postpay30-advance-UNKNOWN",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "postpay30-advance-CONDITIONAL",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "postpay30-advance-EXPLICIT_NONE",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "postpay31",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/settlement/terms/0/term",
+          "message": "{'status': 'CONFIRMED', 'days_min': 0, 'days_max': 31, 'unit': 'WORKING', 'event_kind': 'ACT_SIGNED', 'event_text': 'подписание акта (synthetic)', 'event_date': None, 'evidence_ids': ['synthetic:evidence:1'], 'calendar_conversion': None} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "postpay-incomplete",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/settlement/completeness",
+          "message": "'COMPLETE' was expected"
+        }
+      ]
+    },
+    {
+      "name": "postpay-conflict",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/schedule_confirmation/state",
+          "message": "'INDEPENDENT_COMPLETE' was expected"
+        }
+      ]
+    },
+    {
+      "name": "advance-conflict",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance/status",
+          "message": "'CONFLICT' should not be valid under {'const': 'CONFLICT'}"
+        }
+      ]
+    },
+    {
+      "name": "percent-0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': '0', 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "percent-0.0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': '0.0', 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "percent-00",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance/percent",
+          "message": "'00' is not valid under any of the given schemas"
+        },
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': '00', 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "percent-00.0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance/percent",
+          "message": "'00.0' is not valid under any of the given schemas"
+        },
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': '00.0', 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "percent-0.01",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "percent-100",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "percent-None",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': None, 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "percent-100.01",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/advance/percent",
+          "message": "'100.01' is not valid under any of the given schemas"
+        },
+        {
+          "path": "payment/advance",
+          "message": "{'status': 'CONFIRMED_POSITIVE', 'amount': None, 'percent': '100.01', 'term': {'status': 'UNKNOWN', 'days_min': None, 'days_max': None, 'unit': 'UNKNOWN', 'event_kind': 'UNKNOWN', 'event_text': None, 'event_date': None, 'evidence_ids': [], 'calendar_conversion': None}, 'evidence_ids': ['synthetic:evidence']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "advance-positive-financial-unknown",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "financial-unconfirmed-pass",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "financial_fit/basis_state",
+          "message": "'CONFIRMED' was expected"
+        },
+        {
+          "path": "financial_fit/assessment_id",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/assessment_version",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/assumptions_version",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/review_owner",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/assessed_at",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/lot_version_id",
+          "message": "None is not of type 'string'"
+        },
+        {
+          "path": "financial_fit/evidence_ids",
+          "message": "[] should be non-empty"
+        },
+        {
+          "path": "financial_fit/available_capital",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/full_cost",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/peak_free_cash_need",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/margin",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/owner_limits/capital_limit",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/owner_limits/minimum_margin",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "financial_fit/owner_limits/evidence_ids",
+          "message": "[] should be non-empty"
+        }
+      ]
+    },
+    {
+      "name": "mixed-long-pass-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/settlement",
+          "message": "{'completeness': 'COMPLETE', 'terms': [{'kind': 'FINAL', 'share_percent': '100', 'term': {'status': 'CONFIRMED', 'days_min': 0, 'days_max': 45, 'unit': 'WORKING', 'event_kind': 'ACT_SIGNED', 'event_text': 'подписание акта (synthetic)', 'event_date': None, 'evidence_ids': ['synthetic:evidence:1'], 'calendar_conversion': None}}], 'acceptance_conditions': {'state': 'UNKNOWN', 'text': None, 'amount': None, 'percent': None, 'evidence_ids': []}, 'invoice_conditions': {'state': 'UNKNOWN', 'text': None, 'amount': None, 'percent': None, 'evidence_ids': []}, 'evidence_ids': ['synthetic:evidence:1']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "mixed-long-review",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "advance-unknown-remainder-pass-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "payment/settlement",
+          "message": "{'completeness': 'UNKNOWN', 'terms': [{'kind': 'FINAL', 'share_percent': '100', 'term': {'status': 'CONFIRMED', 'days_min': 0, 'days_max': 30, 'unit': 'WORKING', 'event_kind': 'ACT_SIGNED', 'event_text': 'подписание акта (synthetic)', 'event_date': None, 'evidence_ids': ['synthetic:evidence:1'], 'calendar_conversion': None}}], 'acceptance_conditions': {'state': 'UNKNOWN', 'text': None, 'amount': None, 'percent': None, 'evidence_ids': []}, 'invoice_conditions': {'state': 'UNKNOWN', 'text': None, 'amount': None, 'percent': None, 'evidence_ids': []}, 'evidence_ids': ['synthetic:evidence:1']} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "money-9007199254740993",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "money-9223372036854775807",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "money-9223372036854775808",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "money-99999999999999999999999999999999999999",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "money-100000000000000000000000000000000000000",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "budget/value",
+          "message": "{'minor_units': '100000000000000000000000000000000000000', 'currency': 'RUB', 'scale': 2} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "money-00",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "budget/value",
+          "message": "{'minor_units': '00', 'currency': 'RUB', 'scale': 2} is not valid under any of the given schemas"
+        }
+      ]
+    },
+    {
+      "name": "date-impossible",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "observed_at",
+          "message": "'2026-02-30T09:00:00Z' is not a 'date-time'"
+        }
+      ]
+    },
+    {
+      "name": "date-no-zone",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "observed_at",
+          "message": "'2026-12-01T09:00:00' is not a 'date-time'"
+        },
+        {
+          "path": "observed_at",
+          "message": "'2026-12-01T09:00:00' does not match '^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d+)?(?:Z|[+-]\\\\d{2}:\\\\d{2})$'"
+        }
+      ]
+    },
+    {
+      "name": "uri-space",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "origins/0/url",
+          "message": "'https://example.invalid/a b' is not a 'uri'"
+        }
+      ]
+    },
+    {
+      "name": "uri-relative",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "origins/0/url",
+          "message": "'/a' is not a 'uri'"
+        }
+      ]
+    },
+    {
+      "name": "uri-bad-escape",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "origins/0/url",
+          "message": "'https://example.invalid/%ZZ' is not a 'uri'"
+        }
+      ]
+    },
+    {
+      "name": "uri-no-host",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "origins/0/url",
+          "message": "'https:///a' is not a 'uri'"
+        }
+      ]
+    },
+    {
+      "name": "financial-events-distinct-roundtrip",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "prices-independent-roundtrip",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "price-zero-denominator-value-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "outcome/prices/initial/amount/minor_units",
+          "message": "'0' does not match '^[1-9][0-9]*$'"
+        }
+      ]
+    },
+    {
+      "name": "price-zero-denominator-NA",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "price-unknown-denominator-value-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "outcome/prices/initial/amount",
+          "message": "None is not of type 'object'"
+        },
+        {
+          "path": "outcome/prices/initial/amount",
+          "message": "None is not of type 'object'"
+        }
+      ]
+    },
+    {
+      "name": "price-unknown-denominator-NA",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "price-incomparable-value-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "outcome/prices/comparison/status",
+          "message": "'COMPARABLE' was expected"
+        }
+      ]
+    },
+    {
+      "name": "price-incomparable-NA",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "price-reported-value-rejected",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "outcome/prices/contract/state",
+          "message": "'VERIFIED' was expected"
+        }
+      ]
+    },
+    {
+      "name": "price-reported-NA",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "C07-no-original-no-statistic",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true,
+      "errors": []
+    },
+    {
+      "name": "price-no-evidence",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true,
+      "errors": [
+        {
+          "path": "outcome/prices/contract/evidence_ids",
+          "message": "[] should be non-empty"
+        }
+      ]
+    }
+  ],
+  "wire_count": 47,
+  "wire_passed": 47,
+  "taxonomy_roundtrips": [
+    {
+      "id": "SYN-coal_mineral-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal_mineral-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal_wood-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal_wood-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal_briquette-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal_briquette-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-frozen_plants-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-frozen_plants-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-meat-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-meat-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-poultry-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-poultry-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-landscape-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-landscape-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-trees-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-trees-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-mowing-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-mowing-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-snow-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-snow-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-waste-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-waste-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-local_haul-P",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-local_haul-N",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal-amb",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-coal-art",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-mixed-lot",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-frozen-negation",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-meat-cold",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-poultry-unknown",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-fruit-code-noise",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-potato-gap",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-landscape-build",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-mowing-area",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-snow-density",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-waste-unknown",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-waste-v",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-waste-no-license",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-subcontract-unknown",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-haul-abroad",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-haul-radius",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-food-absent-vsd",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-frozen-temp-conflict",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    },
+    {
+      "id": "SYN-payment-separate",
+      "wire_valid": true,
+      "expected_roundtrip_equal": true,
+      "errors": []
+    }
+  ],
+  "taxonomy_count": 44,
+  "taxonomy_passed": 44,
+  "serialization_roundtrips": [
+    {
+      "id": "example-0",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "example-1",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "example-2",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "postpay30-advance-UNKNOWN",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "postpay30-advance-CONDITIONAL",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "postpay30-advance-EXPLICIT_NONE",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "percent-0.01",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "percent-100",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "advance-positive-financial-unknown",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "mixed-long-review",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "money-9007199254740993",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "money-9223372036854775807",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "money-9223372036854775808",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "money-99999999999999999999999999999999999999",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "financial-events-distinct-roundtrip",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "prices-independent-roundtrip",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "price-zero-denominator-NA",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "price-unknown-denominator-NA",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "price-incomparable-NA",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "price-reported-NA",
+      "equal": true,
+      "external_id_preserved": true
+    },
+    {
+      "id": "C07-no-original-no-statistic",
+      "equal": true,
+      "external_id_preserved": true
+    }
+  ],
+  "frozen_inputs_unchanged": true,
+  "semantic_validator_implemented": false,
+  "classifier_implemented": false,
+  "legal_rule_engine_executed": false,
+  "A2_A3_A4_A5_accepted": false,
+  "independent_review": "PENDING_PARENT",
+  "legal_wire": {
+    "fixtures": 6,
+    "valid": true,
+    "impossible_date_rejected": true,
+    "legal_semantics_executed": false
+  },
+  "passed": true
+}

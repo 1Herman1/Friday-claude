@@ -1,0 +1,35 @@
+[
+  {
+    "script": "build_integration.py",
+    "executable": "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+    "exit_code": 0,
+    "cwd": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec",
+    "stdout": "build_integration.py.stdout.txt",
+    "stderr": "build_integration.py.stderr.txt"
+  },
+  {
+    "script": "verify_contracts.py",
+    "executable": "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+    "exit_code": 0,
+    "cwd": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec",
+    "stdout": "verify_contracts.py.stdout.txt",
+    "stderr": "verify_contracts.py.stderr.txt"
+  },
+  {
+    "script": "verify_plan.py",
+    "executable": "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+    "exit_code": 0,
+    "cwd": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec",
+    "stdout": "verify_plan.py.stdout.txt",
+    "stderr": "verify_plan.py.stderr.txt"
+  },
+  {
+    "script": "verify_bundle.py",
+    "executable": "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+    "exit_code": 0,
+    "cwd": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec",
+    "result": "verification-bundle.json",
+    "stderr": "",
+    "note": "Successful packaging audit; manifest rebuilt after recording this receipt."
+  }
+]

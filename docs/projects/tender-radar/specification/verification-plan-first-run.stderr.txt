@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec/verify_plan.py", line 69, in <module>
+    order=validate(b)
+  File "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec/verify_plan.py", line 44, in validate
+    assert x['source_text']==texts[x['source_id']], 'stale source obligation'
+                             ~~~~~^^^^^^^^^^^^^^^^
+KeyError: 'AC01'

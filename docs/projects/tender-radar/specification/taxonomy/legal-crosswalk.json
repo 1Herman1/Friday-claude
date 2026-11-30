@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "sources": [
+    {
+      "id": "PP675-2026",
+      "primary_url": "https://rpn.gov.ru/upload/iblock/147/wpnxnrgucrsplqz8z6lyvwkh5s4unmv8/Postanovlenie_Pravitelstva_RF_ot_02.06.2026_N_675.pdf",
+      "primary_local": "waste-primary-675.md",
+      "primary_sha256": "0a05caa28fcb5832d733ffc9bfdd1b0012d96e27e2b6af6969fdad3c49e47ae5",
+      "document_date": "2026-06-02",
+      "effective_from": "2026-09-01",
+      "effective_to_exclusive": "2032-09-01",
+      "supersedes": [
+        "PP2290-2020",
+        "PP271-2022",
+        "PP648-2022",
+        "PP651-2024"
+      ],
+      "locators": [
+        "Постановление п.2–4",
+        "Положение п.1",
+        "Положение п.3б"
+      ],
+      "scope": "I–IV; сбор: исключение если не по месту обработки/утилизации/обезвреживания/размещения; транспортирование отдельно, это исключение на него не переносится",
+      "historical_policy": "Before effective_from use applicable historic text; absent historic evidence UNKNOWN",
+      "verification_limit": "Read saved primary W02 extract; no new live retrieval, no exhaustive legal opinion or confirmed company eligibility",
+      "frozen_full_extract_sha256": "b3a189f4fa18271b8f6d4125b316eba01cd17522c333d7f053537a52076ca7cd",
+      "primary_local_scope": "Selected verbatim passages only, not full document"
+    }
+  ]
+}

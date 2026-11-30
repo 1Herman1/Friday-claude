@@ -1,0 +1,823 @@
+{
+  "synthetic": true,
+  "not_real_procurement": true,
+  "purpose": "Wire-schema validation only; placeholders are not factual evidence. Semantic/source acceptance NOT TESTED.",
+  "records": [
+    {
+      "schema_version": "2.0",
+      "record_id": "synthetic:record:1",
+      "observed_at": "2026-12-01T09:00:00Z",
+      "procedure": {
+        "id": "synthetic:procedure:1",
+        "eis_number": null,
+        "identifier_namespace": null,
+        "title": "SYNTHETIC fixture, not an actual procurement",
+        "regime": null,
+        "procedure_type": null,
+        "status": "UNKNOWN",
+        "customer": {
+          "published_name": null,
+          "inn": null,
+          "kpp": null
+        },
+        "deadline": {
+          "at": null,
+          "source_text": null,
+          "timezone": null,
+          "state": "UNKNOWN"
+        }
+      },
+      "lot": {
+        "id": null,
+        "number": null,
+        "identity_status": "UNRESOLVED",
+        "version_id": null,
+        "title": null,
+        "okpd2": [],
+        "regions": [],
+        "addresses": [],
+        "items": []
+      },
+      "origins": [
+        {
+          "source_id": "synthetic:source",
+          "source_kind": "ETP",
+          "operator_id": null,
+          "parent_source_id": null,
+          "external_id": "00001",
+          "external_lot_key": null,
+          "url": "https://example.invalid/synthetic/00001",
+          "snapshot_id": "synthetic:snapshot:1",
+          "observed_at": "2026-12-01T09:00:00Z",
+          "source_updated_at": null,
+          "identity_link": "UNRESOLVED"
+        }
+      ],
+      "budget": {
+        "value": null,
+        "vat": "UNKNOWN",
+        "vat_text": null,
+        "evidence_ids": []
+      },
+      "delivery": {
+        "text": null,
+        "start_at": null,
+        "end_at": null,
+        "evidence_ids": []
+      },
+      "documents": [],
+      "evidence": [],
+      "facts": [],
+      "payment": {
+        "rules_version": "proposed-v0.1",
+        "scope": "UNKNOWN",
+        "advance": {
+          "status": "UNKNOWN",
+          "amount": null,
+          "percent": null,
+          "term": {
+            "status": "UNKNOWN",
+            "days_min": null,
+            "days_max": null,
+            "unit": "UNKNOWN",
+            "event_kind": "UNKNOWN",
+            "event_text": null,
+            "event_date": null,
+            "evidence_ids": [],
+            "calendar_conversion": null
+          },
+          "evidence_ids": []
+        },
+        "settlement": {
+          "completeness": "UNKNOWN",
+          "terms": [],
+          "acceptance_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "invoice_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "evidence_ids": []
+        },
+        "advance_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "contract_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "treasury_support": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "decision": "NEEDS_REVIEW",
+        "reason_codes": [
+          "SYNTHETIC_UNKNOWN_PAYMENT"
+        ],
+        "evidence_ids": [],
+        "review_override": null,
+        "schedule_confirmation": {
+          "state": "UNKNOWN",
+          "evidence_ids": []
+        }
+      },
+      "qualification": {
+        "dto_version": "2.0",
+        "taxonomy_version": "correction-v2",
+        "topic_status": "UNKNOWN",
+        "operational_status": "UNKNOWN",
+        "labels": [],
+        "label_scopes": [],
+        "decision": null,
+        "mixed_lot": false,
+        "manual_review": false,
+        "requirements": [],
+        "attributes": [],
+        "reason": null,
+        "reason_codes": []
+      },
+      "outcome": {
+        "applications_submitted": null,
+        "applications_admitted": null,
+        "applications_rejected": null,
+        "distinct_companies": null,
+        "winner_party_id": null,
+        "contract_id": null,
+        "execution_status": null,
+        "evidence_ids": [],
+        "completeness": "UNKNOWN",
+        "prices": {
+          "initial": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "award": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "contract": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "comparison": {
+            "status": "UNKNOWN",
+            "initial_version_id": null,
+            "contract_version_id": null,
+            "evidence_ids": [],
+            "reason": "Unknown comparability"
+          },
+          "reduction": {
+            "status": "NA",
+            "percent": null,
+            "reason": "No verified comparable denominator"
+          }
+        }
+      },
+      "coverage": {
+        "card": "PARTIAL",
+        "documents": "UNKNOWN",
+        "results": "UNKNOWN",
+        "payment_scope_complete": false,
+        "last_success_at": null,
+        "stale": false,
+        "issues": [
+          {
+            "code": "SYNTHETIC",
+            "surface": "NORMALIZATION",
+            "message": "Fixture, not actual source data"
+          }
+        ]
+      },
+      "deleted_at": null,
+      "financial_fit": {
+        "dto_version": "1.0",
+        "status": "NEEDS_REVIEW",
+        "assessment_id": null,
+        "assessment_version": null,
+        "lot_version_id": null,
+        "review_owner": null,
+        "assessed_at": null,
+        "assumptions_version": null,
+        "assumptions": [],
+        "basis_state": "UNKNOWN",
+        "events": [],
+        "available_capital": null,
+        "full_cost": null,
+        "margin": null,
+        "peak_free_cash_need": null,
+        "cash_gap_start": null,
+        "cash_gap_end": null,
+        "security_release_event": null,
+        "advance_use_restrictions": null,
+        "owner_limits": {
+          "capital_limit": null,
+          "minimum_margin": null,
+          "evidence_ids": []
+        },
+        "reason": "Capital, costs, limits and schedule not confirmed",
+        "evidence_ids": []
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "record_id": "synthetic:record:2",
+      "observed_at": "2026-12-01T09:00:00Z",
+      "procedure": {
+        "id": "synthetic:procedure:1",
+        "eis_number": null,
+        "identifier_namespace": null,
+        "title": "SYNTHETIC fixture, not an actual procurement",
+        "regime": null,
+        "procedure_type": null,
+        "status": "UNKNOWN",
+        "customer": {
+          "published_name": null,
+          "inn": null,
+          "kpp": null
+        },
+        "deadline": {
+          "at": null,
+          "source_text": null,
+          "timezone": null,
+          "state": "UNKNOWN"
+        }
+      },
+      "lot": {
+        "id": "synthetic:lot:1",
+        "number": "1",
+        "identity_status": "CONFIRMED",
+        "version_id": "synthetic:lotversion:1",
+        "title": null,
+        "okpd2": [],
+        "regions": [],
+        "addresses": [],
+        "items": []
+      },
+      "origins": [
+        {
+          "source_id": "synthetic:source",
+          "source_kind": "ETP",
+          "operator_id": null,
+          "parent_source_id": null,
+          "external_id": "00001",
+          "external_lot_key": "1",
+          "url": "https://example.invalid/synthetic/00001",
+          "snapshot_id": "synthetic:snapshot:1",
+          "observed_at": "2026-12-01T09:00:00Z",
+          "source_updated_at": null,
+          "identity_link": "CONFIRMED"
+        }
+      ],
+      "budget": {
+        "value": null,
+        "vat": "UNKNOWN",
+        "vat_text": null,
+        "evidence_ids": []
+      },
+      "delivery": {
+        "text": null,
+        "start_at": null,
+        "end_at": null,
+        "evidence_ids": []
+      },
+      "documents": [],
+      "evidence": [
+        {
+          "id": "synthetic:evidence:1",
+          "source_id": "synthetic:source",
+          "snapshot_id": "synthetic:snapshot:1",
+          "document_version_id": null,
+          "url": "https://example.invalid/synthetic/00001",
+          "quote": "SYNTHETIC: аванс не предусмотрен. Оплата в течение 30 рабочих дней с подписания акта.",
+          "locator": {
+            "page": null,
+            "section": "synthetic payment clause",
+            "paragraph": null
+          },
+          "observed_at": "2026-12-01T09:00:00Z",
+          "snapshot_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "facts": [
+        {
+          "field_path": "procedure.title",
+          "state": "CONFIRMED",
+          "evidence_ids": [
+            "synthetic:evidence:1"
+          ]
+        }
+      ],
+      "payment": {
+        "rules_version": "proposed-v0.1",
+        "scope": "VERIFIED_LOT_VERSION",
+        "advance": {
+          "status": "EXPLICIT_NONE",
+          "amount": null,
+          "percent": null,
+          "term": {
+            "status": "UNKNOWN",
+            "days_min": null,
+            "days_max": null,
+            "unit": "UNKNOWN",
+            "event_kind": "UNKNOWN",
+            "event_text": null,
+            "event_date": null,
+            "evidence_ids": [],
+            "calendar_conversion": null
+          },
+          "evidence_ids": [
+            "synthetic:evidence:1"
+          ]
+        },
+        "settlement": {
+          "completeness": "COMPLETE",
+          "terms": [
+            {
+              "kind": "FINAL",
+              "share_percent": "100",
+              "term": {
+                "status": "CONFIRMED",
+                "days_min": 0,
+                "days_max": 30,
+                "unit": "WORKING",
+                "event_kind": "ACT_SIGNED",
+                "event_text": "подписание акта (synthetic)",
+                "event_date": null,
+                "evidence_ids": [
+                  "synthetic:evidence:1"
+                ],
+                "calendar_conversion": null
+              }
+            }
+          ],
+          "acceptance_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "invoice_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "evidence_ids": [
+            "synthetic:evidence:1"
+          ]
+        },
+        "advance_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "contract_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "treasury_support": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "decision": "PASS_POSTPAY",
+        "reason_codes": [
+          "SYNTHETIC_CONFIRMED_POSTPAY_LE_30_WORKING"
+        ],
+        "evidence_ids": [
+          "synthetic:evidence:1"
+        ],
+        "review_override": null,
+        "schedule_confirmation": {
+          "state": "INDEPENDENT_COMPLETE",
+          "evidence_ids": [
+            "synthetic:evidence:1"
+          ]
+        }
+      },
+      "qualification": {
+        "dto_version": "2.0",
+        "taxonomy_version": "correction-v2",
+        "topic_status": "UNKNOWN",
+        "operational_status": "UNKNOWN",
+        "labels": [],
+        "label_scopes": [],
+        "decision": null,
+        "mixed_lot": false,
+        "manual_review": false,
+        "requirements": [],
+        "attributes": [],
+        "reason": null,
+        "reason_codes": []
+      },
+      "outcome": {
+        "applications_submitted": null,
+        "applications_admitted": null,
+        "applications_rejected": null,
+        "distinct_companies": null,
+        "winner_party_id": null,
+        "contract_id": null,
+        "execution_status": null,
+        "evidence_ids": [],
+        "completeness": "UNKNOWN",
+        "prices": {
+          "initial": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "award": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "contract": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "comparison": {
+            "status": "UNKNOWN",
+            "initial_version_id": null,
+            "contract_version_id": null,
+            "evidence_ids": [],
+            "reason": "Unknown comparability"
+          },
+          "reduction": {
+            "status": "NA",
+            "percent": null,
+            "reason": "No verified comparable denominator"
+          }
+        }
+      },
+      "coverage": {
+        "card": "COMPLETE",
+        "documents": "COMPLETE",
+        "results": "UNKNOWN",
+        "payment_scope_complete": true,
+        "last_success_at": "2026-12-01T09:00:00Z",
+        "stale": false,
+        "issues": [
+          {
+            "code": "SYNTHETIC",
+            "surface": "NORMALIZATION",
+            "message": "Fixture, not actual source data"
+          }
+        ]
+      },
+      "deleted_at": null,
+      "financial_fit": {
+        "dto_version": "1.0",
+        "status": "NEEDS_REVIEW",
+        "assessment_id": null,
+        "assessment_version": null,
+        "lot_version_id": null,
+        "review_owner": null,
+        "assessed_at": null,
+        "assumptions_version": null,
+        "assumptions": [],
+        "basis_state": "UNKNOWN",
+        "events": [],
+        "available_capital": null,
+        "full_cost": null,
+        "margin": null,
+        "peak_free_cash_need": null,
+        "cash_gap_start": null,
+        "cash_gap_end": null,
+        "security_release_event": null,
+        "advance_use_restrictions": null,
+        "owner_limits": {
+          "capital_limit": null,
+          "minimum_margin": null,
+          "evidence_ids": []
+        },
+        "reason": "Capital, costs, limits and schedule not confirmed",
+        "evidence_ids": []
+      }
+    },
+    {
+      "schema_version": "2.0",
+      "record_id": "synthetic:record:1",
+      "observed_at": "2026-12-01T09:00:00Z",
+      "procedure": {
+        "id": "synthetic:procedure:1",
+        "eis_number": null,
+        "identifier_namespace": null,
+        "title": "SYNTHETIC fixture, not an actual procurement",
+        "regime": null,
+        "procedure_type": null,
+        "status": "UNKNOWN",
+        "customer": {
+          "published_name": null,
+          "inn": null,
+          "kpp": null
+        },
+        "deadline": {
+          "at": null,
+          "source_text": null,
+          "timezone": null,
+          "state": "UNKNOWN"
+        }
+      },
+      "lot": {
+        "id": null,
+        "number": null,
+        "identity_status": "UNRESOLVED",
+        "version_id": null,
+        "title": null,
+        "okpd2": [],
+        "regions": [],
+        "addresses": [],
+        "items": []
+      },
+      "origins": [
+        {
+          "source_id": "synthetic:source",
+          "source_kind": "ETP",
+          "operator_id": null,
+          "parent_source_id": null,
+          "external_id": "00001",
+          "external_lot_key": null,
+          "url": "https://example.invalid/synthetic/00001",
+          "snapshot_id": "synthetic:snapshot:1",
+          "observed_at": "2026-12-01T09:00:00Z",
+          "source_updated_at": null,
+          "identity_link": "UNRESOLVED"
+        }
+      ],
+      "budget": {
+        "value": {
+          "minor_units": "9007199254740993",
+          "currency": "RUB",
+          "scale": 2
+        },
+        "vat": "UNKNOWN",
+        "vat_text": null,
+        "evidence_ids": []
+      },
+      "delivery": {
+        "text": null,
+        "start_at": null,
+        "end_at": null,
+        "evidence_ids": []
+      },
+      "documents": [],
+      "evidence": [],
+      "facts": [],
+      "payment": {
+        "rules_version": "proposed-v0.1",
+        "scope": "UNKNOWN",
+        "advance": {
+          "status": "UNKNOWN",
+          "amount": null,
+          "percent": null,
+          "term": {
+            "status": "UNKNOWN",
+            "days_min": null,
+            "days_max": null,
+            "unit": "UNKNOWN",
+            "event_kind": "UNKNOWN",
+            "event_text": null,
+            "event_date": null,
+            "evidence_ids": [],
+            "calendar_conversion": null
+          },
+          "evidence_ids": []
+        },
+        "settlement": {
+          "completeness": "UNKNOWN",
+          "terms": [],
+          "acceptance_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "invoice_conditions": {
+            "state": "UNKNOWN",
+            "text": null,
+            "amount": null,
+            "percent": null,
+            "evidence_ids": []
+          },
+          "evidence_ids": []
+        },
+        "advance_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "contract_security": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "treasury_support": {
+          "state": "UNKNOWN",
+          "text": null,
+          "amount": null,
+          "percent": null,
+          "evidence_ids": []
+        },
+        "decision": "NEEDS_REVIEW",
+        "reason_codes": [
+          "SYNTHETIC_UNKNOWN_PAYMENT"
+        ],
+        "evidence_ids": [],
+        "review_override": null,
+        "schedule_confirmation": {
+          "state": "UNKNOWN",
+          "evidence_ids": []
+        }
+      },
+      "qualification": {
+        "dto_version": "2.0",
+        "taxonomy_version": "correction-v2",
+        "topic_status": "UNKNOWN",
+        "operational_status": "UNKNOWN",
+        "labels": [],
+        "label_scopes": [],
+        "decision": null,
+        "mixed_lot": false,
+        "manual_review": false,
+        "requirements": [],
+        "attributes": [],
+        "reason": null,
+        "reason_codes": []
+      },
+      "outcome": {
+        "applications_submitted": null,
+        "applications_admitted": null,
+        "applications_rejected": null,
+        "distinct_companies": null,
+        "winner_party_id": null,
+        "contract_id": null,
+        "execution_status": null,
+        "evidence_ids": [],
+        "completeness": "UNKNOWN",
+        "prices": {
+          "initial": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "award": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "contract": {
+            "amount": null,
+            "state": "UNKNOWN",
+            "vat": "UNKNOWN",
+            "basis": "UNKNOWN",
+            "scope_id": null,
+            "volume_basis": null,
+            "version_id": null,
+            "effective_at": null,
+            "evidence_ids": []
+          },
+          "comparison": {
+            "status": "UNKNOWN",
+            "initial_version_id": null,
+            "contract_version_id": null,
+            "evidence_ids": [],
+            "reason": "Unknown comparability"
+          },
+          "reduction": {
+            "status": "NA",
+            "percent": null,
+            "reason": "No verified comparable denominator"
+          }
+        }
+      },
+      "coverage": {
+        "card": "PARTIAL",
+        "documents": "UNKNOWN",
+        "results": "UNKNOWN",
+        "payment_scope_complete": false,
+        "last_success_at": null,
+        "stale": false,
+        "issues": [
+          {
+            "code": "SYNTHETIC",
+            "surface": "NORMALIZATION",
+            "message": "Fixture, not actual source data"
+          }
+        ]
+      },
+      "deleted_at": null,
+      "financial_fit": {
+        "dto_version": "1.0",
+        "status": "NEEDS_REVIEW",
+        "assessment_id": null,
+        "assessment_version": null,
+        "lot_version_id": null,
+        "review_owner": null,
+        "assessed_at": null,
+        "assumptions_version": null,
+        "assumptions": [],
+        "basis_state": "UNKNOWN",
+        "events": [],
+        "available_capital": null,
+        "full_cost": null,
+        "margin": null,
+        "peak_free_cash_need": null,
+        "cash_gap_start": null,
+        "cash_gap_end": null,
+        "security_release_event": null,
+        "advance_use_restrictions": null,
+        "owner_limits": {
+          "capital_limit": null,
+          "minimum_margin": null,
+          "evidence_ids": []
+        },
+        "reason": "Capital, costs, limits and schedule not confirmed",
+        "evidence_ids": []
+      }
+    }
+  ]
+}

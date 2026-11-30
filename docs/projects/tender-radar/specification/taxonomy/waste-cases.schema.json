@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cases",
+    "execution"
+  ],
+  "properties": {
+    "execution": {
+      "type": "string"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "synthetic",
+          "operation",
+          "hazard_class",
+          "collection_place",
+          "applicable_date",
+          "expected_license_I_IV",
+          "expected_operational",
+          "legal_source_id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "synthetic": {
+            "const": true
+          },
+          "operation": {
+            "enum": [
+              "COLLECTION",
+              "TRANSPORT"
+            ]
+          },
+          "hazard_class": {
+            "enum": [
+              "I",
+              "II",
+              "III",
+              "IV",
+              "V",
+              "UNKNOWN"
+            ]
+          },
+          "collection_place": {
+            "enum": [
+              "NOT_AT_SUBSEQUENT_OPERATIONS",
+              "AT_SUBSEQUENT_OPERATIONS",
+              "UNKNOWN"
+            ]
+          },
+          "applicable_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "expected_license_I_IV": {
+            "enum": [
+              "REQUIRED",
+              "NOT_APPLICABLE",
+              "UNKNOWN"
+            ]
+          },
+          "expected_operational": {
+            "const": "UNKNOWN"
+          },
+          "legal_source_id": {
+            "const": "PP675-2026"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

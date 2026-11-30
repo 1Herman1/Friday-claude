@@ -1,0 +1,360 @@
+{
+  "status": "PASS_PLANNING_CHECKS_ONLY",
+  "implementation_authorized": false,
+  "independent_review": "pending",
+  "parent_acceptance": "not_claimed",
+  "counts": {
+    "tasks": 23,
+    "criteria": 98,
+    "crosswalk": 47
+  },
+  "topological_order": [
+    "T01",
+    "T02",
+    "T03",
+    "T03R",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T17",
+    "T18",
+    "T22",
+    "T08",
+    "T19",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T20",
+    "T15",
+    "T16",
+    "T21"
+  ],
+  "estimates_hours": [
+    202,
+    404
+  ],
+  "scenario": {
+    "inputs": {
+      "originals": 0,
+      "thresholds": null,
+      "calendar_present": false
+    },
+    "conditional_assumptions": "Counterfactual only: future independent acceptance/implementation permission, lawful current samples and host/channel/privacy approvals. None granted by packaging.",
+    "results": {
+      "tasks": {
+        "T01": "REACHABLE",
+        "T02": "REACHABLE",
+        "T03": "REACHABLE",
+        "T03R": "BLOCKED",
+        "T04": "REACHABLE",
+        "T05": "REACHABLE",
+        "T06": "REACHABLE",
+        "T07": "REACHABLE",
+        "T17": "REACHABLE",
+        "T18": "REACHABLE",
+        "T22": "REACHABLE",
+        "T08": "REACHABLE",
+        "T19": "BLOCKED",
+        "T09": "REACHABLE",
+        "T10": "REACHABLE",
+        "T11": "BLOCKED",
+        "T12": "BLOCKED",
+        "T13": "REACHABLE",
+        "T14": "REACHABLE",
+        "T20": "BLOCKED",
+        "T15": "REACHABLE",
+        "T16": "REACHABLE",
+        "T21": "BLOCKED"
+      },
+      "gates": {
+        "G1": "REACHABLE",
+        "G1R": "BLOCKED",
+        "G2": "REACHABLE",
+        "GCURRENT": "REACHABLE",
+        "GCALENDAR": "BLOCKED",
+        "G3": "BLOCKED",
+        "G4": "REACHABLE",
+        "GEXPANSION": "BLOCKED"
+      },
+      "block_reasons": {
+        "T01": [],
+        "T02": [],
+        "T03": [],
+        "T03R": [
+          "B03"
+        ],
+        "T04": [],
+        "T05": [],
+        "T06": [],
+        "T07": [],
+        "T17": [],
+        "T18": [],
+        "T22": [],
+        "T08": [],
+        "T19": [
+          "B05"
+        ],
+        "T09": [],
+        "T10": [],
+        "T11": [
+          "T03R"
+        ],
+        "T12": [
+          "B06",
+          "T11"
+        ],
+        "T13": [],
+        "T14": [],
+        "T20": [
+          "T12"
+        ],
+        "T15": [],
+        "T16": [],
+        "T21": [
+          "B02",
+          "B09"
+        ]
+      }
+    }
+  },
+  "actual_authorization_profile": {
+    "tasks": {
+      "T01": "BLOCKED",
+      "T02": "BLOCKED",
+      "T03": "BLOCKED",
+      "T03R": "BLOCKED",
+      "T04": "BLOCKED",
+      "T05": "BLOCKED",
+      "T06": "BLOCKED",
+      "T07": "BLOCKED",
+      "T17": "BLOCKED",
+      "T18": "BLOCKED",
+      "T22": "BLOCKED",
+      "T08": "BLOCKED",
+      "T19": "BLOCKED",
+      "T09": "BLOCKED",
+      "T10": "BLOCKED",
+      "T11": "BLOCKED",
+      "T12": "BLOCKED",
+      "T13": "BLOCKED",
+      "T14": "BLOCKED",
+      "T20": "BLOCKED",
+      "T15": "BLOCKED",
+      "T16": "BLOCKED",
+      "T21": "BLOCKED"
+    },
+    "gates": {
+      "G1": "BLOCKED",
+      "G1R": "BLOCKED",
+      "G2": "BLOCKED",
+      "GCURRENT": "BLOCKED",
+      "GCALENDAR": "BLOCKED",
+      "G3": "BLOCKED",
+      "G4": "BLOCKED",
+      "GEXPANSION": "BLOCKED"
+    },
+    "block_reasons": {
+      "T01": [
+        "B01"
+      ],
+      "T02": [
+        "B01",
+        "T01"
+      ],
+      "T03": [
+        "T01",
+        "T02"
+      ],
+      "T03R": [
+        "B03",
+        "T02"
+      ],
+      "T04": [
+        "T02",
+        "T03"
+      ],
+      "T05": [
+        "T02",
+        "T03"
+      ],
+      "T06": [
+        "T02",
+        "T03"
+      ],
+      "T07": [
+        "T02",
+        "T03"
+      ],
+      "T17": [
+        "T02",
+        "T03"
+      ],
+      "T18": [
+        "T02",
+        "T03"
+      ],
+      "T22": [
+        "T02",
+        "T03"
+      ],
+      "T08": [
+        "T04"
+      ],
+      "T19": [
+        "B05",
+        "T06"
+      ],
+      "T09": [
+        "T04",
+        "T05",
+        "T08",
+        "T17"
+      ],
+      "T10": [
+        "T06",
+        "T07",
+        "T09",
+        "T18"
+      ],
+      "T11": [
+        "T05",
+        "T08",
+        "T09",
+        "T03R"
+      ],
+      "T12": [
+        "B06",
+        "T11"
+      ],
+      "T13": [
+        "B03C",
+        "B04",
+        "T10",
+        "T17"
+      ],
+      "T14": [
+        "B04",
+        "B07",
+        "B08",
+        "T13"
+      ],
+      "T20": [
+        "T12",
+        "T13"
+      ],
+      "T15": [
+        "B07",
+        "B08",
+        "T14"
+      ],
+      "T16": [
+        "B07",
+        "B08",
+        "T15"
+      ],
+      "T21": [
+        "B02",
+        "B09",
+        "T16",
+        "T18"
+      ]
+    }
+  },
+  "isolated_blocker_probes": {
+    "thresholds_null_with_G4_reachable": {
+      "G1": "REACHABLE",
+      "G1R": "REACHABLE",
+      "G2": "REACHABLE",
+      "GCURRENT": "REACHABLE",
+      "GCALENDAR": "REACHABLE",
+      "G3": "REACHABLE",
+      "G4": "REACHABLE",
+      "GEXPANSION": "BLOCKED"
+    },
+    "calendar_absent": {
+      "G1": "REACHABLE",
+      "G1R": "REACHABLE",
+      "G2": "REACHABLE",
+      "GCURRENT": "REACHABLE",
+      "GCALENDAR": "BLOCKED",
+      "G3": "REACHABLE",
+      "G4": "REACHABLE",
+      "GEXPANSION": "REACHABLE"
+    },
+    "protocols_absent": {
+      "G1": "REACHABLE",
+      "G1R": "BLOCKED",
+      "G2": "REACHABLE",
+      "GCURRENT": "REACHABLE",
+      "GCALENDAR": "REACHABLE",
+      "G3": "BLOCKED",
+      "G4": "REACHABLE",
+      "GEXPANSION": "REACHABLE"
+    }
+  },
+  "optional_comparator": {
+    "unavailable_is_not_hard_blocker": true,
+    "all_other_dependencies_clear_potential_expansion": "REACHABLE",
+    "limitation": "Potential task reachability != owner expand decision. Comparator availability evidence and owner decision not observed; all future business tests unexecuted."
+  },
+  "mutation_checks": [
+    {
+      "name": "restore_current_dependency_on_historical",
+      "detected": true
+    },
+    {
+      "name": "restore_blanket_calendar_blocker",
+      "detected": true
+    },
+    {
+      "name": "remove_S1_crosswalk",
+      "detected": true
+    },
+    {
+      "name": "dangling_criterion",
+      "detected": true
+    },
+    {
+      "name": "expand_without_business_task",
+      "detected": true
+    },
+    {
+      "name": "remove_AC38_crosswalk",
+      "detected": true
+    },
+    {
+      "name": "stale_S5_obligation",
+      "detected": true
+    },
+    {
+      "name": "stale_AC38_criterion",
+      "detected": true
+    }
+  ],
+  "local_integrity": {
+    "status": "PASS_LOCAL_INTEGRITY",
+    "files": 60,
+    "external_provenance": "NOT_VERIFIED"
+  },
+  "external_provenance": "NOT_VERIFIED",
+  "artifact_hashes": {
+    "backlog.json": "5cd2ec7dddf315c294605d3496c40068f6d3abb574b9b7958e0f82df32978837",
+    "plan.md": "1c946d66c81100b69338714e6694a27c1a1d3d3d9d30f9b9dfc9af2344fe0753",
+    "verify_plan.py": "951fee4f1b0b7c53d2b664a9deb6f885f58ca91e68e936bdd3ccb6f59cc49d61",
+    "build_integration.py": "92fa50497e3850844b5433976504b892e18e8e36c5f94cdf652591abb8eaa0c0",
+    "source-hashes.json": "d799176419ce503438eaab5944dc5aa848af34b1d217bc1392a6bdcaa2826382"
+  },
+  "limitations": [
+    "No product tests or semantic runtime executed",
+    "No independent review or coordinator acceptance",
+    "No real current samples/protocol collection performed",
+    "Originals=0 is frozen review finding, not freshly collected market data",
+    "Record 2.0 integrated; runtime semantics and independent acceptance outstanding",
+    "Stage S IDs and semantic S IDs intentionally namespaced",
+    "DAG proof conditional on future explicit permissions; current implementation remains unauthorized"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "offline_contract_v2",
+  "implementation": "verify_contracts.py",
+  "formats": [
+    "date-time",
+    "date",
+    "uri"
+  ],
+  "required_registered": true,
+  "uri_subset": "HTTP(S)/URN; no network permission",
+  "date_time": "explicit timezone; no leap seconds; impossible dates rejected",
+  "semantic_iana_check": "planned S7, not implemented",
+  "scope": "Offline wire profile, not production validator"
+}

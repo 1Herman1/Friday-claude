@@ -1,0 +1,88 @@
+{
+  "status": "PASS_LOCAL_PACKAGING_CHECKS_ONLY",
+  "local_integrity": {
+    "status": "PASS_LOCAL_INTEGRITY",
+    "files": 60,
+    "external_provenance": "NOT_VERIFIED"
+  },
+  "external_provenance": "NOT_VERIFIED",
+  "inherited_negative_mutants_preserved": [
+    "dangling_criterion",
+    "expand_without_business_task",
+    "remove_AC38_crosswalk",
+    "remove_S1_crosswalk",
+    "restore_blanket_calendar_blocker",
+    "restore_current_dependency_on_historical",
+    "stale_AC38_criterion",
+    "stale_S5_obligation"
+  ],
+  "research": [
+    {
+      "file": "research/W01/platform_registry.csv",
+      "rows": 25,
+      "raw_url_field": "canonical_url",
+      "sha256": "cb3f8583e10f35a87bd05a103ead83031bf26f742d7ca6e45068da6435b219e6"
+    },
+    {
+      "file": "research/W02/examples.csv",
+      "rows": 7,
+      "raw_url_field": "source_url",
+      "sha256": "e119d2a77cdc9733130675a7a4d2df3a655af1fe9b8ea6fc2f8318f29ec7146d"
+    }
+  ],
+  "legal_local_excerpt_hash": true,
+  "static_sensitive_screen_files": [
+    "verification-contracts.json",
+    "source-hashes.json",
+    "integration-crosswalk.json",
+    "integration-report.md",
+    "execution-receipts.json",
+    "correction-report.md",
+    "README.md",
+    "format-profile.json",
+    "verification-bundle.json",
+    "verification-plan.json",
+    "manifest.json",
+    "backlog.json",
+    "plan.md",
+    "copy-provenance.json",
+    "contracts/planner-handoff.md",
+    "docs/TZ.md",
+    "architecture/architecture.md",
+    "architecture/schema-validation-cases.synthetic.json",
+    "architecture/C07-provenance.json",
+    "architecture/contracts-and-acceptance.md",
+    "architecture/record.schema.json",
+    "architecture/examples.synthetic.json",
+    "taxonomy/sources.json",
+    "taxonomy/waste-primary-675.md",
+    "taxonomy/records.synthetic.json",
+    "taxonomy/tz_additions.md",
+    "taxonomy/taxonomy.md",
+    "taxonomy/qualification-crosswalk.json",
+    "taxonomy/waste-cases.synthetic.json",
+    "taxonomy/methodology.md",
+    "taxonomy/synthetic_fixtures.json",
+    "taxonomy/taxonomy.json",
+    "taxonomy/legal-crosswalk.json",
+    "taxonomy/waste-cases.schema.json",
+    "taxonomy/ledger.json",
+    "fixtures/w03-original.synthetic.json",
+    "release-receipts/verify_contracts.json",
+    "release-receipts/verify_decimal_boundaries.json",
+    "release-receipts/verify_bundle.json",
+    "release-receipts/verify_plan.json",
+    "release-receipts/verify_provenance.json",
+    "release-receipts/execution.json",
+    "research/W02/report.md",
+    "research/W02/examples.csv",
+    "research/W02/ledger.json",
+    "research/W01/platform_registry.csv",
+    "research/W01/report.md"
+  ],
+  "limitations": [
+    "External provenance NOT_VERIFIED by local checks",
+    "No semantic engine, classifier, SQL driver, live source or scheduler execution",
+    "All A2–A5 BLOCKED; independent review pending; no findings closed"
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "revision": "Record 2.0",
+  "findings": [
+    {
+      "finding": "F01",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T07",
+        "T10"
+      ],
+      "criterion": "MAP01",
+      "crosswalk_ids": [
+        "AC33"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F02",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T18",
+        "T10"
+      ],
+      "criterion": "FIN01",
+      "crosswalk_ids": [
+        "AC34"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F03",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T06",
+        "T17"
+      ],
+      "criterion": "SEM_S5",
+      "crosswalk_ids": [
+        "AC35"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F07",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T04",
+        "T17"
+      ],
+      "criterion": "ARCH_AC36",
+      "crosswalk_ids": [
+        "AC36"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F08",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T04",
+        "T17"
+      ],
+      "criterion": "ARCH_AC36",
+      "crosswalk_ids": [
+        "AC27",
+        "AC36",
+        "S4"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F09",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T07"
+      ],
+      "criterion": "ARCH_AC38",
+      "crosswalk_ids": [
+        "AC38"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    },
+    {
+      "finding": "F10",
+      "status": "integrated_candidate_not_closed",
+      "tasks": [
+        "T02",
+        "T11",
+        "T12"
+      ],
+      "criterion": "PRICE01",
+      "crosswalk_ids": [
+        "AC37"
+      ],
+      "evidence": "integration-crosswalk.json; verification-contracts.json; verification-plan.json",
+      "parent_closure": false
+    }
+  ],
+  "semantic_and_ac": [
+    {
+      "source_id": "S1",
+      "source_text": "каждый evidence ID уникален и каждый ref разрешается; document_version_id ссылается на существующую версию; evidence snapshot принадлежит указанному origin; quote действительно относится к сохранённому hash/locator.",
+      "criterion_id": "SEM_S1",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S1",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S2",
+      "source_text": "CONFIRMED существенные title/customer/lot/budget/quantity/deadline/status/payment/outcome facts имеют field_path + непустые evidence_ids. Array `facts` не позволяет обойти это отсутствием записи; validator сверяет фиксированный перечень populated material paths. Неизвестные значения null, не 0/пустая фраза с CONFIRMED.",
+      "criterion_id": "SEM_S2",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S2",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S3",
+      "source_text": "evidence платежа относится к тому же lot_version_id/applicable procedure document и не superseded. Точная применимость scope проверяется в хранилище. AVAILABLE documents требуют sha256 и доступные bytes; sha соответствует реальным bytes.",
+      "criterion_id": "SEM_S3",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S3",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S4",
+      "source_text": "days_min ≤ days_max; проценты 0..100, CONFIRMED_POSITIVE >0, EXPLICIT_NONE не положительный amount; minor_units/scale/currency consistent; canonical minor_units 0..10^38−1, overflow до commit, проценты 00/00.0 запрещены. Шкала валюты подтверждается справочником. Полный график не означает автоматически сумма долей=100: проверить базу процентов и не смешивать долю этапа/контракта.",
+      "criterion_id": "SEM_S4",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S4",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S5",
+      "source_text": "PASS/FAIL вычисляются только deterministic rule engine, не доверяются adapter decision. PASS требует VERIFIED_LOT_VERSION, полного актуального payment scope, подтверждённых event/unit/term/evidence, отсутствие material conflicts, не stale. PASS_ADVANCE не допускает неизвестного/длинного remainder; PASS_POSTPAY только ≤30 WORKING по каждому применимому этапу, UNKNOWN/CONDITIONAL advance не блокирует независимо подтверждённый полный postpay; schedule_confirmation=INDEPENDENT_COMPLETE с evidence; incomplete/conflicting scope → review. Calendar conversion только с anchor, official calendar evidence/version/counting rule/region; исходный calendar text сохранён.",
+      "criterion_id": "SEM_S5",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S5",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S6",
+      "source_text": "NONE_CONFIRMED settlement требует evidence 100% advance/явного отсутствия остатка. UNKNOWN не трактуется как NONE. securities/treasury UNKNOWN показываются явно и могут требовать operational review; не выдумывать полную пригодность.",
+      "criterion_id": "SEM_S6",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S6",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S7",
+      "source_text": "verified source lot identity → lot.id/version_id not null, number может быть null только при другом подтверждённом native key; deadline.at с timezone+source_text evidence, timezone IANA valid, ambiguous/local unknown → null + REVIEW flag. observed_at не заменяет source_updated_at.",
+      "criterion_id": "SEM_S7",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S7",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S8",
+      "source_text": "initial/award/contract prices сохраняются независимо с evidence/VAT/basis/volume/version; reduction VALUE только verified comparable positive initial; иначе NA, включая C07 reported. financial_fit независим, PASS требует подтвержденных costs/capital/limits/events; requirement и capability evidence раздельны, item scope разрешается, UNKNOWN не отказ. outcomes counts не смешиваются; скрытые companies не выводятся из application count. Валидировать неотрицательность и source-specific отношения только при сопоставимом protocol stage; нет универсального submitted=admitted+rejected без доказательства.",
+      "criterion_id": "SEM_S8",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S8",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "S9",
+      "source_text": "удаление source_item не отменяет canonical procedure; запись не показывать как current verified после explicit source deletion без проверки семантики.",
+      "criterion_id": "SEM_S9",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "semantic-receipts.json#S9",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC01",
+      "source_text": "R03 | оператор с двумя секциями: list public, docs AUTH_REQUIRED → registry/read report | разные stable IDs/parent; карточки/результаты NOT_TESTED, не VERIFIED_PUBLIC по наследству",
+      "criterion_id": "ARCH_AC01",
+      "task_id": "T10",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC01",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC02",
+      "source_text": "R03 | HTTP200 содержит login или только homepage → probe | card ACCESS_AUTH/NOT_TESTED соответственно; 0 confirmed cards; не платность без pricing evidence",
+      "criterion_id": "ARCH_AC02",
+      "task_id": "T05",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC02",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC03",
+      "source_text": "R02 | один lot/version, текст «аванс не предусмотрен», final 30 рабочих дней с акта | advance EXPLICIT_NONE, max=30 WORKING, ACT_SIGNED, PASS_POSTPAY при complete scope",
+      "criterion_id": "ARCH_AC03",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC03",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC04",
+      "source_text": "R02 | то же, 31 рабочий день | FAIL, не округление до 30",
+      "criterion_id": "ARCH_AC04",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC04",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC05",
+      "source_text": "R02 | «аванс 20%, остаток 80% в 45 рабочих дней» | amount/percent advance сохранён; remainder=45; NEEDS_REVIEW + MIXED_LONG_REMAINDER, не PASS_ADVANCE",
+      "criterion_id": "ARCH_AC05",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC05",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC06",
+      "source_text": "R02 | «аванс возможен по согласованию», без точного final | CONDITIONAL + UNKNOWN final → NEEDS_REVIEW, положительный аванс не inferred",
+      "criterion_id": "ARCH_AC06",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC06",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC07",
+      "source_text": "R02 | полный 100% advance до поставки, явно нет остатка; все clauses подтверждены | CONFIRMED_POSITIVE + NONE_CONFIRMED → PASS_ADVANCE; event/срок аванса показаны",
+      "criterion_id": "ARCH_AC07",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC07",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC08",
+      "source_text": "R02 | final 30 календарных дней, неизвестен anchor/calendar | original CALENDAR сохранён; NEEDS_REVIEW, не 30 WORKING",
+      "criterion_id": "ARCH_AC08",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC08",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC09",
+      "source_text": "R02 | calendar term + известная дата/регион/официальный календарь/counting rule | derived result воспроизводится с calendar_version; original unchanged; при отсутствии любого input → REVIEW",
+      "criterion_id": "ARCH_AC09",
+      "task_id": "T19",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC09",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC10",
+      "source_text": "R02 | срок поставки 10 дней, payment текста нет | delivery отдельно; payment UNKNOWN/NEEDS_REVIEW, не PASS",
+      "criterion_id": "ARCH_AC10",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC10",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC11",
+      "source_text": "R02 | 7 рабочих дней после акта И счета, приёмка до 20 дней | event COMPOSITE, оба conditions и acceptance отдельно; не 7 дней от поставки",
+      "criterion_id": "ARCH_AC11",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC11",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC12",
+      "source_text": "R02/R05 | аванс из lot1/v1, target lot2/v2 либо document superseded | reject evidence linkage; target REVIEW, никаких процентов из соседнего лота",
+      "criterion_id": "ARCH_AC12",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC12",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC13",
+      "source_text": "R04 | два source items с verified извещением namespace+lot1, третий same notice lot2 | 2 canonical lots, 3 origins сохранены; repeat ingest не увеличивает canonical count",
+      "criterion_id": "ARCH_AC13",
+      "task_id": "T08",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC13",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC14",
+      "source_text": "R04 | совпали ИНН/сумма/title, но нет verified identifiers | CANDIDATE links; две записи до review, не merge",
+      "criterion_id": "ARCH_AC14",
+      "task_id": "T08",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC14",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC15",
+      "source_text": "R04 | карточка без lot number/native key | procedure-level UNRESOLVED; number null, не fabricated lot1; payment REVIEW",
+      "criterion_id": "ARCH_AC15",
+      "task_id": "T17",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC15",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC16",
+      "source_text": "R04 | одинаковый doc URL, bytes поменялись | две immutable document_versions, hash различается; change event один; старый assessment не current",
+      "criterion_id": "ARCH_AC16",
+      "task_id": "T08",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC16",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC17",
+      "source_text": "R04 | один payload повторён, после него новая parser_version | ноль новых semantic source changes при exact replay; отдельный parse result допустим; provenance версий сохранён",
+      "criterion_id": "ARCH_AC17",
+      "task_id": "T08",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC17",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC18",
+      "source_text": "R04/A4 | crash до страницы transaction commit | checkpoint неизменён; replay сохраняет один набор items/changes/jobs",
+      "criterion_id": "ARCH_AC18",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC18",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC19",
+      "source_text": "R04/A4 | crash после commit до ack, lease истёк; old worker пишет | replay idempotent; stale fencing token отклонён; checkpoint не откачен/продвинут старым worker",
+      "criterion_id": "ARCH_AC19",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC19",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC20",
+      "source_text": "R04 | страница2 упала после успешной page1 из трёх | page cursor page1 допустим; completed window watermark прежний; run PARTIAL, недостающее retry",
+      "criterion_id": "ARCH_AC20",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC20",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC21",
+      "source_text": "R04 | карточки durable, document fetch pending | list watermark только с durable child jobs; docs incomplete, related payment REVIEW; downstream doc checkpoint не advanced",
+      "criterion_id": "ARCH_AC21",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC21",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC22",
+      "source_text": "R04 | 429 + Retry-After, затем success; AUTH на другом source | retry не раньше Retry-After, capped budget/jitter; AUTH не loop; здоровый источник продолжается",
+      "criterion_id": "ARCH_AC22",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC22",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC23",
+      "source_text": "R04/A4 | источник A complete empty, B NETWORK, C not attempted | все три в denominator; A COMPLETE_EMPTY, B FAILED, C NOT_ATTEMPTED; не «нет закупок»/SUCCESS",
+      "criterion_id": "ARCH_AC23",
+      "task_id": "T10",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC23",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC24",
+      "source_text": "R04 | изменён query filter или adapter ordering, resume старого cursor | mismatch rejected/explicit reconciliation; старый watermark не применяется к новому scope",
+      "criterion_id": "ARCH_AC24",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC24",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC25",
+      "source_text": "R04 | backdated modification вне overlap | periodic reconciliation обнаруживает; если source не позволяет exhaustive read — coverage limitation явно, не guarantee",
+      "criterion_id": "ARCH_AC25",
+      "task_id": "T09",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC25",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC26",
+      "source_text": "R05 | протокол даёт 5 заявок, личности скрыты | applications_submitted=5, distinct_companies=null; нет 5 выдуманных компаний и 1/5 win probability",
+      "criterion_id": "ARCH_AC26",
+      "task_id": "T11",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC26",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC27",
+      "source_text": "R04 | money 9007199254740993 minor units, leading-zero external ID | exact string roundtrip; нет float/JS rounding/normalization IDs",
+      "criterion_id": "ARCH_AC27",
+      "task_id": "T04",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC27",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC28",
+      "source_text": "R04/A5 | Mac спал при scheduled_for; затем wake/retry | один catch-up run с original schedule, lateness видна; не claim 24/7; hosted real E2E отдельно",
+      "criterion_id": "ARCH_AC28",
+      "task_id": "T16",
+      "owner": "OPS",
+      "evidence": "architecture-receipts.json#AC28",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC29",
+      "source_text": "R04/A5 | report сохранён, delivery упала после remote accept без receipt | report/outbox durable; retry dedup где поддержан; ambiguous delivery честно, не exactly-once promise",
+      "criterion_id": "ARCH_AC29",
+      "task_id": "T15",
+      "owner": "OPS",
+      "evidence": "architecture-receipts.json#AC29",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC30",
+      "source_text": "security/legal | unknown URL redirect на private IP, zip bomb, документ с prompt injection | private fetch/oversize blocked, документ только данные; no code execution/secrets leak",
+      "criterion_id": "ARCH_AC30",
+      "task_id": "T05",
+      "owner": "SOURCE",
+      "evidence": "architecture-receipts.json#AC30",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC31",
+      "source_text": "auth | unauth GET evidence, read-only POST retry, review stale version | 401,403,409 соответственно; auth не путается с RBAC; raw bytes private",
+      "criterion_id": "ARCH_AC31",
+      "task_id": "T22",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC31",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC32",
+      "source_text": "alternatives | лицензированная выгрузка не содержит лоты/версии/docs | adapter отмечает missing; не заявлять A2/A4 или equivalence; stop/review contract or direct sample",
+      "criterion_id": "ARCH_AC32",
+      "task_id": "T21",
+      "owner": "COORD",
+      "evidence": "architecture-receipts.json#AC32",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC33",
+      "source_text": "| Все 44 expected W03 → Record 2.0 → expected равны, включая отсутствующие optional keys; mixed lot/item scopes и площадь/проходы/workload раздельны",
+      "criterion_id": "ARCH_AC33",
+      "task_id": "T07",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC33; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC34",
+      "source_text": "| PASS_ADVANCE + unknown capital → financial NEEDS_REVIEW; неподтверждённый financial PASS отвергнут; deposit/fee/nominal раздельны",
+      "criterion_id": "ARCH_AC34",
+      "task_id": "T18",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC34; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC35",
+      "source_text": "| Полная независимая postpay30 + UNKNOWN/CONDITIONAL advance → PASS_POSTPAY; incomplete/conflict/31 не PASS; mixed45 → NEEDS_REVIEW",
+      "criterion_id": "ARCH_AC35",
+      "task_id": "T06",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC35; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC36",
+      "source_text": "| positive percent-only 0/0.0/00/00.0 отклонены; 0.01 accepted; 10^38−1 accepted/10^38 rejected; exact 9007199254740993 и external 00001 roundtrip",
+      "criterion_id": "ARCH_AC36",
+      "task_id": "T04",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC36; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC37",
+      "source_text": "| initial/award/contract prices roundtrip; zero/unknown/incomparable/reported initial или contract → reduction NA; C07 без оригинала не статистика",
+      "criterion_id": "ARCH_AC37",
+      "task_id": "T12",
+      "owner": "DATA",
+      "evidence": "architecture-receipts.json#AC37; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    },
+    {
+      "source_id": "AC38",
+      "source_text": "| PP675 effective dates и supersedes; сбор вне места последующих операций отдельно от transport IV, V/unknown/historical; не выводить общий допуск",
+      "criterion_id": "ARCH_AC38",
+      "task_id": "T07",
+      "owner": "RULES",
+      "evidence": "architecture-receipts.json#AC38; offline wire evidence is partial, future semantic/product receipt required",
+      "status": "planned_not_executed"
+    }
+  ],
+  "acceptance": "NOT_CLAIMED"
+}

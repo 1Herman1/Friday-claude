@@ -1,0 +1,136 @@
+[
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/architecture.md",
+    "target": "architecture/architecture.md",
+    "sha256": "2aba9dc24f50ba3b2c4d631947b20043a1fb16f4bf8ff56468d8a0ba6608d45a"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/contracts-and-acceptance.md",
+    "target": "architecture/contracts-and-acceptance.md",
+    "sha256": "0a9b255a80b63fa0583929cd18f5e72d0a6e50775dbe6be152fdfc7ac1958260"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/record.schema.json",
+    "target": "architecture/record.schema.json",
+    "transformation": "RF02: decimal-string absolute end (?![\\s\\S]); original source SHA retained; current payload SHA in manifest",
+    "sha256": "a5c349d94e233600d170f09c867af0cae535f87fa1ad0371cea547dc534ef567"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/examples.synthetic.json",
+    "target": "architecture/examples.synthetic.json",
+    "sha256": "888814d58892d0648ef559591727e8301e6b1c2bef87b5df953a4dfcb772186d"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/schema-validation-cases.synthetic.json",
+    "target": "architecture/schema-validation-cases.synthetic.json",
+    "sha256": "a50d00aa51e419330a19ec2c8efb0fc97975734d54541ca258cf0c0d1ffd5bba"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/architecture/C07-provenance.json",
+    "target": "architecture/C07-provenance.json",
+    "sha256": "c7b261f448e0103807f4b62f5c098e40b897fd8736889f9cc9b06e9aaf45518f",
+    "transformation": "Added external excluded-source boundary; amounts/quotes/source hash unchanged"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/taxonomy.md",
+    "target": "taxonomy/taxonomy.md",
+    "sha256": "04d0ce584cb945cce4d70c415627d847a2d5007c6d15f8f8e89aa6eb78d3c669"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/taxonomy.json",
+    "target": "taxonomy/taxonomy.json",
+    "sha256": "c86d3016f91072333685d699423be2e290a6641f93ea131f8ca6223ec8b70ecd"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/methodology.md",
+    "target": "taxonomy/methodology.md",
+    "sha256": "be7ea80d0c24baac6c6e52e74e735fdf339af342c036869a7c3167bbb14e5dfa"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/tz_additions.md",
+    "target": "taxonomy/tz_additions.md",
+    "sha256": "96c085f4b6d804472435f3245d24ec48eb68df45b6e1a3afb403e2adc46e323e"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/synthetic_fixtures.json",
+    "target": "taxonomy/synthetic_fixtures.json",
+    "sha256": "16ae3e27ab73a6d241470181b0a7d50ec14933b06cbf2b2d26e6c27b2d759c88"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/records.synthetic.json",
+    "target": "taxonomy/records.synthetic.json",
+    "sha256": "583d8ccec30989e830e3377a7c6c9eaa91a0f33136f5ea00f9db4a329815fb99"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/qualification-crosswalk.json",
+    "target": "taxonomy/qualification-crosswalk.json",
+    "sha256": "07a9a58106a026970a3cc30b7baa29070bd5e2c24083a8e6dfd7eb3218a95f62"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/legal-crosswalk.json",
+    "target": "taxonomy/legal-crosswalk.json",
+    "sha256": "043e1fd184d1bc24db1e0d5a7b44327a98f078485ac2164bb665b512075743a1",
+    "transformation": "selected legal passages / local excerpt hash; original hash retained"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/waste-cases.schema.json",
+    "target": "taxonomy/waste-cases.schema.json",
+    "sha256": "0cb7fea7294cbf838278bc05fa24b0d17bd0cb52f26f701299d34d6074910b08"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/waste-cases.synthetic.json",
+    "target": "taxonomy/waste-cases.synthetic.json",
+    "sha256": "02c55192ad811854719247054693717d60447e907eaef33d4ea1e71af16291cd"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/waste-primary-675.md",
+    "target": "taxonomy/waste-primary-675.md",
+    "sha256": "b3a189f4fa18271b8f6d4125b316eba01cd17522c333d7f053537a52076ca7cd",
+    "transformation": "selected legal passages / local excerpt hash; original hash retained"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/ledger.json",
+    "target": "taxonomy/ledger.json",
+    "sha256": "7f856be1522ef9b7c8b6f84e631f3eb567a5c6a9018b9734a24fae94614b90a3"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/taxonomy/sources.json",
+    "target": "taxonomy/sources.json",
+    "sha256": "9fc28191449023db67361913b23dc4e1491bf36ef6fcfe42980a0e0c3387a6d9"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/taxonomy/synthetic_fixtures.json",
+    "target": "fixtures/w03-original.synthetic.json",
+    "sha256": "5cda4676b98c670eb6bf8a8ccf2da7fdd1a0b124371d3755678b96220b740ae4"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/platforms/platform_registry.csv",
+    "target": "research/W01/platform_registry.csv",
+    "sha256": "cb3f8583e10f35a87bd05a103ead83031bf26f742d7ca6e45068da6435b219e6"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/platforms/report.md",
+    "target": "research/W01/report.md",
+    "sha256": "164b417bbad6675520fce13146d44ef7312aff3733d83cfe67a4b10d2004b2e2"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/competition/examples.csv",
+    "target": "research/W02/examples.csv",
+    "sha256": "e119d2a77cdc9733130675a7a4d2df3a655af1fe9b8ea6fc2f8318f29ec7146d"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/competition/report.md",
+    "target": "research/W02/report.md",
+    "sha256": "d63d97262ab77e992fc1e56f7a30ae25a3cc160ee0e574ea0854c52837d04860"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/competition/ledger.json",
+    "target": "research/W02/ledger.json",
+    "sha256": "c2db72387cc560062d7f1ef82912fe84944d9b8732e39b2875e21de11bd69daf"
+  },
+  {
+    "source": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-contracts/planner-handoff.md",
+    "target": "contracts/planner-handoff.md",
+    "sha256": "523b785bdb0d5c9c55f54d0012e0a19d78bca22c9444e02b8e50ee39b1bf02d8"
+  }
+]

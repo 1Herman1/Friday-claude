@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "id": "collection-away",
+      "synthetic": true,
+      "operation": "COLLECTION",
+      "hazard_class": "IV",
+      "collection_place": "NOT_AT_SUBSEQUENT_OPERATIONS",
+      "applicable_date": "2026-12-01",
+      "expected_license_I_IV": "NOT_APPLICABLE",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    },
+    {
+      "id": "collection-at",
+      "synthetic": true,
+      "operation": "COLLECTION",
+      "hazard_class": "IV",
+      "collection_place": "AT_SUBSEQUENT_OPERATIONS",
+      "applicable_date": "2026-12-01",
+      "expected_license_I_IV": "REQUIRED",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    },
+    {
+      "id": "transport-iv",
+      "synthetic": true,
+      "operation": "TRANSPORT",
+      "hazard_class": "IV",
+      "collection_place": "NOT_AT_SUBSEQUENT_OPERATIONS",
+      "applicable_date": "2026-12-01",
+      "expected_license_I_IV": "REQUIRED",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    },
+    {
+      "id": "transport-v",
+      "synthetic": true,
+      "operation": "TRANSPORT",
+      "hazard_class": "V",
+      "collection_place": "UNKNOWN",
+      "applicable_date": "2026-12-01",
+      "expected_license_I_IV": "NOT_APPLICABLE",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    },
+    {
+      "id": "unknown-class",
+      "synthetic": true,
+      "operation": "TRANSPORT",
+      "hazard_class": "UNKNOWN",
+      "collection_place": "UNKNOWN",
+      "applicable_date": "2026-12-01",
+      "expected_license_I_IV": "UNKNOWN",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    },
+    {
+      "id": "historical",
+      "synthetic": true,
+      "operation": "COLLECTION",
+      "hazard_class": "IV",
+      "collection_place": "NOT_AT_SUBSEQUENT_OPERATIONS",
+      "applicable_date": "2026-08-31",
+      "expected_license_I_IV": "UNKNOWN",
+      "expected_operational": "UNKNOWN",
+      "legal_source_id": "PP675-2026",
+      "reason": "Scope of licensing only, never blanket eligibility"
+    }
+  ],
+  "execution": "Oracle only, no legal rule engine"
+}

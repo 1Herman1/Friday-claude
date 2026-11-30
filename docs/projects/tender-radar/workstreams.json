@@ -1,0 +1,115 @@
+{
+  "project": "tender-radar",
+  "spec_version": "0.1",
+  "started_on": "2026-12-01",
+  "execution": "Hermes session-bound delegation, not durable daily scheduler",
+  "coordinator": "Джарвис",
+  "integration_policy": "Workers write isolated scratch outputs. Coordinator verifies, integrates and publishes only owned changes. Preparation is not acceptance.",
+  "workstreams": [
+    {
+      "id": "W01",
+      "name": "Площадки и доступы",
+      "agent_id": "sa-0-38f606f2",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/platforms",
+      "depends_on": [
+        "R03"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52"
+    },
+    {
+      "id": "W02",
+      "name": "Авансы, результаты и конкуренция",
+      "agent_id": "sa-1-4221dd45",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/competition",
+      "depends_on": [
+        "R02",
+        "R05"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52"
+    },
+    {
+      "id": "W03",
+      "name": "Таксономия и пригодность ниш",
+      "agent_id": "sa-0-a01b56aa",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/taxonomy",
+      "depends_on": [
+        "R01",
+        "R06"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52",
+      "correction_state": "verified_spec_only",
+      "correction_agent_id": "sa-0-62b6c796"
+    },
+    {
+      "id": "W04",
+      "name": "Архитектура и данные",
+      "agent_id": "sa-1-f2d12b93",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/architecture",
+      "depends_on": [
+        "R03",
+        "R04"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52",
+      "correction_state": "verified_spec_only",
+      "correction_agent_id": "sa-0-62b6c796"
+    },
+    {
+      "id": "W05",
+      "name": "План и проверка",
+      "agent_id": "sa-2-937c9046",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/plan",
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52",
+      "correction_state": "verified_spec_only",
+      "correction_agent_id": "sa-0-403ed53f",
+      "parent_verification": "PASS_PLANNING_CHECKS_ONLY",
+      "correction_artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/correction-plan"
+    },
+    {
+      "id": "W06",
+      "name": "Независимая критика замысла",
+      "agent_id": "sa-3-78d398b4",
+      "state": "completed",
+      "review": "reviewed",
+      "acceptance": "accepted_research_spec_only",
+      "artifact_root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/challenger",
+      "depends_on": [
+        "TZ-v0.1"
+      ],
+      "reviewer_agent_id": "sa-0-13c1cf52"
+    }
+  ],
+  "review_report": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/review-design/review.md",
+  "integration": {
+    "state": "completed",
+    "agent_id": "sa-0-2272b893",
+    "root": "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/integrated-spec",
+    "acceptance": "accepted_spec_only",
+    "final_review_agent_id": "sa-0-dae1f313",
+    "manifest_sha256": "56538125a6e4469efd55d2b405cd9383734a35b6602c9d99048eb7258af02a73",
+    "canonical_path": "specification/",
+    "parent_receipt": "ACCEPTANCE.md"
+  }
+}

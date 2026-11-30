@@ -1,0 +1,67 @@
+[
+  {
+    "command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-B",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-check/audit_run.py",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-spec",
+      "verify_contracts.py"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "receipt": "verify_contracts.json",
+    "phase": "initial green before final seal; final rerun receipts in release-check"
+  },
+  {
+    "command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-B",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-check/audit_run.py",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-spec",
+      "verify_plan.py"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "receipt": "verify_plan.json",
+    "phase": "initial green before final seal; final rerun receipts in release-check"
+  },
+  {
+    "command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-B",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-check/audit_run.py",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-spec",
+      "verify_bundle.py"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "receipt": "verify_bundle.json",
+    "phase": "initial green before final seal; final rerun receipts in release-check"
+  },
+  {
+    "command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-B",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-check/audit_run.py",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-spec",
+      "verify_decimal_boundaries.py"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "receipt": "verify_decimal_boundaries.json",
+    "phase": "initial green before final seal; final rerun receipts in release-check"
+  },
+  {
+    "command": [
+      "/Users/germanbryzgalov/.hermes/tools/python-3.14.9+20261021-darwin-arm64/bin/python3",
+      "-B",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-check/audit_run.py",
+      "/Users/germanbryzgalov/.hermes/cache/scratch/tender-discovery/release-spec",
+      "verify_provenance.py"
+    ],
+    "exit_code": 2,
+    "stderr": "",
+    "receipt": "verify_provenance.json",
+    "phase": "initial green before final seal; final rerun receipts in release-check"
+  }
+]

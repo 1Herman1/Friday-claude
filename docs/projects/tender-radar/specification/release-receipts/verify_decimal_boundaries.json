@@ -1,0 +1,119 @@
+{
+  "scope": "RF02 full-record wire only",
+  "count": 16,
+  "passed": true,
+  "results": [
+    {
+      "field": "money",
+      "token": "1\n",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "99999999999999999999999999999999999999\n",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "1",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "99999999999999999999999999999999999999",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "100000000000000000000000000000000000000",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "0",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true
+    },
+    {
+      "field": "money",
+      "token": "00",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "0.01\n",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "0\n",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "0.0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "00",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "00.0",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "0.01",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "100",
+      "expected_valid": true,
+      "actual_valid": true,
+      "passed": true
+    },
+    {
+      "field": "percent",
+      "token": "100.01",
+      "expected_valid": false,
+      "actual_valid": false,
+      "passed": true
+    }
+  ]
+}

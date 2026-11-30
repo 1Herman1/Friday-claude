@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "wire_count": 47,
+  "wire_passed": 47,
+  "taxonomy_count": 44,
+  "taxonomy_passed": 44,
+  "frozen_inputs_unchanged": true,
+  "semantic_validator_implemented": false
+}

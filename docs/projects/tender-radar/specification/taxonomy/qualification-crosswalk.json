@@ -1,0 +1,1165 @@
+{
+  "version": "2.0",
+  "enum_mapping": {
+    "topic": {
+      "MATCH": "MATCH",
+      "NO_MATCH": "NO_MATCH",
+      "NEEDS_REVIEW": "NEEDS_REVIEW"
+    },
+    "operational": {
+      "FEASIBLE_CONFIRMED": "FEASIBLE_CONFIRMED",
+      "INFEASIBLE_CONFIRMED": "INFEASIBLE_CONFIRMED",
+      "UNKNOWN": "UNKNOWN",
+      "NOT_APPLICABLE": "NOT_APPLICABLE"
+    },
+    "legacy_W04_operational": {
+      "ELIGIBLE": "FEASIBLE_CONFIRMED",
+      "INELIGIBLE": "INFEASIBLE_CONFIRMED",
+      "REVIEW": "UNKNOWN",
+      "UNKNOWN": "UNKNOWN"
+    },
+    "legacy_note": "REVIEW migration retains original reason_codes; not inference of confirmed feasibility"
+  },
+  "cases": [
+    {
+      "case_id": "SYN-coal_mineral-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal_mineral-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal_wood-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal_wood-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal_briquette-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal_briquette-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-frozen_plants-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-frozen_plants-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-meat-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-meat-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-poultry-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-poultry-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-landscape-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-landscape-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-trees-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-trees-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-mowing-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-mowing-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-snow-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-snow-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-waste-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-waste-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-local_haul-P",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-local_haul-N",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal-amb",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/normalized_product",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-coal-art",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-mixed-lot",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/mixed_lot",
+          "target": "qualification/mixed_lot",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/manual_review",
+          "target": "qualification/manual_review",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-frozen-negation",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-meat-cold",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/thermal_state",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-poultry-unknown",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/thermal_state",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-fruit-code-noise",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-potato-gap",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/okpd2_candidate",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-landscape-build",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-mowing-area",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/physical_area",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/passes",
+          "target": "qualification/attributes/1/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/workload",
+          "target": "qualification/attributes/2/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-snow-density",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/mass_tonnes",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-waste-unknown",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/license_required",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/banned",
+          "target": "qualification/attributes/1/value",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-waste-v",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/license_I_IV_by_this_class",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/banned",
+          "target": "qualification/attributes/1/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-waste-no-license",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/decision",
+          "target": "qualification/decision",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-subcontract-unknown",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/decision",
+          "target": "qualification/decision",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/banned",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-haul-abroad",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/decision",
+          "target": "qualification/decision",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-haul-radius",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-food-absent-vsd",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/banned",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-frozen-temp-conflict",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    },
+    {
+      "case_id": "SYN-payment-separate",
+      "fields": [
+        {
+          "source": "expected/topic",
+          "target": "qualification/topic_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/labels",
+          "target": "qualification/labels",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/payment",
+          "target": "qualification/attributes/0/value",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/operational",
+          "target": "qualification/operational_status",
+          "transform": "identity"
+        },
+        {
+          "source": "expected/reason",
+          "target": "qualification/reason",
+          "transform": "identity"
+        }
+      ]
+    }
+  ]
+}
