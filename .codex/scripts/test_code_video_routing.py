@@ -72,6 +72,48 @@ def check(root):
                 errors.append('missing pilot closure: ' + relative)
             elif hashlib.sha256(dependency.read_bytes()).hexdigest() != identity['sha256']:
                 errors.append('changed accepted pilot source: ' + relative)
+    # Current verifier is a separate revision, never a rewrite of historical18.
+    current = PILOT + 'verifier-v2/'
+    need(wf, (current + 'README.md', 'authoritative for new playback checks',
+              'historical recipe', 'not current verifier permission'), 'versioned route')
+    guide = read(current + 'README.md')
+    need(guide, ('runtimeApproval=false', 'validPairs=0', 'UNKNOWN',
+                 'not approved for future verifier use', 'candidate-playback.mjs',
+                 'diagnostic-playback.mjs', '--config', '--admission', '--output',
+                 'tests/test_portability.py', 'source-manifest.json'), 'versioned recipe')
+    receipt = root / PILOT / 'evidence-manifest.json'
+    if receipt.is_file() and hashlib.sha256(receipt.read_bytes()).hexdigest() != '85962faf83f7fbfc4a68c6eea5e22d6d74747ad5c31547495d71824c9bdc4503':
+        errors.append('historical receipt changed')
+    source_manifest = read(current + 'source-manifest.json')
+    if source_manifest:
+        data = json.loads(source_manifest)
+        need(json.dumps(data), ('PASS_SOURCE_OFFLINE', 'runtimeApproval', 'accepted6'), 'source provenance')
+        if data.get('runtimeApproval') is not False:
+            errors.append('source manifest grants runtime')
+        if len(data.get('accepted6', {})) != 6:
+            errors.append('accepted6 cardinality')
+        expected = {'candidate-playback.mjs', 'diagnostic-playback.mjs', 'diagnostic-observer.mjs',
+                    'fresh-output.mjs', 'process-attestation.mjs', 'run-ab.py', 'README.md',
+                    'accepted-review.json', 'tests/test_portability.py', 'tests/observer.test.mjs',
+                    'tests/independent-observer.test.mjs', 'tests/test_offline_helpers.py', 'tests/offline-hook.mjs'}
+        if set(data.get('source', {})) != expected:
+            errors.append('versioned source exact closure')
+        for relative, identity in data.get('source', {}).items():
+            if Path(relative).is_absolute() or '..' in Path(relative).parts:
+                errors.append('unsafe versioned manifest path'); continue
+            dependency = root / current / relative
+            if not dependency.is_file() or dependency.is_symlink():
+                errors.append('missing versioned closure: ' + relative)
+            elif hashlib.sha256(dependency.read_bytes()).hexdigest() != identity['sha256']:
+                errors.append('changed versioned source: ' + relative)
+        review = root / current / 'accepted-review.json'
+        if review.is_file():
+            if hashlib.sha256(review.read_bytes()).hexdigest() != 'b3b588c6c93ca6c0cb7d19fb4b7727342401939a32eb1b66a671cd6fdccb5222':
+                errors.append('accepted review changed')
+            elif data.get('accepted6') != json.loads(review.read_text())['sourceHashes']:
+                errors.append('accepted6 provenance changed')
+        if len([r for r in json.loads(manifest)['source'] if Path(r).name == r]) != 18:
+            errors.append('historical18 cardinality')
     license_text = read(PILOT + 'REMOTION-LICENSE.md')
     need(license_text, ('evaluating whether Remotion is a good fit, and are not yet using it in a commercial way',), 'published SDK license')
     return errors
@@ -117,6 +159,13 @@ def negative(path, old=None, new=''):
 
 
 MUTANTS = {
+    'current_route': (WORKFLOW, PILOT + 'verifier-v2/README.md', 'missing-current.md'),
+    'current_guard': (PILOT + 'verifier-v2/fresh-output.mjs',),
+    'current_observer': (PILOT + 'verifier-v2/diagnostic-observer.mjs',),
+    'current_provenance': (PILOT + 'verifier-v2/source-manifest.json',),
+    'historical_playback': (PILOT + 'playback.mjs', 'headless:true', 'headless:false'),
+    'historical_readme': (PILOT + 'README.md', 'bounded independent', 'CHANGED'),
+    'historical_receipt': (PILOT + 'evidence-manifest.json', 'LOCALLY_OUTPUT_VERIFIED_PENDING_INDEPENDENT_REVIEW', 'CHANGED'),
     'main_link': ('.codex/CODEX.md', WORKFLOW, 'missing-handoff.md'),
     'registry_discovery': ('.codex/config.toml', 'Remotion', 'REMOVED'),
     'workflow_absent': (WORKFLOW,),

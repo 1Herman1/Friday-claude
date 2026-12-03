@@ -8,6 +8,8 @@ const HERE=import.meta.dirname, ROOT=resolve(HERE,'../../../../..');
 const {out:OUT,phase}=reserveRun(process.env,ROOT), DEPS=process.env.MOTION_DEPS;
 assert(existsSync(HERE+'/reference.ts'),'Missing application reference: native keyboard operation has no implementation');
 const require=createRequire(DEPS+'/package.json'),{build}=require('esbuild'),{chromium,webkit}=require('playwright-core');
+const {verifyNativeHidden}=await import('./native-hidden.mjs');
+const sdkVersion=require('playwright-core/package.json').version;
 // Isolated text export; no root dependency lookup, source modification or installation.
 const exp=OUT+'/export';mkdirSync(exp,{recursive:true});
 cpSync(HERE,exp+'/docs/research/design-agent-upgrade/rollout/motion-product-pilot',{recursive:true});
@@ -20,10 +22,10 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1
 const receipt={phase,engines:[],checks:[]};
 function check(engine,name,ok,data){receipt.checks.push({engine,name,status:ok?'PASS':'FAIL',data});console.log(engine,ok?'PASS':'FAIL',name,JSON.stringify(data));writeFileSync(OUT+'/receipt.json',JSON.stringify(receipt,null,2));}
 for(const [name,type,exe] of [['chromium',chromium,process.env.MOTION_BROWSER],['webkit-cached-2336',webkit,process.env.MOTION_WEBKIT]]){
- let browser;
+ let browser,context,tracing=false;const errors=[];
  try{
   assert(exe,'Explicit browser paths required');browser=await type.launch({headless:true,executablePath:exe});receipt.engines.push({name,exe,version:browser.version()});
-  const context=await browser.newContext({viewport:{width:1100,height:750}});await context.tracing.start({screenshots:true,snapshots:true});let page=await context.newPage();const errors=[];await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  context=await browser.newContext({viewport:{width:1100,height:750}});await context.tracing.start({screenshots:true,snapshots:true});tracing=true;let page=await context.newPage();await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   const load=async(reduced='no-preference')=>{await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));await page.emulateMedia({reducedMotion:reduced});await page.goto(url);await page.waitForFunction(()=>window.reference);await page.waitForTimeout(80)};
   const snap=()=>page.evaluate(()=>window.reference.snapshot());
   const drag=async(release=false)=>{const b=await page.locator('#tile').boundingBox();await page.mouse.move(b.x+22,b.y+22);await page.mouse.down();for(let i=1;i<=5;i++){if(release&&i===5){await Promise.all([page.mouse.move(b.x+22+i*20,b.y+22),page.mouse.up()]);return}await page.mouse.move(b.x+22+i*20,b.y+22);await page.waitForTimeout(18)}};
@@ -45,9 +47,14 @@ for(const [name,type,exe] of [['chromium',chromium,process.env.MOTION_BROWSER],[
    await load();await drag();await page.keyboard.press('Escape');await page.mouse.up();await page.screenshot({path:OUT+'/'+name+'-reference.png'});
    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));const before=await snap();check(name,'visibility event wiring control (not native hidden)',before.visibilityEvents===1,before);await page.evaluate(()=>{window.reference.destroy();window.reference.destroy();document.dispatchEvent(new Event('visibilitychange'))});await page.locator('#right').click();await page.keyboard.press('ArrowRight');await page.dispatchEvent('#tile','pointercancel');await page.evaluate(()=>scrollTo(0,1600));await page.waitForTimeout(100);s=await snap();check(name,'idempotent unmount removes application listeners and observer',s.destroyed&&s.commits===before.commits&&s.cancels===before.cancels&&s.observerEvents===before.observerEvents&&s.visibilityEvents===before.visibilityEvents,{before,s});
    await load();await drag();const activeBefore=await snap();await page.evaluate(()=>window.reference.destroy());await page.mouse.up();s=await snap();check(name,'active unmount has no semantic release',activeBefore.grabbed&&s.destroyed&&!s.grabbed&&s.commits===0&&s.cancels===0&&s.inertiaPaused,{activeBefore,s});
-   let visibilityProbe='Cached WebKit has no supported native hidden-page headless control established';if(name==='chromium'){const cdp=await context.newCDPSession(page);try{await cdp.send('Emulation.setPageVisibilityState',{visibilityState:'hidden'});visibilityProbe=await page.evaluate(()=>document.visibilityState)}catch(e){visibilityProbe=String(e)}finally{await cdp.detach()}}receipt.checks.push({engine:name,name:'native hidden-page lifecycle',status:'NOT COVERED',data:visibilityProbe});
+   if(name==='chromium')receipt.checks.push({engine:name,name:'native hidden-page lifecycle',status:'NOT COVERED',data:{reason:'No supported Chromium native hidden control established; known unsupported command is not reissued',historicalSource:'r5-motion-guard-repair/one-comprehensive/receipt.json',historicalReceiptSHA256:'267f3f095c58141d03f64043787e749d6d45c8d0eefe3f4c20a4303de142bc79',historicalError:"Error: cdpSession.send: Protocol error (Emulation.setPageVisibilityState): 'Emulation.setPageVisibilityState' wasn't found"}});
+   else {receipt.nativeHidden={commands:[],preparations:[]};const result=await verifyNativeHidden({engine:name,context,url,version:sdkVersion,errors,evidence:receipt.nativeHidden});receipt.checks.push({engine:name,name:'native hidden-page lifecycle',...result});}
   }
-  check(name,'uncaught page errors',errors.length===0,errors);await context.tracing.stop({path:OUT+'/'+name+'-trace.zip'});await context.close();
- }catch(e){check(name,'runner completed',false,String(e.stack))}finally{await browser?.close()}
+ }catch(e){check(name,'runner completed',false,String(e.stack))}finally{
+  for(const [step,close] of [['trace',async()=>{if(tracing)await context.tracing.stop({path:OUT+'/'+name+'-trace.zip'})}],['context',()=>context?.close()],['browser',()=>browser?.close()]]){
+   try{await close();(receipt.cleanup??=[]).push({engine:name,step,status:'PASS'})}catch(error){check(name,'cleanup '+step,false,String(error));}
+  }
+  check(name,'uncaught page errors',errors.length===0,errors);
+ }
 }
 await new Promise(r=>server.close(r));receipt.counts=receipt.checks.reduce((a,c)=>(a[c.status]=(a[c.status]||0)+1,a),{});writeFileSync(OUT+'/receipt.json',JSON.stringify(receipt,null,2));console.log('COUNTS',receipt.counts);if(receipt.checks.some(c=>c.status==='FAIL'))process.exitCode=1;

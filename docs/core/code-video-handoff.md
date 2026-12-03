@@ -35,7 +35,8 @@ relative (not relative to this document); use the folder as a self-contained
 loader. Source, role MD and parsed TOML developer-body hashes belong in evidence.
 Do not edit the accepted specimen or its manifests to make a new result pass.
 
-- `docs/research/design-agent-upgrade/rollout/remotion-pilot/README.md`
+- `docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/README.md` — authoritative for new playback checks; source/offline only, no runtime permission.
+- `docs/research/design-agent-upgrade/rollout/remotion-pilot/README.md` — historical recipe for render/context; not current verifier permission. Its old playback command is not approved for future verifier use.
 - `docs/research/design-agent-upgrade/rollout/remotion-pilot/REMOTION-LICENSE.md`
 - `docs/research/design-agent-upgrade/rollout/remotion-pilot/render.mjs`
 - `docs/research/design-agent-upgrade/rollout/remotion-pilot/Composition.tsx`

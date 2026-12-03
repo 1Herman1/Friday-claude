@@ -1,0 +1,220 @@
+{
+  "verdict": "PASS_SOURCE_OFFLINE",
+  "runtimeApproval": false,
+  "reviewer": {
+    "runtime": "Hermes subagent, openai-codex / gpt-6.1-sol",
+    "observedHERMES_SESSION_ID": "20261203_213113_8c6f84",
+    "reviewInstance": "remotion-independent-2ba015b20e10461095a0a3b2a0bf276f",
+    "independence": "current delegated reviewer; not recovery implementer sa-1-534a3809 and not prior reviewer 20261128_232534_d4a2d6; one identity, five loaded lenses; not native Codex IDE execution"
+  },
+  "reviewedAtUTC": "2026-12-03T18:39:42.978084+00:00",
+  "inputPacket": "/Users/germanbryzgalov/.hermes/artifacts/design-resume-remotion-remotion-recovery-mTx8efYa",
+  "inputPacketManifestSHA256": "d43581aacc366b5e5e5719fdf96b56d29c62e26e27c80d50cdbda0ff6d773bca",
+  "repositoryHEAD": "ac2f6329bc2c483271dd509d71c24af004546aa2",
+  "sourceHashes": {
+    "diagnostic-playback.mjs": {
+      "sha256": "c2f5eea58f53ac32d0fa9b4c8915a98c7930014d6bde0f4f7be5db65785fe65f",
+      "bytes": 4911
+    },
+    "diagnostic-observer.mjs": {
+      "sha256": "ed9ab0c878c396b84ffcba2066426dcd46e217a64e70bbfb4fa9534b7838eb4c",
+      "bytes": 4937
+    },
+    "candidate-playback.mjs": {
+      "sha256": "64560fd9cdd61ab4f14f65b4ca14bf798eccabd50efe4fedf0ad81d59aebd1cd",
+      "bytes": 5061
+    },
+    "run-ab.py": {
+      "sha256": "4aa8170b94182cf96052642439267ac1e8784f7de401dd2a1f0afa822a947f8f",
+      "bytes": 5585
+    },
+    "process-attestation.mjs": {
+      "sha256": "961ebd8669fb8b7d30fbb38697178d900805d960b490bce2edd64b28e9c9dd5c",
+      "bytes": 765
+    },
+    "fresh-output.mjs": {
+      "sha256": "5b1322bdf8dee086c9658622816e6f5113e10595a6759cd4bb78ae767b7fc98b",
+      "bytes": 1478
+    }
+  },
+  "lenses": [
+    {
+      "role": "code-reviewer",
+      "md": "/Users/germanbryzgalov/Friday-claude/.codex/agents/review/code-reviewer.md",
+      "mdSHA256": "31ffd4331a4e02a50a636351aac4b4f679fd659e1a6062a99d42e36d53fdbc6f",
+      "toml": "/Users/germanbryzgalov/Friday-claude/.codex/agents/code-reviewer.toml",
+      "tomlSHA256": "4abf0382a5ede818ffb764172f309cd41269ae391677d26ba8997e93bfedbe1b",
+      "decodedPayloadEqualsMD": true,
+      "reviewer": "20261203_213113_8c6f84",
+      "verdict": "PASS_SOURCE_OFFLINE",
+      "scope": "Python launcher, paths and complete correction diff; original and new patch reconstruction"
+    },
+    {
+      "role": "typescript-reviewer",
+      "md": "/Users/germanbryzgalov/Friday-claude/.codex/agents/review/typescript-reviewer.md",
+      "mdSHA256": "fd42a36e9b18dcd6acbd9036fa8a53911763237e253c94647cef7acf418e0cec",
+      "toml": "/Users/germanbryzgalov/Friday-claude/.codex/agents/typescript-reviewer.toml",
+      "tomlSHA256": "e1eec456d397a183bdde9a81be8e8096c581229bdaea7fe1a288dc7fd4acbc19",
+      "decodedPayloadEqualsMD": true,
+      "reviewer": "20261203_213113_8c6f84",
+      "verdict": "PASS_SOURCE_OFFLINE",
+      "scope": "complete .mjs closure; root attestation, cleanup and async/failure flow; no TypeScript project/compiler claim"
+    },
+    {
+      "role": "qa-engineer",
+      "md": "/Users/germanbryzgalov/Friday-claude/.codex/agents/quality/qa-engineer.md",
+      "mdSHA256": "d0b2982ed600caf4665a789edf22896b1918baad448c166176fe118e78a399a2",
+      "toml": "/Users/germanbryzgalov/Friday-claude/.codex/agents/qa-engineer.toml",
+      "tomlSHA256": "7a4d8db383a4f37984090055169d33b1983163af3c32991f75e998cde91231e7",
+      "decodedPayloadEqualsMD": true,
+      "reviewer": "20261203_213113_8c6f84",
+      "verdict": "PASS_SOURCE_OFFLINE",
+      "scope": "fresh RED/GREEN, original observer suites, negative CLI/output/freshness and independently authored boundaries"
+    },
+    {
+      "role": "security-secrets-scanner",
+      "md": "/Users/germanbryzgalov/Friday-claude/.codex/agents/security/security-secrets-scanner.md",
+      "mdSHA256": "d90713a8e1664f79da433aab5b9aedab84aa2275e2668acba0671cf8d3e90945",
+      "toml": "/Users/germanbryzgalov/Friday-claude/.codex/agents/security-secrets-scanner.toml",
+      "tomlSHA256": "643689b1ed8a0d03e8c198396d878d338d3fd0cb72cdd0491a27b4157db807ef",
+      "decodedPayloadEqualsMD": true,
+      "reviewer": "20261203_213113_8c6f84",
+      "verdict": "PASS_SOURCE_OFFLINE",
+      "scope": "scoped candidate signature scan and semantic code read; no real secret findings; no full-repository/history/CVE clearance"
+    },
+    {
+      "role": "silent-failure-hunter",
+      "md": "/Users/germanbryzgalov/Friday-claude/.codex/agents/quality/silent-failure-hunter.md",
+      "mdSHA256": "e09bf47e92fd2eee35f274c7fd48cf3f890ebf15eb34b51f0276b82838da7da7",
+      "toml": "/Users/germanbryzgalov/Friday-claude/.codex/agents/silent-failure-hunter.toml",
+      "tomlSHA256": "826aac650a12ff52ce842406fedf52e0c125f044dc2161518632b39b173b26a9",
+      "decodedPayloadEqualsMD": true,
+      "reviewer": "20261203_213113_8c6f84",
+      "verdict": "PASS_SOURCE_OFFLINE",
+      "scope": "early handle and aggregate cleanup/primary failures, late-error fail-closed finalization; UNKNOWN CDP remains UNKNOWN"
+    }
+  ],
+  "routing": {
+    "inventory": [
+      "candidate/diagnostic-playback.mjs",
+      "candidate/diagnostic-observer.mjs",
+      "candidate/candidate-playback.mjs",
+      "candidate/run-ab.py",
+      "candidate/process-attestation.mjs",
+      "candidate/fresh-output.mjs",
+      "tests/regression.py",
+      "tests/red-results.json",
+      "tests/run-offline.py",
+      "tests/offline-hook.mjs",
+      "tests/green-results.json",
+      "tests/regression-results.json",
+      "tests/test-closure.py"
+    ],
+    "standard": [
+      "code-reviewer",
+      "security-secrets-scanner",
+      "typescript-reviewer"
+    ],
+    "critical": [
+      "code-reviewer",
+      "qa-engineer",
+      "security-secrets-scanner",
+      "silent-failure-hunter",
+      "typescript-reviewer"
+    ],
+    "chosen": "critical",
+    "reason": "Conservative incident/safety-admission review; QA explicitly required; one identity executing five lenses, no native Codex claim"
+  },
+  "findings": [],
+  "verification": {
+    "originalManifest": 29,
+    "packetEntries": 364,
+    "redOldHelpers": {
+      "cases": 2,
+      "passing": 0,
+      "suiteExit": 1,
+      "expectedFailure": true
+    },
+    "greenNewHelpers": {
+      "cases": 18,
+      "passing": 18,
+      "suiteExit": 0,
+      "allChildExits": [
+        1
+      ]
+    },
+    "observerCases": 6,
+    "CLI18": 18,
+    "functionOnlyPositive": 3,
+    "pureOutputNegatives": 6,
+    "independentAttestation": 19,
+    "independentHelperOutputFreshness": 10,
+    "independentCLINegatives": 21
+  },
+  "guards": {
+    "head": true,
+    "ref": true,
+    "gitfiles": true,
+    "semanticIndex": true,
+    "status": true,
+    "source": true,
+    "packet": true
+  },
+  "historicalVerdict": "REQUEST_CHANGES_POST_ADMISSION_AB_FAILURE",
+  "historicalAB": {
+    "AFirstPlay": 1,
+    "BFirstPlay": 0,
+    "validPairs": 0,
+    "retries": 0,
+    "permissionExhausted": true,
+    "freshNativeLaunches": 0
+  },
+  "evidenceLimits": [
+    "Original1079 raw evidence/full evidence manifest and original final review file unavailable: not re-certified.",
+    "Stored message65540 deliberately prints playback JSON without result/CDp; recovered A/B JSON are filtered stdout-reencoded receipt views, not byte-original or full telemetry. A reached play is corroborated by original final assistant message65579 and retained finalizer report; no native measurement is replayed.",
+    "Launcher INPUT/DEPS/semaphore/browser defaults still refer to historical runtime. AST inspected without main or existence/readiness certification. Source relocation/FROZEN closure verified independently.",
+    "Synthetic fixture media/receipts and mocked server/browser boundaries are TEST ONLY, not native evidence.",
+    "Exact executable prefix assumes known executable with spaces as captured by ps; this is a local containment guard, not authenticated PID/ancestry or hostile-process OS sandbox.",
+    "Published 7e53979755da938f2e8a78d3afc5e74755727b7cd4d2687988ad482b8895667f differs from original R123 4de6397e636c330499f6e816a551e210219bc180ef060cdbdf6950df3dba2b1d and new correction; future versioned README/recipe/manifest integration remains required without rewriting historical evidence.",
+    "No performance/30fps/smoothness/commercial licence/client brand/native IDE certification; no native/browser/render/playback/A-B, installs, auth, CI, Git writes, gate-close or expenses."
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/germanbryzgalov/.hermes/cache/scratch/remotion-independent-2ba015b20e10461095a0a3b2a0bf276f/copy/tests/run-offline.py",
+        "red"
+      ],
+      "exit": 1
+    },
+    {
+      "argv": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/germanbryzgalov/.hermes/cache/scratch/remotion-independent-2ba015b20e10461095a0a3b2a0bf276f/copy/tests/run-offline.py",
+        "green"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "/Library/Developer/CommandLineTools/usr/bin/python3",
+        "-B",
+        "/Users/germanbryzgalov/.hermes/cache/scratch/remotion-independent-2ba015b20e10461095a0a3b2a0bf276f/copy/tests/regression.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "otherCommandEvidence": [
+    "patch-reconstruction.json",
+    "R4-patch-independent.json",
+    "boundary-command.json",
+    "independent-cli-boundaries.json"
+  ],
+  "adapters": "adapter.diff: exact P/TMP substitutions in three runners plus private launcher ROOT/TMP only. Original runners never executed. Original helper, observer, guard, attestation bytes retained.",
+  "writeScope": "Only own unique durable artifact directory and private scratch; no frozen inputs/repository changes. No runtime admission file created. Function-only approval-shaped fixtures marked TEST_ONLY_NO_RUNTIME_APPROVAL and never sent to main.",
+  "remaining": [
+    "Parent versioned integration and a separately authorized future runtime recipe/prerequisites if ever requested; exhausted native A/B permission is not transferred."
+  ]
+}

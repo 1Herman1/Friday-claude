@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "revision": "verifier-v2-correction-F1-F2-F3",
+  "baseHEAD": "ac2f6329bc2c483271dd509d71c24af004546aa2",
+  "status": "PREPARED_SOURCE_OFFLINE_PENDING_INDEPENDENT_REVIEW",
+  "runtimeApproval": false,
+  "acceptedVerdict": "PASS_SOURCE_OFFLINE",
+  "acceptedReviewSHA256": "b3b588c6c93ca6c0cb7d19fb4b7727342401939a32eb1b66a671cd6fdccb5222",
+  "accepted6": {
+    "diagnostic-playback.mjs": {
+      "sha256": "c2f5eea58f53ac32d0fa9b4c8915a98c7930014d6bde0f4f7be5db65785fe65f",
+      "bytes": 4911
+    },
+    "diagnostic-observer.mjs": {
+      "sha256": "ed9ab0c878c396b84ffcba2066426dcd46e217a64e70bbfb4fa9534b7838eb4c",
+      "bytes": 4937
+    },
+    "candidate-playback.mjs": {
+      "sha256": "64560fd9cdd61ab4f14f65b4ca14bf798eccabd50efe4fedf0ad81d59aebd1cd",
+      "bytes": 5061
+    },
+    "run-ab.py": {
+      "sha256": "4aa8170b94182cf96052642439267ac1e8784f7de401dd2a1f0afa822a947f8f",
+      "bytes": 5585
+    },
+    "process-attestation.mjs": {
+      "sha256": "961ebd8669fb8b7d30fbb38697178d900805d960b490bce2edd64b28e9c9dd5c",
+      "bytes": 765
+    },
+    "fresh-output.mjs": {
+      "sha256": "5b1322bdf8dee086c9658622816e6f5113e10595a6759cd4bb78ae767b7fc98b",
+      "bytes": 1478
+    }
+  },
+  "carriedSections": {
+    "observerPrefixSHA256": "62939906b8b128362253a8965e09da2ba798cea97c4817f61400d0d4550e0403"
+  },
+  "portabilityDelta": {
+    "run-ab.py": "Current ROOT; required exact runtime config/external admission; explicit cached executables/private tmp/semaphore/input/deps/readiness; same fixed media and pinned dependency lock; all6 hash-bound; unchanged ordered bounded first-play loop/host watchdog/no-retry/diagnostic result semantics.",
+    "fresh-output.mjs": "Existing freshness/alias/reservation guard retained; mandatory pre-write runtime config, admission/source bindings, private actual tmp and explicit repository boundary at both direct helpers.",
+    "diagnostic-observer.mjs": "Only armPlan executable parameter/default env binding; removed dead historical home/cache paths. observeImmediatePlay and attachCDP byte-exact."
+  },
+  "source": {
+    "README.md": {
+      "sha256": "e132a36af6aed4eef3d6f00b3967818962977d88830ccadf6ef6b28102cba404",
+      "bytes": 7784
+    },
+    "accepted-review.json": {
+      "sha256": "b3b588c6c93ca6c0cb7d19fb4b7727342401939a32eb1b66a671cd6fdccb5222",
+      "bytes": 10046
+    },
+    "candidate-playback.mjs": {
+      "sha256": "64560fd9cdd61ab4f14f65b4ca14bf798eccabd50efe4fedf0ad81d59aebd1cd",
+      "bytes": 5061
+    },
+    "diagnostic-observer.mjs": {
+      "sha256": "761ce0631b0814610c8b3bc43eafcfbb9919cfc2051e3d30853fd92ca580b06b",
+      "bytes": 4832
+    },
+    "diagnostic-playback.mjs": {
+      "sha256": "c2f5eea58f53ac32d0fa9b4c8915a98c7930014d6bde0f4f7be5db65785fe65f",
+      "bytes": 4911
+    },
+    "fresh-output.mjs": {
+      "sha256": "1adbedbc68aea06f2f6fd51ca4f13940703426b87ad82cb43d085b41728d3362",
+      "bytes": 5910
+    },
+    "process-attestation.mjs": {
+      "sha256": "7ea2b280650c1e7e711134fd3bd78626cd9dbf3cb0f485166e1dee9d63265610",
+      "bytes": 1007
+    },
+    "run-ab.py": {
+      "sha256": "3a03d2556722e0602f957649604d88a938f7782930aa925208d9414bc21da4e6",
+      "bytes": 8447
+    },
+    "tests/independent-observer.test.mjs": {
+      "sha256": "bc2856efc31873aaaa1737c675674cb0e62f172a22a1227b260d8996b0bef842",
+      "bytes": 3098
+    },
+    "tests/observer.test.mjs": {
+      "sha256": "ac2b81e131bc15004f728f8d58c74464b3dfe47112c66a7bab5922b1b3cf6207",
+      "bytes": 3764
+    },
+    "tests/offline-hook.mjs": {
+      "sha256": "5bd0603e24e2903293d649822c2d774845f5d046b2784dc63785f114a3a89659",
+      "bytes": 3427
+    },
+    "tests/test_offline_helpers.py": {
+      "sha256": "bb240fb5ded91c611c5ca98bc423e7b28248a360baa2398f5e16bab5112218a7",
+      "bytes": 6789
+    },
+    "tests/test_portability.py": {
+      "sha256": "fcb69b205b0135340b0d866721293b902d4c131dbe814ec45bef58e56a1174d5",
+      "bytes": 7665
+    }
+  },
+  "correctionDelta": {
+    "process-attestation.mjs": {
+      "sha256": "7ea2b280650c1e7e711134fd3bd78626cd9dbf3cb0f485166e1dee9d63265610",
+      "acceptedSHA256": "961ebd8669fb8b7d30fbb38697178d900805d960b490bce2edd64b28e9c9dd5c",
+      "reason": "F3 full known profile comparison; no longer accepted byte alias"
+    },
+    "fresh-output.mjs": {
+      "sha256": "1adbedbc68aea06f2f6fd51ca4f13940703426b87ad82cb43d085b41728d3362",
+      "reason": "F1 both canonical selectors plus explicit arm/browser agreement before reservation; F2 fixed original media pin"
+    }
+  },
+  "byteExactAcceptedAliases": [
+    "candidate-playback.mjs",
+    "diagnostic-playback.mjs"
+  ],
+  "rejectedInputReviewSHA256": "a9603a061fd52911f0ddbfb7b8bf397bad8e856bde3573f2cfcf3eec44586a8c"
+}
