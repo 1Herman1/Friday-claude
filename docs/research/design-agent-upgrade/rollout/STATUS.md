@@ -1,3 +1,19 @@
+# Design rollout — актуальная сверка на 07be5c79
+
+**2026-12-04: обязательная offline-CI/source integration проверена на опубликованном коде; это не готовность всей системы.** Основание — [commit 07be5c7912f3b10ad2f71a238bdb06ca0832c1bf](https://github.com/1Herman1/Friday-claude/commit/07be5c7912f3b10ad2f71a238bdb06ca0832c1bf), [Design regression 47392075033 — SUCCESS](https://github.com/1Herman1/Friday-claude/actions/runs/47392075033). Full Python **155 PASS**; mandatory offline **215 executions PASS** = 50 Node TAP + 165 Python с повторениями `-I/-O/-OO`, не 215 уникальных контрактов; existing Node **93 PASS, 0 FAIL/skip/cancel**; strict TS (`skipLibCheck:false`), SSR и реальный headless motion PASS. QA-C1: 15 опубликованных regression methods исполнены во всех трёх modes. Предыдущий FAIL на 0606 сохранён, а не переименован в GREEN.
+
+Требования → доказательства → ограниченные статусы и остаточное ТЗ: **[followup-12-offline-ci-acceptance.md](followup-12-offline-ci-acceptance.md)**. Новый [followup-11-native-hidden-integration.md](followup-11-native-hidden-integration.md) подготовлен как текущая связка R5 runtime/source и mandatory CI, не восстановление старых байтов. Для исходного integration gate требуется независимое semantic admission exact six-path scope и запись критериев координатором; наличие этого текста само по себе gate не закрывает. Отсутствие workflow/CI больше не актуальный blocker; новый integration document входит в эту сверку. Фактическое состояние gate хранится отдельно в `.codex/.runtime/tasks/design-followup-11-native-hidden-integration.json`, а не выводится из даты STATUS.
+
+Сохранены Taste **141 = 64/39/11/27**, main MD→command/SKILL→registered MD/TOML→readonly lookup, 46 ролей и ядро Friday/brand/MASTER/safety. R5 reference: ранее независимо принятые **41 PASS / 0 FAIL / 1 NC**, native-hidden WebKit2336 **NONDEFAULT**, не полная продуктовая сертификация. Stroymat B принят владельцем только как private pilot. Remotion: настоящий MP4 и bounded evaluation есть; плавность, новая A/B runtime approval и коммерческие права не подтверждены. Native Codex IDE не активирована доказанным fresh thread/tool run; Figma — исторический timeout/not_connected; Canva — последнее подтверждённое connected/active и account-details, но назначение аккаунта и structured write/readback/export/visual pilot не приняты. Herdr core/holder не запускался. Physical/client/rights/owner ограничения остаются конкретными, а не закрываются CI.
+
+Эта сверка переносит hash-bound исторические verdicts отдельно от свежих CI доказательств; новых browser/native/render/auth calls не было. CI исходного 07be не является проверкой более позднего documentation commit: его фактический CI сверяется отдельно. STATUS фиксирует состояние, не управляет permissions: действующий цикл execution → tests → independent review → fix → next уже задан CODEX/review-loop без обычного «продолжать?», `approvals.mode=smart` не меняется.
+
+---
+
+## Исторический снимок 2026-11-26 — ниже сохранён побайтно
+
+Нижний текст, включая прежний заголовок «текущее состояние», test counts, CI/access и runtime claims, описывает только тот срез. Его «текущее», «не выполнялись» и старые blockers не переопределяют актуальную сверку выше; отчёты, manifests и failed receipts не переписывались.
+
 # Design rollout — текущее состояние
 
 **2026-11-26: локальное delta-only ядро принято, проверено и опубликовано.** Координатор — Джарвис; владелец — Гермес. Основа Friday, существующий roster, brand/MASTER, safety/rights/owner gates и клиентские проекты не заменялись. Upstream runtime/hooks/account sync не устанавливались.
