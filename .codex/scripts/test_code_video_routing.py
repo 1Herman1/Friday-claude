@@ -95,7 +95,9 @@ def check(root):
         expected = {'candidate-playback.mjs', 'diagnostic-playback.mjs', 'diagnostic-observer.mjs',
                     'fresh-output.mjs', 'process-attestation.mjs', 'run-ab.py', 'README.md',
                     'accepted-review.json', 'tests/test_portability.py', 'tests/observer.test.mjs',
-                    'tests/independent-observer.test.mjs', 'tests/test_offline_helpers.py', 'tests/offline-hook.mjs'}
+                    'tests/independent-observer.test.mjs', 'tests/test_offline_helpers.py', 'tests/offline-hook.mjs',
+                    'tests/test_regression.py', 'tests/regression-hook.mjs',
+                    'tests/run-offline.py', 'tests/README.md'}
         if set(data.get('source', {})) != expected:
             errors.append('versioned source exact closure')
         for relative, identity in data.get('source', {}).items():
@@ -123,7 +125,16 @@ class RoutingContractTests(unittest.TestCase):
     def test_published_instruction_closure(self):
         self.assertEqual(check(ROOT), [])
 
-    def mutant(self, path, old=None, new=''):
+    def test_reject_unexpected_extra_manifest_entry(self):
+        def mutate(file):
+            data = json.loads(file.read_text())
+            shutil.copyfile(file.with_name('README.md'), file.with_name('TEST_ONLY-extra.md'))
+            data['source']['TEST_ONLY-extra.md'] = dict(data['source']['README.md'])
+            file.write_text(json.dumps(data))
+        self.mutant(PILOT + 'verifier-v2/source-manifest.json', mutate=mutate,
+                    expected_error='versioned source exact closure')
+
+    def mutant(self, path, old=None, new='', *, mutate=None, expected_error=None):
         # Gitless disposable fixtures: no real HOME/.git or environment donation.
         with tempfile.TemporaryDirectory(prefix='code-video-contract-') as temp:
             target = Path(temp) / 'ROOT'
@@ -143,19 +154,67 @@ class RoutingContractTests(unittest.TestCase):
             shutil.copytree(ROOT / PILOT, target / PILOT)
             self.assertEqual(check(target), [])
             file = target / path
-            if old is None:
+            if mutate is not None:
+                mutate(file)
+            elif old is None:
                 file.unlink()
             else:
                 text = file.read_text()
                 self.assertIn(old, text)
                 file.write_text(text.replace(old, new))
-            self.assertTrue(check(target), 'mutant escaped: ' + path)
+            errors = check(target)
+            self.assertTrue(errors, 'mutant escaped: ' + path)
+            if expected_error is not None:
+                self.assertIn(expected_error, errors)
 
 
-def negative(path, old=None, new=''):
+def negative(path, old=None, new='', **kwargs):
     def test(self):
-        self.mutant(path, old, new)
+        self.mutant(path, old, new, **kwargs)
     return test
+
+
+def manifest_negative(change, expected_error):
+    def mutate(file):
+        data = json.loads(file.read_text())
+        change(data['source'])
+        file.write_text(json.dumps(data))
+    return negative(PILOT + 'verifier-v2/source-manifest.json',
+                    mutate=mutate, expected_error=expected_error)
+
+
+def changed_source(file):
+    file.write_bytes(file.read_bytes() + b'\nTEST_ONLY changed source\n')
+
+
+def symlink_source(file):
+    original = file.with_name(file.name + '.TEST_ONLY-original')
+    file.rename(original)
+    file.symlink_to(original.name)
+
+
+# Explicit reviewed additions, independent of the manifest being checked.
+for entry in ('tests/test_regression.py', 'tests/regression-hook.mjs',
+              'tests/run-offline.py', 'tests/README.md'):
+    name = entry.replace('/', '_').replace('.', '_').replace('-', '_')
+    path = PILOT + 'verifier-v2/' + entry
+    for kind, mutate, error in (
+            ('missing', None, 'missing versioned closure: ' + entry),
+            ('changed', changed_source, 'changed versioned source: ' + entry),
+            ('symlink', symlink_source, 'missing versioned closure: ' + entry)):
+        setattr(RoutingContractTests, 'test_reject_' + kind + '_' + name,
+                negative(path, mutate=mutate, expected_error=error))
+    setattr(RoutingContractTests, 'test_reject_missing_manifest_' + name,
+            manifest_negative(lambda source, entry=entry: source.pop(entry),
+                              'versioned source exact closure'))
+
+for name, entry, error in (
+        ('traversal_manifest_entry', '../TEST_ONLY-outside.md', 'unsafe versioned manifest path'),
+        ('absolute_manifest_entry', '/TEST_ONLY-outside.md', 'unsafe versioned manifest path')):
+    def add_entry(source, entry=entry):
+        source[entry] = dict(source['README.md'])
+    setattr(RoutingContractTests, 'test_reject_' + name,
+            manifest_negative(add_entry, error))
 
 
 MUTANTS = {
