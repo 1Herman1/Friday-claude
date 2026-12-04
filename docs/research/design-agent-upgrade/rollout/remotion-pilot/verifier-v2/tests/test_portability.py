@@ -5,7 +5,8 @@ for k in list(os.environ):
 from pathlib import Path
 import unittest,tempfile,shutil,json,subprocess,sys,hashlib,runpy
 SOURCE=Path(__file__).resolve().parents[1]
-NODE='/usr/local/bin/node'
+NODE=shutil.which('node')
+if not NODE:raise RuntimeError('node required on PATH')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def fingerprint(root):
  return {str(p.relative_to(root)):('link',os.readlink(p)) if p.is_symlink() else ('file',sha(p)) if p.is_file() else ('dir',) for p in root.rglob('*')}

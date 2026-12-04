@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 import unittest
+import tempfile
+from unittest.mock import patch
 
 
 PILOT = 'docs/research/design-agent-upgrade/rollout/motion-pilot'
@@ -98,14 +100,83 @@ def contract_errors(text):
     for command in COMMANDS:
         if commands.count(command) != 1:
             errors.append('required executable command: ' + command)
+    invocation = 'SDK="$MOTION_DEPS/node_modules/playwright-core" python -I -B docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py'
+    if commands.count(invocation) != 1:
+        errors.append('mandatory explicit SDK offline invocation required')
+    elif ('npm ci --prefix' not in text or 'install --with-deps chromium' not in text
+          or not text.index('npm ci --prefix') < text.index(invocation) < text.index('install --with-deps chromium')):
+        errors.append('offline suites must run after locked install and before browser provisioning')
+    source = OFFLINE_RUNNER.read_text() if OFFLINE_RUNNER.is_file() else ''
+    for fragment in (
+        'native-hidden.test.mjs', 'guard.test.mjs', 'policy.test.mjs',
+        'tests/observer.test.mjs', 'tests/independent-observer.test.mjs',
+        'remotion-pilot/contract.test.mjs', 'remotion-pilot/runner.test.mjs',
+        'test_portability.py', 'test_offline_helpers.py', 'test_regression.py',
+        "'-I'", "'-B'", "'-O'", "'-OO'", "'--test-reporter=tap'",
+        "'GIT_'", "'PYTHONPATH'", "'NODE_PATH'", "'NODEPATH'", "'NODE_OPTIONS'",
+        'HOME=str(home)', 'TMPDIR=str(tmp)', 'TMP=str(tmp)', 'TEMP=str(tmp)',
+        'MOTION_DEPS=str(deps)', 'SDK=str(sdk)', 'scratch.mkdir(parents=True)',
+        "'regression-hook.mjs'", "'offline-hook.mjs'", 'check=True',
+    ):
+        if fragment not in source:
+            errors.append('missing offline runner requirement: ' + fragment)
     return errors
 
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / '.github/workflows/design-regression.yml'
+OFFLINE_RUNNER = ROOT / 'docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py'
 
 
 class DesignCIContractTests(unittest.TestCase):
+    def test_mandatory_offline_integration(self):
+        text = WORKFLOW.read_text()
+        invocation = 'SDK="$MOTION_DEPS/node_modules/playwright-core" python -I -B docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py'
+        self.assertIn(invocation, text)
+        self.assertLess(text.index('npm ci --prefix'), text.index(invocation))
+        self.assertLess(text.index(invocation), text.index('install --with-deps chromium'))
+
+    def test_publishable_qa_c1_entrypoints(self):
+        tests = ROOT / 'docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests'
+        self.assertTrue((tests / 'test_regression.py').is_file(), 'QA-C1 regression entrypoint absent')
+        self.assertTrue((tests / 'regression-hook.mjs').is_file())
+        self.assertTrue((tests / 'run-offline.py').is_file())
+        for name in ('test_portability.py', 'test_regression.py'):
+            self.assertNotIn('/usr/local/bin/node', (tests / name).read_text())
+
+    def test_rejects_missing_offline_invocation(self):
+        text = WORKFLOW.read_text()
+        invocation = 'SDK="$MOTION_DEPS/node_modules/playwright-core" python -I -B docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py'
+        self.assertIn(invocation, text)
+        self.assertTrue(contract_errors(text.replace(invocation, ':')))
+
+    def test_rejects_offline_after_browser_install(self):
+        text = WORKFLOW.read_text()
+        step = '      - name: Mandatory R5 and Remotion offline regression (no browser)\n        run: SDK="$MOTION_DEPS/node_modules/playwright-core" python -I -B docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py\n'
+        self.assertIn(step, text)
+        mutant = text.replace(step, '').replace('      - name: Explicit Node regression suites', step + '      - name: Explicit Node regression suites')
+        self.assertTrue(contract_errors(mutant))
+
+    def test_rejects_omitted_offline_suites_flags_and_environment_guards(self):
+        source = OFFLINE_RUNNER.read_text()
+        for fragment in (
+            'native-hidden.test.mjs', 'guard.test.mjs', 'policy.test.mjs',
+            'tests/observer.test.mjs', 'tests/independent-observer.test.mjs',
+            'remotion-pilot/contract.test.mjs', 'remotion-pilot/runner.test.mjs',
+            'test_portability.py', 'test_offline_helpers.py', 'test_regression.py',
+            "'-I'", "'-B'", "'-O'", "'-OO'", "'--test-reporter=tap'",
+            "'GIT_'", "'PYTHONPATH'", "'NODE_PATH'", "'NODEPATH'", "'NODE_OPTIONS'",
+            'HOME=str(home)', 'TMPDIR=str(tmp)', 'TMP=str(tmp)', 'TEMP=str(tmp)',
+            'MOTION_DEPS=str(deps)', 'SDK=str(sdk)', 'scratch.mkdir(parents=True)',
+            "'regression-hook.mjs'", "'offline-hook.mjs'", 'check=True',
+        ):
+            with self.subTest(fragment=fragment), tempfile.TemporaryDirectory() as temp:
+                self.assertIn(fragment, source)
+                candidate = Path(temp) / 'runner.py'
+                candidate.write_text(source.replace(fragment, 'REMOVED'))
+                with patch.dict(globals(), {'OFFLINE_RUNNER': candidate}):
+                    self.assertTrue(contract_errors(WORKFLOW.read_text()), fragment)
+
     def test_workflow_exists(self):
         self.assertTrue(WORKFLOW.is_file(), 'design regression workflow is missing')
 

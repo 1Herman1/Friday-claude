@@ -63,6 +63,8 @@ jobs:
           cp docs/research/design-agent-upgrade/rollout/motion-pilot/dependencies.package.json "$MOTION_DEPS/package.json"
           cp docs/research/design-agent-upgrade/rollout/motion-pilot/dependencies.lock.json "$MOTION_DEPS/package-lock.json"
           npm ci --prefix "$MOTION_DEPS" --ignore-scripts --no-audit --no-fund
+      - name: Mandatory R5 and Remotion offline regression (no browser)
+        run: SDK="$MOTION_DEPS/node_modules/playwright-core" python -I -B docs/research/design-agent-upgrade/rollout/remotion-pilot/verifier-v2/tests/run-offline.py
       - name: Install runner-only headless Chromium
         run: |
           node "$MOTION_DEPS/node_modules/playwright-core/cli.js" install --with-deps chromium

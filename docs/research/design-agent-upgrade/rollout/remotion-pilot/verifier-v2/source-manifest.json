@@ -90,8 +90,24 @@
       "bytes": 6789
     },
     "tests/test_portability.py": {
-      "sha256": "fcb69b205b0135340b0d866721293b902d4c131dbe814ec45bef58e56a1174d5",
-      "bytes": 7665
+      "sha256": "de036f29e8cc1252f171b5958ba5bdc258d71d2a28bf486ff8643d6c6ecc68f7",
+      "bytes": 7720
+    },
+    "tests/test_regression.py": {
+      "sha256": "bfb40129eef91798202ceb412a8faada46a516b08a770f9df531a7cf460d3836",
+      "bytes": 21491
+    },
+    "tests/regression-hook.mjs": {
+      "sha256": "89c5afbdb90f7ebde42a569f48654361363c2d4f0e8c3285952bdb7a977cbcb0",
+      "bytes": 3822
+    },
+    "tests/run-offline.py": {
+      "sha256": "11f74c5895c61082c4a5d7487a37913c9df106c86b350a87608be4f5b1f0f5dc",
+      "bytes": 4142
+    },
+    "tests/README.md": {
+      "sha256": "232d633c1fe9b526b32f90c6f0ee86a0d1883a99b8d16ef47e693e900fc1b1bd",
+      "bytes": 4219
     }
   },
   "correctionDelta": {
@@ -109,5 +125,22 @@
     "candidate-playback.mjs",
     "diagnostic-playback.mjs"
   ],
-  "rejectedInputReviewSHA256": "a9603a061fd52911f0ddbfb7b8bf397bad8e856bde3573f2cfcf3eec44586a8c"
+  "rejectedInputReviewSHA256": "a9603a061fd52911f0ddbfb7b8bf397bad8e856bde3573f2cfcf3eec44586a8c",
+  "offlineCIIntegration": {
+    "baseHEAD": "440bba9ad3e09ee83461f3d6bb13d397818c37b6",
+    "runtimeApproval": false,
+    "publicationApproval": false,
+    "status": "PREPARED_PENDING_INDEPENDENT_REVIEW_AND_ACTIONS_VALIDATION",
+    "testOnlyDelta": [
+      "tests/test_portability.py",
+      "tests/test_regression.py",
+      "tests/regression-hook.mjs",
+      "tests/run-offline.py",
+      "tests/README.md"
+    ],
+    "acceptedProductionBytesChanged": false,
+    "historicalSourceEntriesUnchangedExcept": [
+      "tests/test_portability.py"
+    ]
+  }
 }
