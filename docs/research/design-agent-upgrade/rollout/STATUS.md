@@ -1,3 +1,15 @@
+# Design rollout — сверка параллельной волны
+
+**Четыре runtime-интеграции не объявляются завершёнными.** [Сверка направлений и конкретное остаточное ТЗ](followup-13-parallel-acceptance.md): Figma — подключение и authenticated read подтверждены, файловый pilot ещё не выполнен; Codex IDE — принят только preflight при неизменном запрете folder trust; motion — подтверждён NO_CHANGE для принятого Stroymat B; Herdr — отдельный UNARMED offline guest component, не работающая native integration. Canva по решению владельца оставлена как слабый технический черновик, не образец дизайн-качества.
+
+Новая Figma source-route и исправленная Herdr component revision требуют независимого exact-hash admission, проверки общей prospective tree и отдельной публикации. Этот текст не закрывает gates, не даёт разрешений на native/платные операции и не переносит исторический GREEN на новый commit. Последний ранее проверенный документационный commit — `f1e120849ed75daa59769398d766ef3b6a95dfcf`, [Design regression 47397075900 — SUCCESS](https://github.com/1Herman1/Friday-claude/actions/runs/47397075900); его тесты не переизданы как свежая проверка этой дельты. Фактические review/gate/publication/CI результаты записываются координатором отдельно.
+
+---
+
+## Срез предыдущей опубликованной сверки — далее сохранён побайтно
+
+Нижний текст описывает ранее опубликованное состояние; его старые Figma/Canva access statements не отменяют более позднюю сверку выше. Исторические receipts и manifests не переписываются.
+
 # Design rollout — актуальная сверка на 07be5c79
 
 **2026-12-04: обязательная offline-CI/source integration проверена на опубликованном коде; это не готовность всей системы.** Основание — [commit 07be5c7912f3b10ad2f71a238bdb06ca0832c1bf](https://github.com/1Herman1/Friday-claude/commit/07be5c7912f3b10ad2f71a238bdb06ca0832c1bf), [Design regression 47392075033 — SUCCESS](https://github.com/1Herman1/Friday-claude/actions/runs/47392075033). Full Python **155 PASS**; mandatory offline **215 executions PASS** = 50 Node TAP + 165 Python с повторениями `-I/-O/-OO`, не 215 уникальных контрактов; existing Node **93 PASS, 0 FAIL/skip/cancel**; strict TS (`skipLibCheck:false`), SSR и реальный headless motion PASS. QA-C1: 15 опубликованных regression methods исполнены во всех трёх modes. Предыдущий FAIL на 0606 сохранён, а не переименован в GREEN.

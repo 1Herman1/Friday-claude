@@ -73,6 +73,9 @@ owner acceptance precede any separate approval to scale/embed/publish.
 
 ## Figma / Canva: blocked until real evidence
 
+Figma bounded execution: [Figma pilot handoff](figma-pilot-handoff.md).
+This supplements the evidence chain below; it does not activate tools or change Canva.
+
 For Figma and Canva, **BLOCKED** unless the current runtime has actual connected
 tools and target rights. Required chain: runtime tool discovery → auth → target
 rights → draft read → structured write → readback of the exact target → export →
