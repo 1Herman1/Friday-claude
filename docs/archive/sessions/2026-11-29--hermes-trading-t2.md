@@ -16,3 +16,8 @@ status: digested
 
 **Ответ** 14:02:
   Your request was not processed. Send it again if you still want me to carry it out.
+
+## Фрагмент (14:02)
+
+**Просил** 14:02:
+  исправлеение сегмента - нет доступа личного .  Это делает самостоятельно агент ?
