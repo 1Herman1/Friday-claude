@@ -80,9 +80,12 @@ def select_positions(cur, trade_id=None):
 
 
 def store_review(cur, tid, status, body, findings, running_review_id=None):
+    if running_review_id:
+        findings = {key: value for key, value in findings.items() if not key.startswith('auto_')}
     payload = json.dumps(findings, ensure_ascii=False)
     if running_review_id:
-        cur.execute("""UPDATE ai_reviews SET status=%s,content_md=%s,findings=%s
+        cur.execute("""UPDATE ai_reviews SET status=%s,content_md=%s,
+                       findings=coalesce(findings,'{}'::jsonb) || %s::jsonb
                        WHERE id=%s AND trade_id=%s AND status='running' RETURNING id""",
                     (status, body, payload, running_review_id, tid))
     else:
@@ -120,6 +123,7 @@ def review(tid, chart_dir, force=False, running_review_id=None):
         if prev and not force and not running_review_id:
             return {'id':str(tid),'ok':True,'skipped':True,'review_id':str(prev[0])}
         ap.save_chart(cur, tid, image)
+        conn.commit()  # Finish preparation; inference must not hold a DB transaction.
         started = datetime.now(timezone.utc)
         result = ar.call_codex(prompt, ar.SYSTEM, images=[image])
         body, findings = ar.split_json(result.get('text','')) if result['ok'] else (None,{})

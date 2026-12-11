@@ -10,6 +10,8 @@
 Идемпотентно. Запуск:  python bingx_api_sync.py [--days 89] [--dry-run]
 """
 import argparse
+import fcntl
+from contextlib import contextmanager
 import hashlib
 import hmac
 import json
@@ -160,8 +162,94 @@ def fetch_fill_details(days):
     return out
 
 
-def detailed_fills(orders, details):
+def restore_missing_fills(orders, details, archived):
+    """Use genuine archived fills only when an entire executed order is absent."""
+    present = {str(row['orderId']) for row in details}
+    missing = {str(o['orderId']): o for o in orders
+               if D(o.get('executedQty')) > 0 and str(o['orderId']) not in present}
+    candidates = defaultdict(list)
+    for external_id, payload, digest in archived:
+        if str(external_id) in missing:
+            candidates[str(external_id)].append((payload, digest))
+    recovered = list(details)
+    for oid, current in missing.items():
+        if len(candidates[oid]) != 1:
+            raise ValueError(f'BingX fill coverage: missing or ambiguous archive for {oid}')
+        payload, digest = candidates[oid][0]
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
+        if hashlib.sha256(encoded.encode()).hexdigest() != digest:
+            raise ValueError(f'BingX fill coverage: corrupt archive for {oid}')
+        for field in ('orderId', 'symbol', 'side', 'positionID', 'positionSide'):
+            if str(payload.get(field)) != str(current.get(field)):
+                raise ValueError(f'BingX fill coverage: archive {field} mismatch for {oid}')
+        for field in ('executedQty', 'commission'):
+            if payload.get(field) is None or D(payload[field]) != D(current.get(field)):
+                raise ValueError(f'BingX fill coverage: archive {field} mismatch for {oid}')
+        rows = payload.get('_fills')
+        if not isinstance(rows, list) or not rows:
+            raise ValueError(f'BingX fill coverage: archive has no fills for {oid}')
+        detailed_fills([current], rows)
+        recovered.extend(rows)
+    detailed_fills(orders, recovered)
+    return recovered
+
+
+def detailed_fills(orders, details, existing=()):
     """Preserve each actual execution; retain the first legacy order key for trade IDs."""
+    try:
+        executed = {}
+        for order in orders:
+            qty = Decimal(str(order['executedQty']))
+            if not qty.is_finite() or qty < 0:
+                raise ValueError('invalid executed quantity')
+            if qty == 0:
+                continue
+            oid = str(order['orderId'])
+            if oid in executed:
+                raise ValueError('ambiguous order')
+            executed[oid] = order
+            for field in ('commission', 'profit'):
+                value = Decimal(str(order.get(field, '0')))
+                if not value.is_finite():
+                    raise ValueError('invalid order numeric field')
+        totals = defaultdict(Decimal)
+        fees = defaultdict(Decimal)
+        for row in details:
+            oid = str(row['orderId'])
+            order = executed[oid]
+            for field in ('symbol', 'side', 'positionSide'):
+                if str(row.get(field)) != str(order.get(field)):
+                    raise ValueError(f'{field} mismatch')
+            if 'positionID' in row and str(row['positionID']) != str(order.get('positionID')):
+                raise ValueError('positionID mismatch')
+            for field in ('volume', 'price', 'commission'):
+                value = Decimal(str(row[field]))
+                if not value.is_finite() or (field != 'commission' and value <= 0):
+                    raise ValueError(f'invalid {field}')
+            when = datetime.fromisoformat(row['filledTm'].replace('Z', '+00:00'))
+            if when.utcoffset() is None:
+                raise ValueError('naive fill timestamp')
+            totals[oid] += D(row['volume'])
+            fees[oid] += D(row['commission'])
+        if set(totals) != set(executed):
+            raise ValueError('missing executions or matching orders')
+        for oid, order in executed.items():
+            rows = [row for row in details if str(row['orderId']) == oid]
+            quantum = Decimal('0.000001')
+            fee_match = fees[oid] == D(order['commission'])
+            if not fee_match:
+                # Bounded observed venue precision policy, NOT proof of broker
+                # rounding internals. Only explicit USDT live-schema fees on the
+                # 1e-6 grid qualify; trailing zeroes do not change eligibility.
+                # Quantities, source fees and persisted economic equality stay exact.
+                fee_match = (all(row.get('currency') == 'USDT' for row in rows)
+                             and all(D(row['commission']) % quantum == 0 for row in rows)
+                             and D(order['commission']) % quantum == 0
+                             and abs(fees[oid] - D(order['commission'])) <= (len(rows) - 1) * quantum)
+            if totals[oid] != D(order['executedQty']) or not fee_match:
+                raise ValueError(f'quantity or commission mismatch for {oid}')
+    except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
+        raise ValueError(f'BingX fill coverage: {exc}') from exc
     groups = defaultdict(list)
     for row in details:
         groups[str(row['orderId'])].append(row)
@@ -191,7 +279,84 @@ def detailed_fills(orders, details):
             normalized.append({**base, 'o': {**o, '_fills': rows}, 'external_id': ext,
                                'qty': qty, 'price': price, 'fee': -D(row['commission']),
                                'pnl': pnl, 'when': datetime.fromisoformat(row['filledTm'].replace('Z', '+00:00'))})
+    # Match persisted economic executions as a multiset, never re-key stored rows.
+    def economic(fill):
+        try:
+            numbers = tuple(Decimal(str(fill[field])) for field in ('price', 'qty', 'fee'))
+            if (not all(value.is_finite() for value in numbers)
+                    or numbers[0] <= 0 or numbers[1] <= 0
+                    or fill['when'].utcoffset() is None):
+                raise ValueError('invalid persisted execution')
+            return (str(fill['external_id']).split(':')[1], fill['sym'].replace('-', ''),
+                    fill['side'], fill['pside'], *numbers,
+                    fill['when'].astimezone(timezone.utc))
+        except (KeyError, TypeError, ValueError, ArithmeticError, AttributeError) as exc:
+            raise ValueError('BingX fill coverage: invalid execution identity') from exc
+
+    aliases = defaultdict(list)
+    used = set()
+    for stored in existing:
+        ext = stored['external_id']
+        if ext in used or not ext.startswith('order:'):
+            raise ValueError('BingX fill coverage: ambiguous persisted aliases')
+        aliases[economic(stored)].append(ext)
+        used.add(ext)
+    for values in aliases.values():
+        values.sort(key=lambda ext: (':fill:' in ext, ext))
+    unmatched = []
+    for fill in normalized:
+        values = aliases.get(economic(fill))
+        if values:
+            fill['external_id'] = values.pop(0)
+        else:
+            unmatched.append(fill)
+    if any(aliases.values()):
+        raise ValueError('BingX fill coverage: persisted executions do not match complete fills')
+    for fill in unmatched:
+        ext = fill['external_id']
+        if ext in used:
+            fingerprint = hashlib.sha256(repr(economic(fill)).encode()).hexdigest()[:20]
+            prefix = f"order:{fill['o']['orderId']}:fill:{fingerprint}:"
+            occurrence = 1
+            while prefix + str(occurrence) in used:
+                occurrence += 1
+            ext = prefix + str(occurrence)
+        fill['external_id'] = ext
+        used.add(ext)
     return sorted(normalized, key=lambda r: (r['when'], r['external_id']))
+
+
+def prepare_fills(cur, orders, details):
+    """Read only the uniquely selected BingX account's cache and execution aliases."""
+    cur.execute("""SELECT a.id, a.organization_id FROM accounts a
+                   JOIN venues v ON v.id = a.venue_id
+                   WHERE v.slug = 'bingx' AND a.name = %s""", (ACCOUNT,))
+    accounts = cur.fetchall()
+    if len(accounts) > 1:
+        raise ValueError('BingX fill coverage: ambiguous account/organization')
+    if not accounts:
+        return detailed_fills(orders, details), None
+    acc, org = accounts[0]
+    ids = sorted({str(o['orderId']) for o in orders if D(o.get('executedQty')) > 0})
+    present = {str(row['orderId']) for row in details}
+    missing = [oid for oid in ids if oid not in present]
+    archived = []
+    if missing:
+        cur.execute("""SELECT external_id, payload, payload_hash FROM raw_records
+                       WHERE account_id = %s AND organization_id = %s
+                         AND stream = 'api:bingx_orders' AND external_id = ANY(%s)""",
+                    (acc, org, missing))
+        archived = cur.fetchall()
+    complete = restore_missing_fills(orders, details, archived)
+    cur.execute("""SELECT e.external_id, i.symbol, e.side, e.position_side, e.price,
+                          e.qty, e.fee_quote, e.executed_at
+                   FROM executions e JOIN instruments i ON i.id = e.instrument_id
+                   WHERE e.account_id = %s AND e.organization_id = %s
+                     AND split_part(e.external_id, ':', 1) = 'order'
+                     AND split_part(e.external_id, ':', 2) = ANY(%s)""", (acc, org, ids))
+    existing = [dict(zip(('external_id', 'sym', 'side', 'pside', 'price', 'qty', 'fee', 'when'), row))
+                for row in cur.fetchall()]
+    return detailed_fills(orders, complete, existing=existing), (acc, org)
 
 
 def side_at(fl, sym, when):
@@ -206,11 +371,34 @@ def side_at(fl, sym, when):
     return max(pos, key=lambda k: pos[k]) if pos and max(pos.values()) > 0 else "long"
 
 
+@contextmanager
+def import_lock():
+    """Single-host lock spanning fetch, read-only preflight and committed write."""
+    path = (ROOT / 'journal' / 'data' / 'bingx-import.lock').resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Never unlink: contenders must always open the same inode.
+    with path.open('a') as lock:
+        try:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('BingX import busy', file=sys.stderr)
+            raise SystemExit(75)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=89)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    with import_lock():
+        run_import(a)
+
+
+def run_import(a):
     load_env()
     if not os.environ.get("BINGX_API_KEY"):
         sys.exit("нет BINGX_API_KEY в trade-performance/.env")
@@ -218,7 +406,11 @@ def main():
     positions = private("/openApi/swap/v2/user/positions") or []
     pending = private("/openApi/swap/v2/trade/openOrders") or {}
     open_orders = pending.get('orders', []) if isinstance(pending, dict) else pending
-    fl = detailed_fills(orders, fetch_fill_details(a.days))
+    details = fetch_fill_details(a.days)
+    import psycopg
+    with psycopg.connect(os.environ["DATABASE_URL"]) as read_conn, read_conn.cursor() as read_cur:
+        read_cur.execute('SET TRANSACTION READ ONLY')
+        fl, scope = prepare_fills(read_cur, orders, details)
     if a.dry_run:
         print(json.dumps({"orders": len(orders), "fills": len(fl), "funding": len(funding),
                           "open_positions": [{k: str(p.get(k)) for k in ("symbol", "positionSide", "positionAmt",
@@ -227,7 +419,6 @@ def main():
                                          for f in fl[-8:]]}, ensure_ascii=False, indent=1))
         return
 
-    import psycopg
     from core.rebuild import rebuild
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn, conn.cursor() as cur:
         cur.execute("SELECT id FROM venues WHERE slug = 'bingx'")
@@ -249,6 +440,8 @@ def main():
                                   'env:BINGX_API_KEY', true, now()
                            FROM accounts WHERE name = 'MEXC Futures' RETURNING id, organization_id""", (venue, ACCOUNT))
             acc, org = cur.fetchone()
+        if scope is not None and (acc, org) != scope:
+            raise ValueError('BingX fill coverage: account/organization changed before write')
         cur.execute("""INSERT INTO import_jobs (id, organization_id, account_id, mode, status, streams, requested_by,
                        fetched, started_at) VALUES (gen_random_uuid(), %s, %s, 'api', 'RUNNING', %s, 'cron', %s, now())
                        RETURNING id""", (org, acc, ["api:bingx_orders", "api:bingx_funding"], len(fl) + len(funding)))

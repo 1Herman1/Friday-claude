@@ -26,7 +26,8 @@ PROMPT_VERSION = "j4-v2-codex"
 from codex_client import call_codex, MODEL
 
 SYSTEM = """Ты — жёсткий, но доброжелательный наставник трейдера. Пишешь по-русски, кратко, без воды и без морали.
-Трейдер — Герман: торгует фьючерсы BingX (исторические сделки также MEXC), основные сетапы — шорт пампов альткоинов и BTC по SMC (15m).
+Обращайся к трейдеру только «Гермес», не «Герман».
+Трейдер — Гермес: торгует фьючерсы BingX (исторические сделки также MEXC), основные сетапы — шорт пампов альткоинов и BTC по SMC (15m).
 Опирайся ТОЛЬКО на данные ниже. Не выдумывай цены, уровни и события, которых нет в данных. Если данных не хватает — так и скажи, что нужно записать.
 Ты не даёшь торговых сигналов и не предсказываешь рынок — ты разбираешь поведение и исполнение."""
 
@@ -86,7 +87,7 @@ def trade_line(r):
 
 def notes_for(cur, where, args):
     cur.execute(f"""SELECT n.created_at, coalesce(n.transcript, n.text), n.kind FROM notes n
-                    WHERE n.deleted_at IS NULL AND {where} ORDER BY n.created_at""", args)
+                    WHERE n.deleted_at IS NULL AND n.organization_id = {ORG} AND ({where}) ORDER BY n.created_at""", args)
     return [f"- {t_msk(c)} ({k.lower()}): {t}" for c, t, k in cur.fetchall() if t]
 
 
@@ -105,12 +106,13 @@ def rules_block(cur):
 
 
 def build_trade(cur, spec):
+    scoped_from = FROM + f"WHERE t.organization_id = {ORG} AND "
     if spec == "last":
-        cur.execute(NUM + "SELECT " + COLS + FROM + "WHERE t.deleted_at IS NULL AND t.status = 'CLOSED' ORDER BY t.closed_at DESC LIMIT 1")
+        cur.execute(NUM + "SELECT " + COLS + scoped_from + "t.deleted_at IS NULL AND t.status = 'CLOSED' ORDER BY t.closed_at DESC LIMIT 1")
     elif spec.startswith("#"):
-        cur.execute(NUM + "SELECT " + COLS + FROM + "WHERE o.n = %s", (int(spec[1:]),))
+        cur.execute(NUM + "SELECT " + COLS + scoped_from + "o.n = %s", (int(spec[1:]),))
     else:
-        cur.execute(NUM + "SELECT " + COLS + FROM + "WHERE t.id = %s", (spec,))
+        cur.execute(NUM + "SELECT " + COLS + scoped_from + "t.id = %s", (spec,))
     r = cur.fetchone()
     if not r:
         sys.exit(json.dumps({"error": f"сделка {spec} не найдена"}, ensure_ascii=False))
@@ -122,12 +124,12 @@ def build_trade(cur, spec):
     notes = notes_for(cur, "(n.trade_id = %s OR (n.trade_id IS NULL AND n.day_date = %s))", (tid, day))
     viol = violations_for(cur, [tid]).get(str(tid), [])
     # похожие: та же монета или та же сторона, последние 15 до этой
-    cur.execute(NUM + "SELECT " + COLS + FROM + """WHERE t.deleted_at IS NULL AND t.status = 'CLOSED' AND t.id <> %s
+    cur.execute(NUM + "SELECT " + COLS + scoped_from + """t.deleted_at IS NULL AND t.status = 'CLOSED' AND t.id <> %s
                   AND t.opened_at < %s AND (i.base_asset = %s OR t.side = %s) ORDER BY (i.base_asset = %s) DESC, t.opened_at DESC LIMIT 15""",
                 (tid, r[5], sym, side, sym))
     sim = cur.fetchall()
     # день сделки: что было до неё
-    cur.execute(NUM + "SELECT " + COLS + FROM + """WHERE t.deleted_at IS NULL AND t.id <> %s
+    cur.execute(NUM + "SELECT " + COLS + scoped_from + """t.deleted_at IS NULL AND t.id <> %s
                   AND t.opened_at >= %s AND t.opened_at < %s ORDER BY t.opened_at""",
                 (tid, r[5] - timedelta(hours=24), r[5]))
     before = cur.fetchall()
@@ -156,7 +158,7 @@ def build_trade(cur, spec):
 def build_week(cur, d_from, d_to):
     a = datetime.combine(d_from, datetime.min.time(), MSK)
     b = datetime.combine(d_to + timedelta(days=1), datetime.min.time(), MSK)
-    cur.execute(NUM + "SELECT " + COLS + FROM + """WHERE t.deleted_at IS NULL AND t.status = 'CLOSED'
+    cur.execute(NUM + "SELECT " + COLS + FROM + f"""WHERE t.organization_id = {ORG} AND t.deleted_at IS NULL AND t.status = 'CLOSED'
                   AND t.closed_at >= %s AND t.closed_at < %s ORDER BY t.opened_at""", (a, b))
     rows = cur.fetchall()
     viol = violations_for(cur, [x[1] for x in rows])
@@ -166,7 +168,7 @@ def build_week(cur, d_from, d_to):
     gw, gl = sum(x for x in nets if x > 0), -sum(x for x in nets if x < 0)
     cur.execute("SELECT count(*), coalesce(sum(net_pnl),0), coalesce(sum(net_pnl) FILTER (WHERE net_pnl>0),0), "
                 "coalesce(-sum(net_pnl) FILTER (WHERE net_pnl<0),0), count(*) FILTER (WHERE net_pnl>0) "
-                "FROM trades WHERE deleted_at IS NULL AND status='CLOSED' AND closed_at < %s", (a,))
+                f"FROM trades WHERE organization_id = {ORG} AND deleted_at IS NULL AND status='CLOSED' AND closed_at < %s", (a,))
     hn, hnet, hgw, hgl, hw = cur.fetchone()
     lines = []
     for x in rows:
