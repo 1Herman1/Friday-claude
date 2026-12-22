@@ -183,7 +183,7 @@ export interface Facets {
   lines: FacetGroup[]
   needs: FacetGroup[]
   skinTypes: FacetGroup[]
-  actives?: FacetGroup[]
+  actives: FacetGroup[]
   price: {
     min: number
     max: number

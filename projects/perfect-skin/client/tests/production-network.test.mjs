@@ -4,12 +4,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { build } from 'esbuild'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 const root = new URL('../', import.meta.url).pathname
 const require = createRequire(import.meta.url)
 async function bundle(contents, env = {}, plugins = []) {
   const result = await build({ stdin: { contents, resolveDir: root, loader: 'tsx' },
     bundle: true, write: false, format: 'cjs', platform: 'node', packages: 'external',
-    alias: { '@': root + 'src', '@ps/shared': root + '../shared/src' }, plugins,
+    jsx: 'automatic', alias: { '@': root + 'src', '@ps/shared': root + '../shared/src' }, plugins,
     define: { 'import.meta.env': JSON.stringify({ DEV: false, PROD: true, VITE_API_MODE: 'network', VITE_API_URL: 'https://fake.invalid', ...env }) },
   })
   const module = { exports: {} }
@@ -46,16 +48,19 @@ test('current deploy getFacets producer flows intact through production fetchApi
   const queries = []
   const fakeDB = { product: { findMany: async query => {
     queries.push(query)
-    return [{ id: 'FAKE-product', brandId: null, lineId: null, concerns: ['hydration'], skinTypes: ['dry'], categories: [], variants: [{ retailPrice: 12500 }] }]
+    return [{ id: 'FAKE-product', ingredients: [], details: null, brandId: null, lineId: null, concerns: ['hydration'], skinTypes: ['dry'], categories: [], variants: [{ retailPrice: 12500 }] }]
   } } }
   const actual = await producer.getFacets(fakeDB, {}, null)
-  assert.equal(Object.hasOwn(actual, 'actives'), false, 'pin legacy producer contract')
+  assert.deepEqual(actual.actives, [], 'no explicit active data means an empty supported facet')
   assert(queries.every(q => q.where.AND?.length), 'real visibility predicate retained')
   const api = await client(), original = globalThis.fetch
   t.after(() => { globalThis.fetch = original })
   globalThis.fetch = async () => new Response(JSON.stringify(actual))
   const consumed = await api.fetchApi('/api/v1/products/facets?skin=dry')
   assert.deepEqual(consumed, actual, 'no fabricated active facet or replaced producer payload')
+  const { actives, ...legacy } = actual
+  globalThis.fetch = async () => Response.json(legacy) // Explicit missing-capability fault.
+  await assert.rejects(api.fetchApi('/api/v1/products/facets'), e => e.code === 'INVALID_FACETS')
 })
 
 test('legacy cart works without owner headers; advertised owner capability never silently downgrades', async t => {
@@ -83,12 +88,40 @@ test('legacy cart works without owner headers; advertised owner capability never
   assert.equal(api.usesCartOwnerContext(), true)
 })
 
-test('unsupported active queries fail explicitly before an unfiltered network result', async t => {
-  const api = await client(), original = globalThis.fetch
-  t.after(() => { globalThis.fetch = original })
-  globalThis.fetch = async () => { assert.fail('legacy API must never silently ignore active') }
-  await assert.rejects(api.fetchApi('/api/v1/products?active=retinol'), e => e.code === 'FILTER_UNAVAILABLE')
-  await assert.rejects(api.fetchApi('/api/v1/products/facets?active=retinol'), e => e.code === 'FILTER_UNAVAILABLE')
+test('actual registered producer responses reach fetchApi for repeated active filters', async t => {
+  const server = await bundle(`
+    export { fakeCatalog } from '../server/src/test/catalog-actives.fixture'
+    export { default as productsRoutes } from '../server/src/routes/products/index'
+    export { registerCommonSchemas } from '../server/src/schemas/common'
+    export { ApiError, errorResponse } from '../server/src/lib/errors'
+  `)
+  const app = require('fastify')()
+  server.registerCommonSchemas(app)
+  app.decorate('prisma', server.fakeCatalog())
+  app.decorate('authenticateOptional', async () => {})
+  app.setErrorHandler((error, _request, reply) => reply.status(error.status ?? 500).send(server.errorResponse(error)))
+  await app.register(server.productsRoutes, { prefix: '/api/v1/products' })
+  const api = await client(), original = globalThis.fetch, actual = []
+  t.after(async () => { globalThis.fetch = original; await app.close() })
+  globalThis.fetch = async (url, init) => {
+    assert.equal(init.credentials, 'include')
+    const parsed = new URL(url)
+    const response = await app.inject(parsed.pathname + parsed.search)
+    const payload = response.json(); actual.push(payload)
+    return Response.json(payload, { status: response.statusCode })
+  }
+  const query = '?active=retinol&active=detail%3A%D0%9F%D0%B5%D0%BF%D1%82%D0%B8%D0%B4%D1%8B&need=hydration&skin=dry'
+  const list = await api.fetchApi('/api/v1/products' + query)
+  assert.deepEqual(list, actual.at(-1))
+  assert.deepEqual(list.items.map(p => p.id), ['a', 'd'])
+  const facets = await api.fetchApi('/api/v1/products/facets' + query)
+  assert.deepEqual(facets, actual.at(-1), 'no replaced or projected producer payload')
+  assert(facets.actives.some(r => r.value === 'detail:Пептиды' && r.count === 2))
+  const { SkinFilters } = await bundle("export { SkinFilters } from './src/components/catalog/SkinFilters'")
+  const html = renderToStaticMarkup(React.createElement(SkinFilters, { facets, filters: {}, loading: false, error: null, retry() {}, onChange() {} }))
+  assert(html.includes('Пептиды'))
+  assert(!html.includes('Подбор по активным компонентам пока недоступен'))
+  await assert.rejects(api.fetchApi('/api/v1/products?active=unknown'), e => e.status === 400 && e.details.field === 'active')
 })
 
 test('public production cannot enable demo video reviews using deploy flag or query', async () => {

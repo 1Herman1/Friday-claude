@@ -305,8 +305,15 @@ export function registerCommonSchemas(app: FastifyInstance) {
     $id: 'ps.facets',
     type: 'object',
     additionalProperties: false,
-    required: ['categories', 'brands', 'lines', 'needs', 'skinTypes', 'price'],
+    required: ['categories', 'brands', 'lines', 'needs', 'skinTypes', 'actives', 'price'],
     properties: {
+      actives: {
+        type: 'array',
+        items: {
+          type: 'object', additionalProperties: false, required: ['value', 'label', 'count'],
+          properties: { value: { type: 'string' }, label: { type: 'string' }, count: { type: 'integer', minimum: 0 } },
+        },
+      },
       categories: {
         type: 'array',
         items: {

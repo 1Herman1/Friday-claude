@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
+import Fastify from 'fastify'
 const root = new URL('../', import.meta.url).pathname
 const dist = root + 'dist/'
 const assets = readdirSync(dist + 'assets/').filter(n => n.endsWith('.js'))
@@ -13,6 +14,9 @@ test('genuine public emission excludes preview selection, snapshot transport and
   for (const fragment of ['/__preview/', '/__catalog-group-review/', '/product-angles/', 'employee-native.png', 'demo-v1', 'Пример отзыва', 'ps_demo_cart', 'SNAPSHOT_READ_ONLY', '/snapshot/catalog.json']) {
     assert(!js.includes(fragment), 'unexpected private/demo/snapshot runtime: ' + fragment)
   }
+  assert(js.includes('https://t.me/isseimi_and_glacce'))
+  assert(!js.includes('https://t.me/isseimi_and_glacee'))
+  assert(!js.includes('FILTER_UNAVAILABLE'))
   assert(!assets.some(n => /^(?:home-demo|snapshot|snapshot-bootstrap)-/.test(n)))
   const html = readFileSync(dist + 'index.html', 'utf8')
   assert(!html.includes('/snapshot/catalog.json'))
@@ -26,7 +30,7 @@ test('exact emitted fetchApi sends cookie requests to the current origin and ret
   assert(name)
   const source = readFileSync(dist + 'assets/' + name, 'utf8')
   const ast = ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true)
-  const declaration = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.getText(ast).includes('FILTER_UNAVAILABLE'))
+  const declaration = ast.statements.find(n => ts.isFunctionDeclaration(n) && n.getText(ast).includes('NETWORK_ERROR'))
   assert(declaration)
   const exports = ast.statements.find(n => ts.isExportDeclaration(n) && n.exportClause?.elements?.some(e => e.propertyName?.text === declaration.name.text))
   const exported = exports.exportClause.elements.find(e => e.propertyName?.text === declaration.name.text).name.text
@@ -43,6 +47,30 @@ test('exact emitted fetchApi sends cookie requests to the current origin and ret
   await api('/api/v1/cart/items/FAKE', { method: 'DELETE' })
   assert.equal(calls[1].init.method, 'DELETE')
   assert.equal(calls[1].init.headers['Content-Type'], undefined)
+  // The actual production server output flows through its registered response
+  // serializer into the exact emitted network client. Only Prisma is fake.
+  const { fakeCatalog } = await import('../../server/dist/test/catalog-actives.fixture.js')
+  const { default: routes } = await import('../../server/dist/routes/products/index.js')
+  const { registerCommonSchemas } = await import('../../server/dist/schemas/common.js')
+  const app = Fastify()
+  registerCommonSchemas(app)
+  app.decorate('prisma', fakeCatalog())
+  app.decorate('authenticateOptional', async () => {})
+  await app.register(routes, { prefix: '/api/v1/products' })
+  t.after(() => app.close())
+  let produced
+  globalThis.fetch = async url => {
+    const parsed = new URL(url)
+    const result = await app.inject(parsed.pathname + parsed.search)
+    produced = result.json()
+    return Response.json(produced, { status: result.statusCode })
+  }
+  const facets = await api('/api/v1/products/facets?active=retinol&skin=dry')
+  assert.deepEqual(facets, produced)
+  assert(facets.actives.some(row => row.value === 'detail:Пептиды' && row.count === 2))
+  const list = await api('/api/v1/products?active=retinol&skin=dry')
+  assert.deepEqual(list, produced)
+  assert.deepEqual(list.items.map(p => p.id), ['a'])
   globalThis.fetch = async () => Response.json({ error: { code: 'OUT_OF_STOCK', message: 'FAKE stock rejection' } }, { status: 409 })
   await assert.rejects(api('/api/v1/cart/items', { method: 'POST', body: '{}' }), e => e.code === 'OUT_OF_STOCK' && e.status === 409)
 })

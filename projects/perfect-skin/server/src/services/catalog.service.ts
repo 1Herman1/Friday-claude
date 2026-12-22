@@ -5,6 +5,7 @@ import type { Concern, SkinType } from '../lib/db.js'
 import { getPopularProductsMap } from './popular.service.js'
 import { isWholesaleViewer, canSeeProfessional, resolvePrice, type PriceViewer } from '../lib/pricing.js'
 import { readDetails } from '../lib/product-details.js'
+import { catalogActives, activeProductIds } from './catalog-actives.js'
 
 export interface CatalogFilters {
   q?: string
@@ -13,6 +14,7 @@ export interface CatalogFilters {
   line?: string[]
   need?: string[]
   skin?: string[]
+  active?: string[]
   minPrice?: number
   maxPrice?: number
   sort?: 'price_asc' | 'price_desc' | 'newest' | 'popular'
@@ -337,17 +339,22 @@ export async function getProducts(
     where.skinTypes = { hasSome: [...filters.skin, 'all_types'] }
   }
 
-  // Price filter - check for active variant in range
+  // Price and visibility must match the same active variant.
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
     where.variants = {
       some: {
-        ...ACTIVE,
+        ...variantVisibleFor(viewer),
         retailPrice: {
           ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
           ...(filters.maxPrice !== undefined && { lte: filters.maxPrice }),
         },
       },
     }
+  }
+
+  if (filters.active?.length) {
+    const index = await catalogActives(prisma, viewer, showcase)
+    where.id = { in: activeProductIds(index, filters.active) }
   }
 
   // Apply sort
@@ -453,6 +460,9 @@ export async function getFacets(
   filters: Omit<CatalogFilters, 'sort' | 'limit' | 'offset'>,
   viewer: PriceViewer = null
 ): Promise<any> {
+  const activeIndex = await catalogActives(prisma, viewer)
+  const activeIds = activeProductIds(activeIndex, filters.active)
+
   // Resolve slugs → IDs once before all groups
   let categoryIds: string[] | null = null
   if (filters.category) {
@@ -506,6 +516,8 @@ export async function getFacets(
       variants: { some: ACTIVE },
     }
 
+    if (excludeGroup !== 'active' && activeIds) where.id = { in: activeIds }
+
     if (excludeGroup !== 'category' && categoryIds) {
       where.categories = { some: { categoryId: { in: categoryIds } } }
     }
@@ -532,7 +544,7 @@ export async function getFacets(
     ) {
       where.variants = {
         some: {
-          ...ACTIVE,
+          ...variantVisibleFor(viewer),
           retailPrice: {
             ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
             ...(filters.maxPrice !== undefined && { lte: filters.maxPrice }),
@@ -552,20 +564,20 @@ export async function getFacets(
     return where
   }
 
-  // Query for all facet groups
-  const baseWhere = buildBaseWhere()
-  const products = await prisma.product.findMany({
-    where: baseWhere,
-    select: {
-      id: true,
-      brandId: true,
-      lineId: true,
-      skinTypes: true,
-      concerns: true,
-      categories: { select: { categoryId: true } },
-      variants: { where: variantVisibleFor(viewer), select: { retailPrice: true } },
-    },
+  // Disjunctive active counts ignore only the active selection. Sets ensure a
+  // product contributes once even when details and ingredient relations overlap.
+  const activeProducts = await prisma.product.findMany({
+    where: buildBaseWhere('active'), select: { id: true },
   })
+  const activeCounts = new Map<string, number>()
+  for (const id of new Set(activeProducts.map(product => product.id))) {
+    for (const value of activeIndex.values.get(id) ?? []) {
+      activeCounts.set(value, (activeCounts.get(value) ?? 0) + 1)
+    }
+  }
+  for (const value of filters.active ?? []) {
+    if (!activeCounts.has(value)) activeCounts.set(value, 0)
+  }
 
   // Get categories (excluding category filter)
   const categoryWhere = buildBaseWhere('category')
@@ -693,6 +705,8 @@ export async function getFacets(
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
     skinTypes: Array.from(skinCount.entries())
       .map(([value, count]) => ({ value, label: SKIN_TYPES[value] || value, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+    actives: [...activeCounts].map(([value, count]) => ({ value, label: activeIndex.labels.get(value)!, count }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
     price: { min: minPrice, max: maxPrice },
   }

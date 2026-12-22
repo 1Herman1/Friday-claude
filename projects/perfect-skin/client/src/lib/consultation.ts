@@ -11,4 +11,4 @@ export const consultationFormSchema = z.object({
   consentHealth: z.literal(true, { errorMap: () => ({ message: 'Необходимо согласие на обработку сведений о состоянии кожи' }) }),
 })
 export type ConsultationPrefill = { concern?: string; source?: string }
-export const CONSULTATION_TELEGRAM = 'https://t.me/isseimi_and_glacee'
+export const CONSULTATION_TELEGRAM = 'https://t.me/isseimi_and_glacce'

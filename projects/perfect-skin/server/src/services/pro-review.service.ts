@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '../lib/db.js'
 import { ApiError } from '../lib/errors.js'
 import { isInnTakenError } from '../lib/pro-decision.js'
 import { PRO_REVIEW_ROLES, STAFF_ROLES } from '../lib/pricing.js'

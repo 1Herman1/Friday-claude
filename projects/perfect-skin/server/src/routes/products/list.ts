@@ -1,9 +1,11 @@
+import { activeQuerySchema } from '../../services/catalog-actives.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { getProducts } from '../../services/catalog.service.js'
 import { ApiError } from '../../lib/errors.js'
 
 const querySchema = z.object({
+  active: activeQuerySchema,
   category: z.string().regex(/^[a-z0-9-]{1,64}$/).optional(),
   brand: z
     .union([z.string(), z.array(z.string())])
@@ -127,6 +129,7 @@ export default async function listRoute(app: FastifyInstance) {
         line: q.line,
         need: q.need,
         skin: q.skin,
+        active: q.active,
         minPrice: q.minPrice,
         maxPrice: q.maxPrice,
         sort: q.sort,

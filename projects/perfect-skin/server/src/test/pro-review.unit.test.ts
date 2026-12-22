@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { ApiError } from '../lib/errors.js'
 import { reviewApplication } from '../services/pro-review.service.js'
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '../lib/db.js'
 
 // Мок Prisma с подставной реализацией для тестирования логики ревьюера
 describe('pro-review.service', () => {

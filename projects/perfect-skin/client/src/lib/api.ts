@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const facetRows = z.array(z.object({ value: z.string().min(1), label: z.string().min(1), count: z.number().int().nonnegative() }))
 const facetsSchema = z.object({
-  categories: facetRows, brands: facetRows, lines: facetRows, needs: facetRows, skinTypes: facetRows, actives: facetRows.optional(),
+  categories: facetRows, brands: facetRows, lines: facetRows, needs: facetRows, skinTypes: facetRows, actives: facetRows,
   price: z.object({ min: z.number().int().nonnegative(), max: z.number().int().nonnegative() }),
 })
 function validateCatalogResponse<T>(path: string, data: unknown): T {
@@ -59,12 +59,6 @@ export async function fetchApi<T>(
   const cancelled = () => request.signal?.reason ?? new DOMException('Загрузка отменена', 'AbortError')
   if (request.signal?.aborted) throw cancelled()
   const method = (request.method ?? 'GET').toUpperCase()
-  // The current production server has no active-component filter contract.
-  // Reject bookmarked preview filters rather than returning an unfiltered list.
-  if (!isSnapshot && /^\/api\/v1\/products(?:\?|\/facets(?:\?|$))/.test(path)
-    && new URL(path, 'https://catalog.invalid').searchParams.has('active')) {
-    throw new ApiError(400, 'FILTER_UNAVAILABLE', 'Подбор по активным компонентам пока недоступен. Сбросьте этот фильтр.')
-  }
   if (isSnapshot) {
     const synthetic = import.meta.env.VITE_PRIVATE_PREVIEW !== '1' && (
       (method === 'PATCH' && path === '/api/v1/auth/me/marketing') ||
