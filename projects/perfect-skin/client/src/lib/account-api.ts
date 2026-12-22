@@ -4,8 +4,8 @@ interface MarketingConsentResponse {
   consent: boolean
 }
 
-export async function fetchMarketingConsent(): Promise<boolean> {
-  const result = await fetchApi<MarketingConsentResponse>('/api/v1/auth/me/marketing')
+export async function fetchMarketingConsent(signal?: AbortSignal): Promise<boolean> {
+  const result = await fetchApi<MarketingConsentResponse>('/api/v1/auth/me/marketing', { signal })
   return result.consent
 }
 

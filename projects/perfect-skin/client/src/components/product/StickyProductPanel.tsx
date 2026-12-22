@@ -6,6 +6,7 @@ import { useFavorites } from '@/context/FavoritesContext'
 import { useAuth, isApprovedPro } from '@/context/AuthContext'
 import { IconHeart, IconHeartSolid } from '../icons'
 import { PriceTag } from './PriceTag'
+import { purchaseEligibility } from './purchase-eligibility'
 import type { ProductCardExtended } from '@/types/api'
 
 interface StickyProductPanelProps {
@@ -25,15 +26,17 @@ export function StickyProductPanel({
   const { isFavorite, toggle } = useFavorites()
   const { user } = useAuth()
   const [addingState, setAddingState] = useState<'idle' | 'loading' | 'success'>('idle')
+  const [addError, setAddError] = useState<string | null>(null)
 
-  const selectedVariant = product?.variants?.find(v => v.id === selectedVariantId) || product?.variants?.[0]
+  const selectedVariant = selectedVariantId ? product?.variants?.find(v => v.id === selectedVariantId) : product?.variants?.[0]
   const isFav = isFavorite(product.slug)
-  const isVariantProOnly = selectedVariant?.priceHidden && !isApprovedPro(user)
+  const { proOnly: isVariantProOnly, inStock: selectedInStock, priceAvailable, available } = purchaseEligibility(selectedVariant, isApprovedPro(user), product?.priceHidden)
 
   const handleAddToCart = async () => {
-    if (!product.inStock || !selectedVariant) return
+    if (!available || !selectedVariant || addingState === 'loading') return
 
     try {
+      setAddError(null)
       setAddingState('loading')
       await addItem(selectedVariant.id, 1)
       setAddingState('success')
@@ -44,10 +47,13 @@ export function StickyProductPanel({
       }, 1500)
     } catch {
       setAddingState('idle')
+      setAddError('Не удалось добавить товар. Попробуйте ещё раз.')
     }
   }
 
   useEffect(() => {
+    // The primary product button stays available without a sticky duplicate.
+    if (typeof IntersectionObserver !== 'function') return
     const observer = new IntersectionObserver(
       ([entry]) => {
         // Show sticky panel when button is NOT visible
@@ -61,9 +67,7 @@ export function StickyProductPanel({
     }
 
     return () => {
-      if (buttonRef.current) {
-        observer.unobserve(buttonRef.current)
-      }
+      observer.disconnect()
     }
   }, [buttonRef])
 
@@ -74,12 +78,12 @@ export function StickyProductPanel({
       <div className="container-app flex items-center justify-between gap-4">
         {/* Price */}
         <p className="font-semibold text-foreground whitespace-nowrap tabular-nums text-lg">
-          <PriceTag
-            price={selectedVariant?.retailPrice || null}
-            oldPrice={selectedVariant?.oldRetailPrice || null}
-            hidden={selectedVariant?.priceHidden}
+          {!priceAvailable && !isVariantProOnly && !selectedVariant?.priceHidden && !product.priceHidden ? <span className="text-sm text-muted-foreground">Нет доступной цены</span> : <PriceTag
+            price={selectedVariant?.retailPrice ?? null}
+            oldPrice={selectedVariant?.oldRetailPrice ?? null}
+            hidden={!!(product.priceHidden || selectedVariant?.priceHidden || isVariantProOnly)}
             size="sm"
-          />
+          />}
         </p>
 
         {/* Button + Favorite */}
@@ -87,23 +91,23 @@ export function StickyProductPanel({
           {isVariantProOnly ? (
             <Link
               to="/pro/register"
-              className="px-6 py-2.5 bg-accent text-accent-foreground text-center font-semibold rounded-full hover:opacity-90 transition-opacity whitespace-nowrap min-h-11 flex items-center"
+              className="ps-button px-6 py-2.5 bg-accent text-accent-foreground text-center font-semibold rounded-full hover:opacity-90 transition-opacity whitespace-nowrap min-h-11 flex items-center"
             >
               Специалистам
             </Link>
           ) : (
             <button
               onClick={handleAddToCart}
-              disabled={!product.inStock || addingState === 'loading'}
-              className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity whitespace-nowrap min-h-11"
+              disabled={!available || addingState === 'loading'}
+              className="ps-button px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity whitespace-nowrap min-h-11"
             >
               {addingState === 'success'
                 ? 'Добавлено ✓'
                 : addingState === 'loading'
                   ? 'Добавляю...'
-                  : product.inStock
+                  : available
                     ? 'В корзину'
-                    : 'Недоступно'}
+                    : selectedInStock ? 'Покупка недоступна' : 'Недоступно'}
             </button>
           )}
 
@@ -121,6 +125,7 @@ export function StickyProductPanel({
           </button>
         </div>
       </div>
+      {addError && <p role="alert" className="container-app mt-2 text-sm text-destructive">{addError}</p>}
     </div>
   )
 }

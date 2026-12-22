@@ -1,3 +1,4 @@
+import { mediaQuery } from '@/lib/browser-capabilities'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './catalog-composition.css'
@@ -21,38 +22,46 @@ function CrossfadeContent({ to, title, count, className = '', scenes }: CatalogC
   const [frame, setFrame] = useState(scenes[0])
   const [allowed, setAllowed] = useState(false)
   const [visible, setVisible] = useState(false)
-  const [loadScenes, setLoadScenes] = useState(false)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
 
   useEffect(() => {
     mounted.current = true
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reduced = mediaQuery('(prefers-reduced-motion: reduce)')
     const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection
     let onscreen = false
     const update = () => {
-      setAllowed(!reduced.matches && !connection?.saveData)
-      setVisible(onscreen && !document.hidden)
-      if (onscreen && !document.hidden && !reduced.matches && !connection?.saveData) setLoadScenes(true)
+      const motionAllowed = typeof IntersectionObserver === 'function' && !reduced.matches && !connection?.saveData
+      const inView = onscreen && !document.hidden
+      if (!motionAllowed || !inView) {
+        setFrame(scenes[0])
+        // Removed image nodes must decode again on reentry; cached source readiness is not node readiness.
+        setReady(previous => previous.size === (previous.has(scenes[0]) ? 1 : 0)
+          ? previous : new Set(previous.has(scenes[0]) ? [scenes[0]] : []))
+      }
+      setAllowed(motionAllowed)
+      setVisible(inView)
     }
-    const observer = new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; update() })
-    if (ref.current) observer.observe(ref.current)
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; update() }) : null
+    if (ref.current) observer?.observe(ref.current)
     reduced.addEventListener('change', update)
-    connection?.addEventListener('change', update)
+    connection?.addEventListener?.('change', update)
     document.addEventListener('visibilitychange', update)
     update()
     return () => {
       mounted.current = false
-      observer.disconnect()
+      observer?.disconnect()
       reduced.removeEventListener('change', update)
-      connection?.removeEventListener('change', update)
+      connection?.removeEventListener?.('change', update)
       document.removeEventListener('visibilitychange', update)
     }
   }, [])
 
-  const available = scenes.filter(src => ready.has(src))
-  const current = allowed && ready.has(frame) ? frame : available[0] ?? scenes[0]
+  const animated = allowed && visible
+  const renderedScenes = animated ? scenes : scenes.slice(0, 1)
+  const current = animated && ready.has(frame) ? frame : scenes[0]
   useEffect(() => {
     if (!allowed || !visible || paused || hovered || focused || ready.size < 2) return
     // Designer choice: creams enter one second later, avoiding simultaneous swaps.
@@ -72,9 +81,9 @@ function CrossfadeContent({ to, title, count, className = '', scenes }: CatalogC
   const markReady = async (image: HTMLImageElement, src: string) => {
     try {
       await image.decode()
-      if (mounted.current) setReady(previous => new Set(previous).add(src))
+      if (mounted.current && ref.current?.contains(image)) setReady(previous => new Set(previous).add(src))
     } catch {
-      if (mounted.current) setReady(previous => { const next = new Set(previous); next.delete(src); return next })
+      if (mounted.current && ref.current?.contains(image)) setReady(previous => { const next = new Set(previous); next.delete(src); return next })
     }
   }
 
@@ -84,7 +93,8 @@ function CrossfadeContent({ to, title, count, className = '', scenes }: CatalogC
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}>
     <Link to={to} className="catalog-cover-link">
       <div className="catalog-tile-copy"><h2>{title}</h2>{count && <p className="catalog-count">{count}</p>}</div>
-      {scenes.map(src => <img key={src} src={loadScenes || src === scenes[0] ? src : undefined} loading="lazy" alt="" className="catalog-scene" data-active={src === current}
+      {renderedScenes.map(src => <img key={src} src={src} alt="" className="catalog-scene" data-active={src === current}
+        style={!animated ? { opacity: 1, transition: 'none' } : undefined}
         onLoad={event => { void markReady(event.currentTarget, src) }}
         onError={event => { event.currentTarget.style.visibility = 'hidden'; setReady(previous => { const next = new Set(previous); next.delete(src); return next }) }} />)}
       <span className="catalog-arrow" aria-hidden="true">↗</span>

@@ -1,98 +1,53 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { fetchApi, ApiError } from '@/lib/api'
+import { useState } from 'react'
+import { fetchApi } from '@/lib/api'
+import { useReadResource } from './useReadResource'
+import { useViewerReadScope } from './useViewerReadScope'
 import type { ProductsListResponse } from '@/types/api'
 
-export function useProductSearch() {
+function waitForSearchInput(signal: AbortSignal) {
+  return new Promise<void>(resolve => {
+    const finish = () => {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', finish)
+      resolve()
+    }
+    const timer = window.setTimeout(finish, 300)
+    signal.addEventListener('abort', finish, { once: true })
+    if (signal.aborted) finish()
+  })
+}
+
+export function useProductSearch(open: boolean) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<ProductsListResponse['items']>([])
-  const [popular, setPopular] = useState<ProductsListResponse['items']>([])
-  const [isLoading, setIsLoading] = useState(false)
+  const scope = useViewerReadScope()
+  const trimmedQuery = query.trim()
+  const canSearch = trimmedQuery.length >= 2
+  const viewer = open ? scope.viewerKey : null
 
-  const debounceTimeoutRef = useRef<number | null>(null)
-  const requestIdRef = useRef<number>(0)
-  const popularCachedRef = useRef(false)
-
-  // Загружаем популярные товары один раз при первом открытии
-  const loadPopular = useCallback(async () => {
-    if (popularCachedRef.current) return
-
-    try {
-      const res = await fetchApi<ProductsListResponse>(
-        '/api/v1/products?sort=popular&limit=6'
-      )
-      setPopular(res.items)
-      popularCachedRef.current = true
-    } catch {
-      setPopular([])
-      popularCachedRef.current = true
-    }
-  }, [])
-
-  // Дебаунс поиска
-  useEffect(() => {
-    if (debounceTimeoutRef.current !== null) {
-      clearTimeout(debounceTimeoutRef.current)
-    }
-
-    const trimmedQuery = query.trim()
-
-    if (!trimmedQuery) {
-      setResults([])
-      return
-    }
-
-    if (trimmedQuery.length < 2) {
-      setResults([])
-      return
-    }
-
-    setIsLoading(true)
-    const currentRequestId = ++requestIdRef.current
-
-    debounceTimeoutRef.current = window.setTimeout(async () => {
-      try {
-        const res = await fetchApi<ProductsListResponse>(
-          `/api/v1/products?q=${encodeURIComponent(trimmedQuery)}&limit=6`
-        )
-        // Применяем результат только если это всё ещё актуальный запрос
-        if (currentRequestId === requestIdRef.current) {
-          setResults(res.items)
-        }
-      } catch (err) {
-        if (currentRequestId === requestIdRef.current) {
-          // Не показываем ошибку при вводе, просто пустой список
-          if (err instanceof ApiError && err.code !== 'NETWORK_ERROR') {
-            setResults([])
-          } else {
-            setResults([])
-          }
-        }
-      } finally {
-        if (currentRequestId === requestIdRef.current) {
-          setIsLoading(false)
-        }
-      }
-    }, 300)
-
-    return () => {
-      if (debounceTimeoutRef.current !== null) {
-        clearTimeout(debounceTimeoutRef.current)
-      }
-    }
-  }, [query])
-
-  const clear = () => {
-    setQuery('')
-    setResults([])
-  }
+  const search = useReadResource<ProductsListResponse>(
+    viewer && canSearch ? JSON.stringify([viewer, trimmedQuery]) : null,
+    async signal => {
+      await waitForSearchInput(signal)
+      signal.throwIfAborted()
+      return fetchApi(`/api/v1/products?q=${encodeURIComponent(trimmedQuery)}&limit=6`, { signal })
+    },
+  )
+  const popular = useReadResource<ProductsListResponse>(
+    viewer && !trimmedQuery ? viewer : null,
+    signal => fetchApi('/api/v1/products?sort=popular&limit=6', { signal }),
+  )
+  const active = trimmedQuery ? search : popular
 
   return {
     query,
     setQuery,
-    results,
-    popular,
-    loadPopular,
-    isLoading,
-    clear,
+    results: search.data?.items ?? [],
+    total: search.data?.total ?? 0,
+    popular: popular.data?.items ?? [],
+    isLoading: scope.isLoading || active.loading,
+    error: scope.sessionError ?? active.error,
+    showEmpty: canSearch && !search.loading && !search.error && search.data?.items.length === 0,
+    retry: scope.sessionError ? scope.retrySession : active.retry,
+    clear: () => setQuery(''),
   }
 }

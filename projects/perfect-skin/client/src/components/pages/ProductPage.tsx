@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ProductDetailSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { NotFoundPage } from './NotFoundPage'
 import { ProductDetail } from '@/components/product/ProductDetail'
@@ -9,7 +10,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 
 export function ProductPage() {
   const { slug } = useParams()
-  const { data: product, loading, error, loadedSlug } = useProductDetail(slug)
+  const { data: product, loading, error, loadedSlug, retry } = useProductDetail(slug)
   const navigate = useNavigate()
   const location = useLocation()
   const { rename } = useFavorites()
@@ -38,15 +39,26 @@ export function ProductPage() {
     navigate(`/product/${product.slug}${location.search}${location.hash}`, { replace: true })
   }, [product, slug, loadedSlug, rename, navigate, location.search, location.hash])
 
-  if (error?.code === 'PRODUCT_NOT_FOUND') {
-    return <NotFoundPage />
+  if (error?.status === 404 && error.code === 'PRODUCT_NOT_FOUND' && !product) {
+    return <div className="min-h-screen"><NotFoundPage /></div>
   }
 
+  if (loading && !product) return <ProductDetailSkeleton />
+  if (error && !product) return (
+    <div className="min-h-screen">
+      <div className="container-app py-12 md:py-24"><LoadError error={error} retry={retry} /></div>
+    </div>
+  )
+
   return (
+    <div aria-busy={loading}>
+    {error && <div className="container-app"><LoadError error={error} retry={retry} /></div>}
     <ProductDetail
+      key={product?.slug}
       product={product!}
-      loading={loading}
-      error={error}
+      loading={false}
+      error={null}
     />
+    </div>
   )
 }

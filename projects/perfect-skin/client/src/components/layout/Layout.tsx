@@ -1,4 +1,4 @@
-import { ReactNode, useState, useEffect } from 'react'
+import { ReactNode, useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Header } from './Header'
 import { MobileMenu } from './MobileMenu'
@@ -24,7 +24,9 @@ export function Layout({
   favoriteIcon,
 }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuReturnFocus = useRef<readonly HTMLElement[]>([])
   const [searchOpen, setSearchOpen] = useState(false)
+  const searchTriggerRef = useRef<HTMLButtonElement | null>(null)
   const { drawer, close } = useDrawer()
   const location = useLocation()
 
@@ -39,11 +41,18 @@ export function Layout({
       <Header
         cartIcon={cartIcon}
         favoriteIcon={favoriteIcon}
-        onMobileMenuOpen={() => setMobileMenuOpen(true)}
-        onSearchOpen={() => setSearchOpen(true)}
+        onMobileMenuOpen={event => {
+          mobileMenuReturnFocus.current = [event.currentTarget]
+          setMobileMenuOpen(true)
+        }}
+        onSearchOpen={event => {
+          searchTriggerRef.current = event.currentTarget
+          setSearchOpen(true)
+        }}
       />
       <MobileMenu
         isOpen={mobileMenuOpen}
+        returnFocusTo={mobileMenuReturnFocus}
         onClose={() => setMobileMenuOpen(false)}
       />
 
@@ -51,7 +60,7 @@ export function Layout({
         {children}
       </main>
 
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal open={searchOpen} triggerRef={searchTriggerRef} onClose={() => setSearchOpen(false)} />
       <CartDrawer open={drawer === 'cart'} onClose={close} />
       <FavoritesDrawer open={drawer === 'favorites'} onClose={close} />
       <QuizModal open={drawer === 'quiz'} onClose={close} />

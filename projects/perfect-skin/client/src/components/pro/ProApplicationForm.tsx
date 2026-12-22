@@ -159,8 +159,12 @@ export function ProApplicationForm({ onSuccess }: ProApplicationFormProps) {
         body: formDataToSend,
       })
 
-      setSuccessMessage('Заявка отправлена. Проверим данные и откроем оптовые цены — придёт письмо на вашу почту.')
-      onSuccess?.()
+      if (import.meta.env.VITE_API_MODE === 'snapshot') {
+        setSuccessMessage('В режиме просмотра показан пример заявки.')
+      } else {
+        setSuccessMessage('Заявка отправлена. Проверим данные и откроем оптовые цены — придёт письмо на вашу почту.')
+        onSuccess?.()
+      }
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.code === 'PRO_ALREADY_REQUESTED') {
@@ -407,7 +411,7 @@ export function ProApplicationForm({ onSuccess }: ProApplicationFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full px-6 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity min-h-11"
+          className="ps-button w-full px-6 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity min-h-11"
         >
           {submitting ? 'Отправляю...' : 'Отправить заявку'}
         </button>

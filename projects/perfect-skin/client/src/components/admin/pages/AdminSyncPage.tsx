@@ -1,19 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useReadResource } from '@/hooks/useReadResource'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { getSyncLog } from '@/lib/admin-api'
 
-interface SyncLogItem {
-  id: string
-  direction: 'import' | 'export' | 'auth'
-  status: 'success' | 'failed' | 'pending'
-  itemsCount: number
-  errorText?: string | null
-  createdAt: string
-}
 
 export function AdminSyncPage() {
-  const [logs, setLogs] = useState<SyncLogItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { data, loading, error, retry } = useReadResource('sync-log', getSyncLog)
+  const logs = data?.items ?? []
 
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
   const exchangeUrl = `${baseUrl}/exchange/1c`
@@ -32,24 +24,6 @@ export function AdminSyncPage() {
       return dateStr
     }
   }
-
-  useEffect(() => {
-    const fetchLogs = async () => {
-      try {
-        setIsLoading(true)
-        const data = await getSyncLog()
-        setLogs(data.items || [])
-        setError(null)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Ошибка загрузки журнала'
-        setError(msg)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchLogs()
-  }, [])
 
   const directionLabel: Record<string, string> = {
     import: 'Импорт товаров',
@@ -99,15 +73,11 @@ export function AdminSyncPage() {
       <div>
         <h2 className="text-xl font-semibold mb-4">История обменов</h2>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
+        {error && <LoadError error={error} retry={retry} />}
 
-        {isLoading ? (
-          <div className="text-center py-8 text-muted-foreground">Загрузка…</div>
-        ) : logs.length === 0 ? (
+        {loading && !data ? (
+          <ReadSkeleton label="Загрузка журнала обменов" className="py-8" />
+        ) : !data ? null : logs.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">Нет записей об обменах</div>
         ) : (
           <div className="overflow-x-auto">

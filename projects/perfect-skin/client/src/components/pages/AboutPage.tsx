@@ -1,3 +1,4 @@
+import { AboutIntro } from '@/components/loading/AboutIntro'
 import { CareList } from '@/components/about/CareList'
 import { CompanyRoles } from '@/components/about/CompanyRoles'
 import { CARE_STEPS, STATS } from '@/components/about/care-data'
@@ -10,17 +11,7 @@ export function AboutPage() {
   return (
     <div className="bg-background">
       <div className="container-app space-y-16 pt-12 pb-16 md:pt-16 lg:space-y-24 lg:pb-24">
-        <header className={RAIL_GRID}>
-          <h1 className="max-w-[20ch] text-display hyphens-auto md:col-span-12 [text-wrap:balance]">
-            Perfect&nbsp;Skin — пространство экспертной заботы о&nbsp;вашей коже
-          </h1>
-          <p className={`${BODY_COL} max-w-prose text-lead text-foreground [text-wrap:pretty]`}>
-            Мы — команда единомышленников, которая верит: красота кожи начинается с глубокого понимания её
-            потребностей. Сегодня мы представляем два бренда профессиональной косметики — ISSEIMI и&nbsp;GLACÉE
-            Skincare. В будущем коллекция пополнится и другими марками, но уже сейчас мы готовы предложить
-            средства, которые работают на результат.
-          </p>
-        </header>
+        <AboutIntro />
 
         <section aria-label="Факты о компании" className={RAIL_GRID}>
           <ul role="list" className="grid grid-cols-2 gap-8 md:col-span-4 md:grid-cols-1">

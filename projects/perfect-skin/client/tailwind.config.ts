@@ -1,10 +1,11 @@
 import type { Config } from 'tailwindcss'
 import plugin from 'tailwindcss/plugin'
+import { fileURLToPath } from 'node:url'
 
 export default {
   // На тач-экранах :hover «залипает» после тапа — hover-стили только там, где есть мышь
   future: { hoverOnlyWhenSupported: true },
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  content: [fileURLToPath(new URL('./index.html', import.meta.url)), fileURLToPath(new URL('./src/**/*.{js,ts,jsx,tsx}', import.meta.url))],
   theme: {
     extend: {
       colors: {

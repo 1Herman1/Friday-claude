@@ -1,3 +1,4 @@
+import { mediaQuery } from '@/lib/browser-capabilities'
 let auto = false
 // Идёт ли сейчас программный подъём: сцена «Бестселлеры» не ловит такую прокрутку
 export const isAutoScrolling = () => auto
@@ -7,7 +8,7 @@ export const isAutoScrolling = () => auto
 export function scrollToTopFast() {
   const start = window.scrollY
   if (start <= 0) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (mediaQuery('(prefers-reduced-motion: reduce)').matches) {
     window.scrollTo(0, 0)
     return
   }

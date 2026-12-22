@@ -2,17 +2,15 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/logo/favicon-48.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/logo/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" href="/favicon.ico?v=ps14" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo/favicon-16.png?v=ps14" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/favicon-32.png?v=ps14" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/logo/favicon-48.png?v=ps14" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/logo/apple-touch-icon.png?v=ps14" />
+    <link rel="manifest" href="/site.webmanifest?v=ps14" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F4F2EC" />
     <title>Perfect Skin — про-косметика из Испании</title>
-    <!-- Снимок каталога стартует параллельно с бандлом, а не после него -->
-    <link rel="preload" href="/snapshot/catalog.json" as="fetch" crossorigin />
     <script>
       // Платформа до первой отрисовки: iOS — скруглённые плавающие панели, Android — прямоугольные
       (function () {
@@ -42,13 +40,49 @@
         * {
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
-          transition-duration: 0.01ms !important;
+          transition-duration: 0s !important;
         }
       }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="ps-boot" role="status" aria-label="Загрузка Perfect Skin" aria-live="polite" style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:48px 24px;text-align:center">
+        <img src="/logo/favicon-192.png?v=ps14" width="64" height="64" alt="" style="border-radius:12px" />
+        <span style="font-family:Montserrat,system-ui,sans-serif;font-size:24px;font-weight:600">Perfect Skin</span>
+        <span id="ps-boot-label" style="font-size:14px;color:#55606E">Загрузка…</span>
+        <button id="ps-boot-retry" hidden style="min-height:48px;padding:12px 24px;border:0;border-radius:999px;background:#1F3A5F;color:#F6F1E3;font:inherit;cursor:pointer">Повторить загрузку</button>
+      </div>
+    </div>
+    <noscript>Для работы магазина включите JavaScript в браузере.</noscript>
+    <script>
+      // Entry failure is observable even when the application bundle cannot run.
+      document.getElementById('ps-boot-retry').addEventListener('click', function () {
+        window.dispatchEvent(new Event('ps:retry-entry'))
+      })
+      function failBoot(kind) {
+        var boot = document.getElementById('ps-boot')
+        // React removes this exact boot node; faults on a ready page stay local.
+        if (!boot || boot.hasAttribute('data-failure')) return
+        boot.setAttribute('role', 'alert')
+        boot.setAttribute('data-failure', kind)
+        boot.removeAttribute('aria-label')
+        document.getElementById('ps-boot-label').textContent = 'Не удалось загрузить страницу.'
+        document.getElementById('ps-boot-retry').hidden = false
+      }
+      window.addEventListener('error', function (event) {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+          failBoot('module-resource')
+        } else if (event.target === window) {
+          failBoot('module-runtime')
+        }
+      }, true)
+      window.addEventListener('unhandledrejection', function () { failBoot('unhandled-rejection') })
+      // The deadline covers dependency fetch and module evaluation, including top-level await.
+      var entryDeadline = setTimeout(function () { failBoot('module-timeout') }, 18000)
+      window.addEventListener('ps:entry-started', function () { clearTimeout(entryDeadline) }, { once: true })
+      // No preventDefault: diagnostics remain observable to browser monitoring.
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

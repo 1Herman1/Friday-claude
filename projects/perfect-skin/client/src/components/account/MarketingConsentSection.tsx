@@ -1,4 +1,8 @@
+import { useAuth } from '@/context/AuthContext'
+import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { useEffect, useState } from 'react'
+import { ReadSkeleton } from '@/components/loading/LoadingState'
+import { readRequest } from '@/hooks/read-request'
 import { fetchMarketingConsent, updateMarketingConsent } from '@/lib/account-api'
 import { AD_CONSENT_TEXT } from '@/lib/consent-texts'
 
@@ -7,6 +11,12 @@ type Failure = { kind: 'load' } | { kind: 'save'; wanted: boolean }
 const RETRY_BUTTON = 'text-sm font-semibold text-primary underline underline-offset-2 hover:opacity-80 min-h-11'
 
 export function MarketingConsentSection() {
+  const { isAuthed } = useAuth()
+  const { viewerKey } = useViewerReadScope()
+  return isAuthed && viewerKey !== null ? <ViewerMarketingConsent key={viewerKey} /> : null
+}
+
+function ViewerMarketingConsent() {
   const [consent, setConsent] = useState<boolean | null>(null)
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -14,8 +24,9 @@ export function MarketingConsentSection() {
 
   useEffect(() => {
     let ignore = false
+    const controller = new AbortController()
 
-    fetchMarketingConsent()
+    readRequest(fetchMarketingConsent, controller)
       .then((value) => {
         if (!ignore) setConsent(value)
       })
@@ -25,6 +36,7 @@ export function MarketingConsentSection() {
 
     return () => {
       ignore = true
+      controller.abort()
     }
   }, [loadAttempt])
 
@@ -63,7 +75,7 @@ export function MarketingConsentSection() {
           </button>
         </div>
       ) : consent === null ? (
-        <p className="text-sm text-muted-foreground">Загрузка…</p>
+        <ReadSkeleton label="Загрузка настроек уведомлений" />
       ) : (
         <label
           className={`flex items-start gap-3 cursor-pointer min-h-11 transition-opacity ${saving ? 'opacity-60' : ''}`}

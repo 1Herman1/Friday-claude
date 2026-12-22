@@ -1,0 +1,3 @@
+.home-blog-slot > .home-blog-empty-footprint:not(:only-child) {
+  display: none;
+}

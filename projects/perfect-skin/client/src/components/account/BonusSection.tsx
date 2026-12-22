@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
+import { readRequest } from '@/hooks/read-request'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
+import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { ApiError } from '@/lib/api'
 import { fetchBonusSummary, joinBonusClub, type BonusSummary } from '@/lib/bonus-api'
 import { bonusWord, formatBonusDate, isBonusDemo } from '@/lib/bonus-labels'
@@ -8,20 +11,27 @@ import { formatPrice } from '@/lib/format'
 
 const HEADING = 'text-h3 font-heading font-semibold normal-case tracking-[-0.015em] text-foreground mb-4'
 const LINK_BUTTON =
-  'inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill hover:opacity-90 transition-opacity min-h-11'
+  'ps-button inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill hover:opacity-90 transition-opacity min-h-11'
 
 export function BonusSection() {
-  const { isAuthed, isLoading } = useAuth()
+  const { isAuthed } = useAuth()
+  const { viewerKey } = useViewerReadScope()
+  if (isBonusDemo() || !isAuthed || viewerKey === null) return null
+  return <ViewerBonusSection key={viewerKey} />
+}
+
+function ViewerBonusSection() {
   const [summary, setSummary] = useState<BonusSummary | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
+  const [revision, setRevision] = useState(0)
   const [accepted, setAccepted] = useState(false)
   const [joining, setJoining] = useState(false)
   const [joinError, setJoinError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (isLoading || !isAuthed || isBonusDemo()) return
     let ignore = false
-    fetchBonusSummary()
+    const controller = new AbortController()
+    readRequest(fetchBonusSummary, controller)
       .then((value) => {
         if (!ignore) setSummary(value)
       })
@@ -30,22 +40,23 @@ export function BonusSection() {
       })
     return () => {
       ignore = true
+      controller.abort()
     }
-  }, [isAuthed, isLoading])
-
-  if (isBonusDemo() || isLoading || !isAuthed) return null
+  }, [revision])
 
   if (loadFailed) {
     return (
       <section className="p-6 rounded-block border border-border bg-card">
-        <p role="alert" className="text-sm text-destructive">
-          Не удалось загрузить бонусы Бьюти-клуба
-        </p>
+        <LoadError error="Не удалось загрузить бонусы Бьюти-клуба" retry={() => {
+          setLoadFailed(false)
+          setRevision(value => value + 1)
+        }} />
       </section>
     )
   }
 
-  if (!summary || !summary.eligible || (!summary.programEnabled && !summary.member)) return null
+  if (!summary) return <ReadSkeleton label="Загрузка Бьюти-клуба" className="p-6 rounded-block border border-border bg-card" />
+  if (!summary.eligible || (!summary.programEnabled && !summary.member)) return null
 
   const join = async () => {
     setJoining(true)

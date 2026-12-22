@@ -1,4 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
+import { ChunkBoundary } from '@/components/loading/ChunkBoundary'
 import { useAuth } from '@/context/AuthContext'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { IconMenu } from '@/components/icons'
@@ -35,8 +36,8 @@ export function AdminLayout() {
     return location.pathname.startsWith(href)
   }
 
-  const handleLogout = async () => {
-    await logout()
+  const handleLogout = () => {
+    void logout().catch(() => {})
   }
 
   return (
@@ -144,7 +145,7 @@ export function AdminLayout() {
 
       {/* Main Content */}
       <main className="flex-1">
-        <Outlet />
+        <ChunkBoundary resetKey={location.pathname}><Outlet /></ChunkBoundary>
       </main>
     </div>
   )

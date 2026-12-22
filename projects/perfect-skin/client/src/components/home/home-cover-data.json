@@ -1,0 +1,160 @@
+{
+  "home.face": {
+    "src": "/__preview/covers/kremy-dlya-litsa-i-shei-matte-r2.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "bca7a00777989e9970f025b6bbf15b3faca0427fbb1cb78e0ff91fa3d216b738",
+    "products": [
+      {
+        "id": "8c8a5eb7-06fb-4572-b0be-9da41efa204b",
+        "slug": "chia-detox-cream-uvlazhnyayushhij-krem-s-chia",
+        "image": "/products/chia-detox-cream-uvlazhnyayushhij-krem-s-chia.jpg"
+      }
+    ],
+    "nativeSource": "/__preview/covers/kremy-dlya-litsa-i-shei.png",
+    "nativeSourceSHA256": "0eaa6cb5e85729dc16e135d4adc90309d1720e97f016d0d89e933a652981a024"
+  },
+  "home.serum": {
+    "src": "/__preview/covers/syvorotki-matte-r2.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "2aea37826890dac94931ceee3af6c39c7162568735543fa36bedcf8f023bd28b",
+    "products": [
+      {
+        "id": "0b5a81f5-a7f4-4a74-bca7-8b547dd2e16d",
+        "slug": "blockmelan-depigmentiruyushhaya-syvorotka",
+        "image": "/products/blockmelan-depigmentiruyushhaya-syvorotka.jpg"
+      },
+      {
+        "id": "993aa0e7-7f9a-49a5-a0ba-660cfb6afaf4",
+        "slug": "4d-hyal-cross-superuvlazhnyayushhaya-syvorotka",
+        "image": "/products/4d-hyal-cross-superuvlazhnyayushhaya-syvorotka.jpg"
+      },
+      {
+        "id": "70d28a3b-681e-4047-982d-92e83bdb5516",
+        "slug": "fluvix-syvorotka-obnovlyayushhaya",
+        "image": "/products/fluvix-syvorotka-obnovlyayushhaya.jpg"
+      }
+    ],
+    "nativeSource": "/__preview/covers/syvorotki.png",
+    "nativeSourceSHA256": "06221417a326f219d72f3da4736896bcfc0d986ac86fb45c1d06e8367686e564"
+  },
+  "home.masks": {
+    "src": "/__preview/covers/maski-matte-r2.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "21ac8f621d941ad55e2dac9842b355221f605724156da4b7ce93ef42b79aa1e7",
+    "products": [
+      {
+        "id": "10fed5a5-152d-4905-87ce-ae18151992e9",
+        "slug": "cbd-night-mask-nochnaya-vosstanavlivayushhaya-maska",
+        "image": "/products/cbd-night-mask-nochnaya-vosstanavlivayushhaya-maska.jpg"
+      }
+    ],
+    "nativeSource": "/__preview/covers/maski.png",
+    "nativeSourceSHA256": "97fb563bc22d896d179a8c40c71b575da7dd49c05dac5a06131f1c29c6adeafa"
+  },
+  "home.pro.1": {
+    "src": "/__preview/covers/pro-1.png",
+    "width": 1122,
+    "height": 1402,
+    "sha256": "0b552f22978ed09ed93daa2b4d3da19991e1397ebeb13800b1d05808ea97ddbd",
+    "products": [
+      {
+        "id": "cd7ac6ed-35ae-43b4-ab29-a8a3b023d007",
+        "slug": "k-b-butter-cream-krem-s-maslami-baobaba-i-karite-dlya-bazovogo-zakrytiya-protsedury-i-massazha",
+        "image": "/products/k-b-butter-cream-krem-s-maslami-baobaba-i-karite-dlya-bazovogo-zakrytiya-protsedury-i-massazha.jpg"
+      }
+    ]
+  },
+  "home.pro.2": {
+    "src": "/__preview/covers/pro-2.png",
+    "width": 1122,
+    "height": 1402,
+    "sha256": "1108c45b85ca80bca310c1c9aa9720e24b9872eeaef526888e11941f87702730",
+    "products": [
+      {
+        "id": "9f6e6a40-63fc-4852-8319-27c1bee6b82e",
+        "slug": "charcoal-mask-maska-s-ugolnym-poroshkom-alginatnaya",
+        "image": "/products/charcoal-mask-maska-s-ugolnym-poroshkom-alginatnaya.jpg"
+      }
+    ]
+  },
+  "home.pro.3": {
+    "src": "/__preview/covers/pro-3.png",
+    "width": 1122,
+    "height": 1402,
+    "sha256": "c2bc22e97e69cd955c92ffcbfd21be24af356e431a198e4c2f62ebb708c1eb58",
+    "products": [
+      {
+        "id": "b4272a98-a2a5-43fb-affc-b97cb08eb7eb",
+        "slug": "mascarilla-peel-off-vitamina-c-maska-s-vitaminom-s-alginatnaya",
+        "image": "/products/mascarilla-peel-off-vitamina-c-maska-s-vitaminom-s-alginatnaya.jpg"
+      }
+    ]
+  },
+  "home.pro.4": {
+    "src": "/__preview/covers/pro-4.png",
+    "width": 1122,
+    "height": 1402,
+    "sha256": "d096bd9b435767262082762634bf27a25e568389096cebff5ebaa2c523a2e7ce",
+    "products": [
+      {
+        "id": "71c54c75-b4ab-4006-aa13-799311085673",
+        "slug": "mascarilla-atp-alabastro-alebastrovaya-maska-s-atf",
+        "image": "/products/mascarilla-atp-alabastro-alebastrovaya-maska-s-atf.jpg"
+      }
+    ]
+  },
+  "home.brand.isseimi": {
+    "src": "/__preview/covers/brand-isseimi.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "11a899dd4316a94dc9bbb6558266bc0fe1e18140dd0d7e2c49bda3556604035d",
+    "products": [
+      {
+        "id": "70d28a3b-681e-4047-982d-92e83bdb5516",
+        "slug": "fluvix-syvorotka-obnovlyayushhaya",
+        "image": "/products/fluvix-syvorotka-obnovlyayushhaya.jpg"
+      },
+      {
+        "id": "6972546d-475c-4714-b1c2-5cc08babd1d1",
+        "slug": "rose-hip-oil-o3-regeneriruyushhee-maslo-shipovnika-s-ozonom",
+        "image": "/products/rose-hip-oil-o3-regeneriruyushhee-maslo-shipovnika-s-ozonom.jpg"
+      }
+    ]
+  },
+  "home.brand.glacee-skincare": {
+    "src": "/__preview/covers/brand-glacee.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "a0fb4c03f7da5980b8d14b05d69c9e7d371114c012a1b821c67390868974070a",
+    "products": [
+      {
+        "id": "abe9998c-86fe-4c02-81bb-299dde6e1ca2",
+        "slug": "gen-adn-ukreplyayushhij-krem",
+        "image": "/products/gen-adn-ukreplyayushhij-krem.png"
+      },
+      {
+        "id": "a6a30c67-702e-4747-a865-d1e5abb7224e",
+        "slug": "serum-triple-accion-syvorotka-trojnogo-dejstviya",
+        "image": "/products/serum-triple-accion-syvorotka-trojnogo-dejstviya.jpg"
+      }
+    ]
+  },
+  "home.sets": {
+    "src": "/__preview/covers/home-sets-matte-r2.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "7a1188488e30be830bb46f5356104767ef9eed27491b3a95581950abb22d60c8",
+    "products": [
+      {
+        "id": "3cb2b1c8-3461-409e-949d-8fe47844b805",
+        "slug": "podarochnyj-nabor-bee-venom-s-pchelinym-yadom-dlya-razglazhivaniya-morshhin-i-ustraneniya-tusklosti-kozhi",
+        "image": "/products/source-components.jpg"
+      }
+    ],
+    "nativeSource": "/__preview/covers/home-sets.png",
+    "nativeSourceSHA256": "05029151c329e0cd7fc888900ed8c03d9e319a613ecc9b38b6088e6c1165b368"
+  }
+}

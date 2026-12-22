@@ -1,19 +1,16 @@
-import { useCallback, useRef, useState } from 'react'
+import { useConsultation } from '@/context/ConsultationContext'
 import { useDrawer } from '@/context/DrawerContext'
 import { BTN_PRIMARY, LABEL } from '@/components/about/classes'
 import { IconArrowRight, IconPhone } from '@/components/icons'
-import { ConsultationPopup } from './ConsultationPopup'
 
 export function CtaTiles() {
   const { openQuiz } = useDrawer()
-  const [consultOpen, setConsultOpen] = useState(false)
-  const consultRef = useRef<HTMLButtonElement>(null)
-  const closeConsult = useCallback(() => setConsultOpen(false), [])
+  const openConsultation = useConsultation()
 
   return (
     <section aria-labelledby="home-quiz-title" className="bg-background py-10 md:py-14">
       <div className="container-app">
-        <div className="press-tile grid overflow-hidden rounded-block bg-accent text-accent-foreground lg:grid-cols-12 transition-transform duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+        <div className="ps-cta-surface press-tile grid overflow-hidden rounded-block bg-accent text-accent-foreground lg:grid-cols-12">
           <div className="flex flex-col p-6 md:p-10 xl:p-12 lg:col-span-5">
             <p className={`${LABEL} text-accent-foreground`}>Подбор ухода · 6 вопросов</p>
             <h2 id="home-quiz-title" className="mt-3 text-h2 [text-wrap:balance]">Подобрать косметику</h2>
@@ -23,6 +20,7 @@ export function CtaTiles() {
             <button
               type="button"
               onClick={openQuiz}
+              data-quiz-launcher
               className={`press-cta ${BTN_PRIMARY} mt-8 lg:self-start after:absolute after:-inset-[100vmax] after:content-['']`}
             >
               Начать подбор
@@ -50,11 +48,10 @@ export function CtaTiles() {
         </div>
 
         <button
-          ref={consultRef}
           type="button"
-          onClick={() => setConsultOpen(true)}
+          onClick={event => openConsultation(event.currentTarget, '/consultation?source=tile')}
           aria-haspopup="dialog"
-          className="group mt-3 flex min-h-11 w-full items-center gap-4 border-b border-border py-5 text-left md:mt-4 md:gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="ps-button ps-button--outline group mt-3 flex min-h-11 w-full items-center gap-4 border-b border-border py-5 text-left md:mt-4 md:gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-pill bg-muted text-primary">
             <IconPhone size={22} />
@@ -70,7 +67,6 @@ export function CtaTiles() {
         </button>
       </div>
 
-      <ConsultationPopup open={consultOpen} onClose={closeConsult} returnFocusTo={consultRef} />
     </section>
   )
 }

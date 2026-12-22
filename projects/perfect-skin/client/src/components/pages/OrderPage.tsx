@@ -1,51 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useReadResource } from '@/hooks/useReadResource'
+import { LoadError, PageReadError } from '@/components/loading/LoadingState'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { useAuth } from '@/context/AuthContext'
-import { fetchApi, ApiError } from '@/lib/api'
+import { fetchApi } from '@/lib/api'
 import { IconSearch } from '@/components/icons'
-import { OrderView, type OrderDetail } from '@/components/orders/OrderView'
+import { OrderSkeleton, OrderView, type OrderDetail } from '@/components/orders/OrderView'
 
 export function OrderPage() {
   const { number } = useParams<{ number: string }>()
   const navigate = useNavigate()
-  const { isAuthed, isLoading: authLoading } = useAuth()
-  const [order, setOrder] = useState<OrderDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
-
+  const { isAuthed } = useAuth()
+  const { viewerKey, isLoading: authLoading, sessionError, retrySession } = useViewerReadScope()
+  const { data: order, loading, error, retry } = useReadResource(
+    isAuthed && viewerKey !== null && number ? number : null,
+    signal => fetchApi<OrderDetail>(`/api/v1/orders/${encodeURIComponent(number!)}`, { signal }),
+    undefined,
+    viewerKey,
+  )
   useEffect(() => {
-    if (authLoading) return
+    if (!authLoading && !sessionError && !isAuthed) navigate('/auth?next=/orders')
+  }, [authLoading, sessionError, isAuthed, navigate])
 
-    if (!isAuthed) {
-      navigate('/auth?next=/orders')
-      return
-    }
-
-    const loadOrder = async () => {
-      if (!number) return
-
-      try {
-        const result = await fetchApi<OrderDetail>(`/api/v1/orders/${number}`)
-        setOrder(result)
-      } catch (err) {
-        if (err instanceof ApiError && err.code === 'ORDER_NOT_FOUND') {
-          setNotFound(true)
-        }
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadOrder()
-  }, [number, isAuthed, authLoading, navigate])
-
-  if (loading) {
-    return (
-      <div className="container-app py-12 text-center text-muted-foreground">
-        Загрузка…
-      </div>
-    )
-  }
+  if (sessionError) return <PageReadError error={sessionError} retry={retrySession} />
+  if (authLoading || !isAuthed || (loading && !order)) return <OrderSkeleton number={number} />
+  const notFound = error?.status === 404 && error.code === 'ORDER_NOT_FOUND'
+  if (error && !notFound && (!order || error.status === 401 || error.status === 403)) return <PageReadError error={error} retry={retry} />
 
   if (notFound) {
     return (
@@ -76,12 +57,14 @@ export function OrderPage() {
   }
 
   return (
-    <div>
+    <div aria-busy={loading}>
       <OrderView order={order} />
       <div className="container-app pb-12">
+        {error && <LoadError error={error} retry={retry} />}
         <div className="flex justify-center">
           <a
             href="/orders"
+            data-order-back
             className="px-4 py-3 bg-muted text-foreground font-bold rounded-pill hover:bg-muted/80 transition-colors min-h-11"
           >
             Назад к заказам

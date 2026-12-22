@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useReadResource } from '@/hooks/useReadResource'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { adminListOrders, type AdminOrder } from '@/lib/admin-api'
-import { ApiError } from '@/lib/api'
+import { adminListOrders } from '@/lib/admin-api'
 import { formatPrice } from '@/lib/format'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -23,47 +24,23 @@ const STATUS_CLASSES: Record<string, string> = {
 }
 
 export function AdminOrdersPage() {
-  const [orders, setOrders] = useState<AdminOrder[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
+  const [appliedSearch, setAppliedSearch] = useState('')
   const [skip, setSkip] = useState(0)
   const limit = 20
-
-  const load = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      const result = await adminListOrders({
-        status: status || undefined,
-        search: search || undefined,
-        skip,
-        limit,
-      })
-      setOrders(result.items)
-      setTotal(result.total)
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message || 'Ошибка при загрузке заказов')
-      } else {
-        setError('Нет соединения с сервером')
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    load()
-  }, [status, skip])
+  const { data, loading, error, retry } = useReadResource(
+    JSON.stringify([status, appliedSearch, skip]),
+    signal => adminListOrders({ status: status || undefined, search: appliedSearch || undefined, skip, limit }, signal),
+  )
+  const orders = data?.items ?? []
+  const total = data?.total ?? 0
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (skip === 0 && appliedSearch === search) retry()
     setSkip(0)
-    load()
+    setAppliedSearch(search)
   }
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -159,12 +136,7 @@ export function AdminOrdersPage() {
         </form>
       </div>
 
-      {/* Error */}
-      {error && (
-        <div className="bg-destructive/10 text-destructive p-4 rounded-block mb-6">
-          {error}
-        </div>
-      )}
+      {error && <LoadError error={error} retry={retry} />}
 
       {/* Table */}
       <div className="bg-card border border-border rounded-block overflow-hidden mb-8">
@@ -189,14 +161,14 @@ export function AdminOrdersPage() {
                 </th>
               </tr>
             </thead>
-            <tbody>
-              {loading ? (
+            <tbody aria-busy={data ? loading : undefined}>
+              {loading && !data ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
-                    Загрузка…
+                    <ReadSkeleton label="Загрузка заказов" />
                   </td>
                 </tr>
-              ) : orders.length === 0 ? (
+              ) : !data ? null : orders.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
                     Нет заказов
@@ -241,7 +213,7 @@ export function AdminOrdersPage() {
       </div>
 
       {/* Pagination */}
-      {!loading && orders.length > 0 && (
+      {orders.length > 0 && (
         <div className="flex items-center justify-between text-sm font-sans text-muted-foreground">
           <div>
             Показано {skip + 1}–{Math.min(skip + limit, total)} из {total}

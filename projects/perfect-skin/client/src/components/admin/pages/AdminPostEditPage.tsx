@@ -1,16 +1,12 @@
+import { useAdminProductSearch } from '@/hooks/useAdminProductSearch'
+import { useReadTask } from '@/hooks/useReadTask'
+import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { fetchAdminPostDetail, createAdminPost, updateAdminPost, deleteAdminPost, searchPublicProducts, type PostKind } from '@/lib/admin-api'
+import { fetchAdminPostDetail, createAdminPost, updateAdminPost, deleteAdminPost, type PostKind } from '@/lib/admin-api'
 import { renderMarkdown } from '@/lib/markdown'
 
-interface Product {
-  id: string
-  slug: string
-  name: string
-  image: string | null
-  minPrice: number
-  brand: { id: string; name: string; slug: string } | null
-}
+
 
 interface FormData {
   title: string
@@ -45,6 +41,10 @@ function slugify(title: string): string {
 
 export function AdminPostEditPage() {
   const { id } = useParams()
+  return <PostEditor key={id ?? 'new'} id={id} />
+}
+
+function PostEditor({ id }: { id?: string }) {
   const navigate = useNavigate()
   const isNew = id === 'new'
 
@@ -61,82 +61,41 @@ export function AdminPostEditPage() {
   })
   const [slugTouched, setSlugTouched] = useState(false)
 
-  const [loading, setLoading] = useState(!isNew)
+  const { loading, error: readError, run } = useReadTask(!(isNew || !id))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   
 
   // Product search state
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<Product[]>([])
-  const [searchLoading, setSearchLoading] = useState(false)
-  const [searchError, setSearchError] = useState<string | null>(null)
   const [showSearch, setShowSearch] = useState(false)
+  const search = useAdminProductSearch(showSearch ? searchQuery : '')
+  const searchResults = search.data ?? []
 
   const bodyRef = useRef<HTMLTextAreaElement>(null)
 
   // Load post on mount
+  const load = () => run(signal => fetchAdminPostDetail(id!, signal), post => {
+    const publishedMs = post.publishedAt ? new Date(post.publishedAt).getTime() : null
+    setForm({
+      title: post.title,
+      slug: post.slug,
+      body: post.body,
+      excerpt: post.excerpt || null,
+      publishedAt:
+        publishedMs === null
+          ? null
+          : new Date(publishedMs - new Date(publishedMs).getTimezoneOffset() * 60_000).toISOString().slice(0, 16),
+      kind: post.kind,
+      isAd: post.isAd,
+      advertiser: post.advertiser ?? '',
+      erid: post.erid ?? '',
+    })
+  })
   useEffect(() => {
-    if (!isNew && id) {
-      const load = async () => {
-        try {
-          const post = await fetchAdminPostDetail(id)
-          const publishedMs = post.publishedAt ? new Date(post.publishedAt).getTime() : null
-          setForm({
-            title: post.title,
-            slug: post.slug,
-            body: post.body,
-            excerpt: post.excerpt || null,
-            publishedAt:
-              publishedMs === null
-                ? null
-                : new Date(publishedMs - new Date(publishedMs).getTimezoneOffset() * 60_000).toISOString().slice(0, 16),
-            kind: post.kind,
-            isAd: post.isAd,
-            advertiser: post.advertiser ?? '',
-            erid: post.erid ?? '',
-          })
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'Ошибка при загрузке')
-        } finally {
-          setLoading(false)
-        }
-      }
-      load()
-    }
+    if (isNew || !id) return
+    void load()
   }, [id, isNew])
-
-  // Debounced search
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setSearchResults([])
-      setSearchError(null)
-      return
-    }
-
-    let cancelled = false
-    const timer = setTimeout(async () => {
-      setSearchLoading(true)
-      try {
-        const results = await searchPublicProducts(searchQuery)
-        if (cancelled) return
-        setSearchResults(results)
-        setSearchError(null)
-      } catch (err) {
-        if (cancelled) return
-        setSearchResults([])
-        setSearchError(err instanceof Error ? err.message : 'Не удалось найти товар')
-      } finally {
-        if (!cancelled) setSearchLoading(false)
-      }
-    }, 300)
-
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-      setSearchLoading(false)
-    }
-  }, [searchQuery])
 
   // Слаг из заголовка — только для новой статьи и пока слаг не правили руками
   useEffect(() => {
@@ -207,7 +166,6 @@ export function AdminPostEditPage() {
     setForm((prev) => ({ ...prev, body: newBody }))
     setShowSearch(false)
     setSearchQuery('')
-    setSearchResults([])
 
     setTimeout(() => {
       textarea.focus()
@@ -215,13 +173,10 @@ export function AdminPostEditPage() {
     }, 0)
   }
 
-  if (loading) {
-    return (
-      <div className="container-app py-12">
-        <div className="text-center text-muted-foreground">Загрузка…</div>
-      </div>
-    )
-  }
+  if (readError) return <PageReadError error={readError} retry={load} />
+  if (loading) return <ReadSkeleton label="Загрузка публикации" className="container-app py-12" />
+
+
 
 
   return (
@@ -312,10 +267,8 @@ export function AdminPostEditPage() {
                   placeholder="Поиск товара…"
                   className="w-full px-3 py-2 border border-border rounded-block bg-card text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary mb-2"
                 />
-                {searchLoading && (
-                  <p className="text-body-sm text-muted-foreground">Поиск…</p>
-                )}
-                {searchError && <p role="alert" className="text-body-sm text-destructive">{searchError}</p>}
+                {search.loading && <ReadSkeleton label="Поиск товаров" />}
+                {search.error && <LoadError error={search.error} retry={search.retry} />}
                 {searchResults.length > 0 && (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
                     {searchResults.map((product) => (
@@ -331,7 +284,7 @@ export function AdminPostEditPage() {
                     ))}
                   </div>
                 )}
-                {!searchLoading && searchQuery && searchResults.length === 0 && (
+                {!search.loading && !search.error && searchQuery.trim() && searchResults.length === 0 && (
                   <p className="text-body-sm text-muted-foreground">Товары не найдены</p>
                 )}
               </div>

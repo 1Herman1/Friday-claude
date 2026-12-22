@@ -1,3 +1,4 @@
+import { mediaQuery, saveDataEnabled } from '@/lib/browser-capabilities'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDrawer } from '@/context/DrawerContext'
@@ -13,14 +14,29 @@ export function HeroSection() {
   const idleRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const portrait = window.matchMedia('(orientation: portrait)').matches
-    setVideo(portrait ? 'mob' : 'desk')
+    const reduced = mediaQuery('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: Partial<EventTarget> }).connection
+    const update = () => {
+      if (reduced.matches || saveDataEnabled() || typeof IntersectionObserver !== 'function') {
+        setVideo(null)
+        setLoadIdle(false)
+        setIdle(false)
+        return
+      }
+      setVideo(mediaQuery('(orientation: portrait)').matches ? 'mob' : 'desk')
+    }
+    update()
+    reduced.addEventListener('change', update)
+    connection?.addEventListener?.('change', update)
+    return () => {
+      reduced.removeEventListener('change', update)
+      connection?.removeEventListener?.('change', update)
+    }
   }, [])
 
   useEffect(() => {
     const section = sectionRef.current
-    if (!section || !idle) return
+    if (!section || !idle || typeof IntersectionObserver !== 'function') return
     // Петля играет, только пока первый экран виден
     const io = new IntersectionObserver(([entry]) => {
       const el = idleRef.current
@@ -32,8 +48,9 @@ export function HeroSection() {
     return () => io.disconnect()
   }, [idle])
 
-  const videoClass =
-    'absolute inset-0 -z-10 w-full h-full object-cover object-[50%_20%] landscape:object-[75%_35%] landscape:lg:object-[50%_35%] portrait:object-[50%_0%] md:portrait:object-[50%_10%]'
+  // Сохраняем весь исходный кадр и одинаковую геометрию poster → intro → idle.
+  const mediaClass = 'w-full h-full object-contain object-center'
+  const videoClass = `absolute inset-0 -z-10 ${mediaClass}`
 
   return (
     <section
@@ -59,9 +76,9 @@ export function HeroSection() {
           alt="Лицо девушки, проступающее сквозь слой крема"
           width={1920}
           height={1072}
-          fetchPriority="high"
+          {...{ fetchpriority: 'high' }}
           decoding="async"
-          className="w-full h-full object-cover object-[50%_20%] landscape:object-[75%_35%] landscape:lg:object-[50%_35%] portrait:object-[50%_0%] md:portrait:object-[50%_10%]"
+          className={mediaClass}
         />
       </picture>
 
@@ -137,13 +154,13 @@ export function HeroSection() {
           <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 sm:flex sm:flex-row sm:gap-3 landscape:lg:gap-4">
             <Link
               to="/catalog"
-              className="inline-flex items-center justify-center min-h-12 px-3 sm:px-6 py-3 max-sm:text-body-sm landscape:2xl:px-8 landscape:2xl:py-4 rounded-pill bg-primary text-primary-foreground font-heading font-bold text-body transition-[opacity,transform] duration-160 ease-out hover:opacity-90 active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="ps-button inline-flex items-center justify-center min-h-12 px-3 sm:px-6 py-3 max-sm:text-body-sm landscape:2xl:px-8 landscape:2xl:py-4 rounded-pill bg-primary text-primary-foreground font-heading font-bold text-body transition-[opacity,transform] duration-160 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Смотреть каталог
             </Link>
             <button
               onClick={openQuiz}
-              className="inline-flex items-center justify-center min-h-12 px-3 sm:px-6 py-3 max-sm:text-body-sm landscape:2xl:px-8 landscape:2xl:py-4 rounded-pill border border-primary text-primary bg-background/40 backdrop-blur-sm font-heading font-bold text-body transition-[opacity,transform] duration-160 ease-out hover:opacity-90 active:scale-97 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="ps-button ps-button--outline inline-flex items-center justify-center min-h-12 px-3 sm:px-6 py-3 max-sm:text-body-sm landscape:2xl:px-8 landscape:2xl:py-4 rounded-pill border border-primary text-primary bg-background/40 backdrop-blur-sm font-heading font-bold text-body transition-[opacity,transform] duration-160 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               Подобрать уход
             </button>

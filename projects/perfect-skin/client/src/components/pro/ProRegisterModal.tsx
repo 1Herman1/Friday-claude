@@ -56,7 +56,7 @@ function ProRegisterContent({ onClose }: ProRegisterContentProps) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill hover:bg-primary/90 transition-colors min-h-11"
+          className="ps-button w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill hover:bg-primary/90 transition-colors min-h-11"
         >
           Готово
         </button>

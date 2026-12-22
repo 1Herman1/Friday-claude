@@ -28,16 +28,16 @@ export class DemoCartApi implements CartApi {
     try {
       localStorage.setItem(DEMO_CART_KEY, JSON.stringify(items))
     } catch {
-      // Игнорируем ошибки localStorage (может быть переполнена)
+      throw new ApiError(507, 'CART_STORAGE_ERROR', 'Не удалось сохранить корзину. Повторите попытку.')
     }
   }
 
-  private async buildCart(items: DemoCartItemData[]): Promise<Cart> {
+  private async buildCart(items: DemoCartItemData[], signal?: AbortSignal): Promise<Cart> {
     const cartItems: CartItem[] = []
     const warnings: CartWarning[] = []
     let subtotal = 0
 
-    const snap = await loadSnapshot()
+    const snap = await loadSnapshot(signal)
 
     for (const demoItem of items) {
       try {
@@ -114,9 +114,9 @@ export class DemoCartApi implements CartApi {
     }
   }
 
-  async getCart(): Promise<Cart> {
+  async getCart(signal?: AbortSignal): Promise<Cart> {
     const items = this.loadCart()
-    return this.buildCart(items)
+    return this.buildCart(items, signal)
   }
 
   async addItem(variantId: string, quantity: number): Promise<Cart> {
@@ -168,8 +168,8 @@ export class DemoCartApi implements CartApi {
     this.saveCart([])
   }
 
-  async getDeliveryMethods(): Promise<DeliveryQuote> {
-    const cart = await this.buildCart(this.loadCart())
+  async getDeliveryMethods(_promoCode?: string, _cityCode?: number, signal?: AbortSignal): Promise<DeliveryQuote> {
+    const cart = await this.buildCart(this.loadCart(), signal)
     const subtotal = cart.subtotal
     if (cart.items.length === 0) {
       throw new ApiError(409, 'CART_EMPTY', 'Корзина пуста')

@@ -1,3 +1,4 @@
+import { mediaQuery } from '@/lib/browser-capabilities'
 import { useEffect, useRef, useState } from 'react'
 
 interface ScrollState {
@@ -20,7 +21,7 @@ export function useScrollDirection(
       return
     }
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const prefersReducedMotion = mediaQuery('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) {
       setState({ hidden: false, scrolled: false })
       return

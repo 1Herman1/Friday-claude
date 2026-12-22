@@ -1,3 +1,5 @@
+import { useReadTask } from '@/hooks/useReadTask'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
@@ -28,24 +30,13 @@ const ICON_BUTTON =
 export function AdminVideoReviewsPage() {
   const navigate = useNavigate()
   const [items, setItems] = useState<AdminVideoReview[]>([])
-  const [loading, setLoading] = useState(true)
+  const { loading, error: readError, run } = useReadTask()
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = async () => {
-    try {
-      const result = await adminListVideoReviews()
-      setItems(result.items)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ошибка при загрузке')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const load = () => run(adminListVideoReviews, result => setItems(result.items))
 
-  useEffect(() => {
-    load()
-  }, [])
+  useEffect(() => { void load() }, [])
 
   const togglePublish = async (item: AdminVideoReview) => {
     setBusyId(item.id)
@@ -75,13 +66,7 @@ export function AdminVideoReviewsPage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="container-app py-12">
-        <div className="text-center text-muted-foreground">Загрузка…</div>
-      </div>
-    )
-  }
+  if (loading && !items.length) return <ReadSkeleton label="Загрузка видеоотзывов" className="container-app py-12" />
 
   return (
     <div className="container-app py-12 md:py-16">
@@ -95,9 +80,10 @@ export function AdminVideoReviewsPage() {
         </button>
       </div>
 
+      {readError && <LoadError error={readError} retry={load} />}
       {error && <div role="alert" className="mb-6 p-4 bg-destructive/10 text-destructive rounded-block">{error}</div>}
 
-      {items.length === 0 ? (
+      {readError && items.length === 0 ? null : items.length === 0 ? (
         <div className="bg-card border border-border rounded-block p-12 text-center">
           <p className="text-muted-foreground">Видеоотзывов нет</p>
         </div>
@@ -113,7 +99,7 @@ export function AdminVideoReviewsPage() {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody aria-busy={loading}>
               {items.map((item, index) => (
                 <tr key={item.id} className="border-b border-border">
                   <td className="px-6 py-4">

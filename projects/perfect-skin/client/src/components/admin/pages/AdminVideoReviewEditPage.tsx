@@ -1,3 +1,6 @@
+import { useAdminProductSearch } from '@/hooks/useAdminProductSearch'
+import { useReadTask } from '@/hooks/useReadTask'
+import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -6,7 +9,6 @@ import {
   adminGetVideoReview,
   adminUpdateVideoReview,
   downloadConsentDoc,
-  searchPublicProducts,
   uploadConsentDoc,
   uploadVideoMedia,
   type AdminVideoReview,
@@ -157,12 +159,16 @@ function MediaField({
 
 export function AdminVideoReviewEditPage() {
   const { id } = useParams()
+  return <ReviewEditor key={id ?? 'new'} id={id} />
+}
+
+function ReviewEditor({ id }: { id?: string }) {
   const navigate = useNavigate()
   const isNew = !id
 
   const [review, setReview] = useState<AdminVideoReview | null>(null)
   const [form, setForm] = useState<ReviewForm>(EMPTY_FORM)
-  const [loading, setLoading] = useState(!isNew)
+  const { loading, error: readError, run } = useReadTask(!(!id))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -170,58 +176,22 @@ export function AdminVideoReviewEditPage() {
   const [progress, setProgress] = useState<Progress>({})
 
   const [productQuery, setProductQuery] = useState('')
-  const [productResults, setProductResults] = useState<ProductHit[]>([])
-  const [productError, setProductError] = useState<string | null>(null)
+  const productSearch = useAdminProductSearch(productQuery)
+  const productResults = productSearch.data ?? []
 
+  const load = () => run(signal => adminGetVideoReview(id!, signal), data => {
+    setReview(data)
+    setForm(toForm(data))
+  })
   useEffect(() => {
     if (!id) return
-    const load = async () => {
-      try {
-        const data = await adminGetVideoReview(id)
-        setReview(data)
-        setForm(toForm(data))
-      } catch (err) {
-        setError(errorMessage(err, 'Ошибка при загрузке'))
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
+    void load()
   }, [id])
 
-  useEffect(() => {
-    const query = productQuery.trim()
-    if (!query) {
-      setProductResults([])
-      setProductError(null)
-      return
-    }
-    let cancelled = false
-    const timer = window.setTimeout(async () => {
-      try {
-        const hits = await searchPublicProducts(query)
-        if (cancelled) return
-        setProductResults(hits)
-        setProductError(null)
-      } catch (err) {
-        if (cancelled) return
-        setProductResults([])
-        setProductError(errorMessage(err, 'Не удалось найти товар'))
-      }
-    }, 300)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [productQuery])
+  if (readError) return <PageReadError error={readError} retry={load} />
+  if (loading) return <ReadSkeleton label="Загрузка видеоотзыва" className="container-app py-12" />
 
-  if (loading) {
-    return (
-      <div className="container-app py-12">
-        <div className="text-center text-muted-foreground">Загрузка…</div>
-      </div>
-    )
-  }
+
 
   const update = <K extends keyof ReviewForm>(key: K, value: ReviewForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -358,7 +328,6 @@ export function AdminVideoReviewEditPage() {
     update('productId', product.id)
     update('productName', product.name)
     setProductQuery('')
-    setProductResults([])
   }
 
   return (
@@ -437,7 +406,8 @@ export function AdminVideoReviewEditPage() {
                 className={FIELD}
               />
             )}
-            {productError && <p role="alert" className="mt-2 text-body-sm text-destructive">{productError}</p>}
+            {productSearch.loading && <ReadSkeleton label="Поиск товаров" className="mt-2" />}
+            {productSearch.error && <LoadError error={productSearch.error} retry={productSearch.retry} />}
             {productResults.length > 0 && (
               <div className="mt-2 max-h-64 space-y-1 overflow-y-auto">
                 {productResults.map((product) => (

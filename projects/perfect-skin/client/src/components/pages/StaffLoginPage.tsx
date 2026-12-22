@@ -36,7 +36,7 @@ export default function StaffLoginPage() {
     <div className="container-app py-12 md:py-20">
       <div className="max-w-sm mx-auto">
         <h1 className="text-h2 font-heading font-bold mb-6">Вход для сотрудников</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4" aria-busy={submitting} noValidate>
           <div>
             <label htmlFor="staff-login" className="block text-sm font-semibold text-foreground mb-2">
               Логин

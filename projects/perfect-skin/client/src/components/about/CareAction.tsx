@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { ConsultationLink } from '@/context/ConsultationContext'
 import { useDrawer } from '@/context/DrawerContext'
 import type { CareActionKind } from './care-data'
 import { BTN_OUTLINE, BTN_PRIMARY } from './classes'
@@ -16,9 +16,9 @@ export function CareAction({ action }: { action: CareActionKind }) {
 
   if (action === 'consultation') {
     return (
-      <Link to="/consultation" className={BTN_OUTLINE}>
+      <ConsultationLink to="/consultation" className={BTN_OUTLINE}>
         Консультация косметолога
-      </Link>
+      </ConsultationLink>
     )
   }
 

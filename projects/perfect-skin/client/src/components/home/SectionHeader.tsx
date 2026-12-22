@@ -22,11 +22,11 @@ interface SectionHeaderProps {
   titleId: string
   sub: string
   link?: { to: string; text: string }
-  links?: Array<{ to: string; text: string }>
+  links?: Array<{ to: string; text: string; placeholder?: boolean }>
 }
 
 export function SectionHeader({ eyebrow, title, titleId, sub, link, links }: SectionHeaderProps) {
-  const moreLinks = links ?? (link ? [link] : [])
+  const moreLinks: NonNullable<SectionHeaderProps['links']> = links ?? (link ? [link] : [])
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="max-w-[46ch]">
@@ -38,7 +38,11 @@ export function SectionHeader({ eyebrow, title, titleId, sub, link, links }: Sec
       </div>
       {moreLinks.length > 0 && (
         <div className="flex flex-wrap gap-x-8 gap-y-2">
-          {moreLinks.map((item) => (
+          {moreLinks.map((item) => item.placeholder ? (
+            <span key={item.to} aria-hidden="true" className={`${LINK_MORE} invisible`}>
+              {item.text}<span>→</span>
+            </span>
+          ) : (
             <MoreLink key={item.to} to={item.to}>
               {item.text}
             </MoreLink>

@@ -1,4 +1,4 @@
-import { ApiError, fetchApi, fetchBlob, getApiUrl } from './api'
+import { ApiError, assertNetworkMethod, fetchApi, fetchBlob, getApiUrl } from './api'
 import type { ProductDetails } from '@/types/api'
 
 /**
@@ -179,7 +179,8 @@ export async function adminListOrders(
     search?: string
     skip?: number
     limit?: number
-  }
+  },
+  signal?: AbortSignal
 ): Promise<AdminOrdersResponse> {
   const query = new URLSearchParams()
   if (params?.status) query.append('status', params.status)
@@ -188,14 +189,14 @@ export async function adminListOrders(
   if (params?.limit !== undefined) query.append('limit', String(params.limit))
 
   const url = `/api/v1/admin/orders${query.toString() ? `?${query.toString()}` : ''}`
-  return fetchApi<AdminOrdersResponse>(url)
+  return fetchApi<AdminOrdersResponse>(url, { signal })
 }
 
 /**
  * Получить заказ по номеру
  */
-export async function adminGetOrder(number: string): Promise<AdminOrderDetail> {
-  return fetchApi<AdminOrderDetail>(`/api/v1/admin/orders/${encodeURIComponent(number)}`)
+export async function adminGetOrder(number: string, signal?: AbortSignal): Promise<AdminOrderDetail> {
+  return fetchApi<AdminOrderDetail>(`/api/v1/admin/orders/${encodeURIComponent(number)}`, { signal })
 }
 
 /**
@@ -229,7 +230,8 @@ export async function adminListVariants(
     lowStock?: boolean
     offset?: number
     limit?: number
-  }
+  },
+  signal?: AbortSignal,
 ): Promise<{
   items: AdminVariant[]
   total: number
@@ -244,7 +246,7 @@ export async function adminListVariants(
   if (params?.limit !== undefined) query.append('limit', String(params.limit))
 
   const url = `/api/v1/admin/variants${query.toString() ? `?${query.toString()}` : ''}`
-  return fetchApi<{ items: AdminVariant[]; total: number; limit: number; offset: number }>(url)
+  return fetchApi<{ items: AdminVariant[]; total: number; limit: number; offset: number }>(url, { signal })
 }
 
 /**
@@ -293,8 +295,8 @@ export async function adminUpdateProduct(
 /**
  * Получить данные дашборда
  */
-export async function adminDashboard(): Promise<AdminDashboardData> {
-  return fetchApi<AdminDashboardData>('/api/v1/admin/dashboard')
+export async function adminDashboard(signal?: AbortSignal): Promise<AdminDashboardData> {
+  return fetchApi<AdminDashboardData>('/api/v1/admin/dashboard', { signal })
 }
 
 // ============ Партнёры и промокоды ============
@@ -349,8 +351,8 @@ export interface PayoutReport {
 /**
  * Получить список партнёров
  */
-export async function adminListPartners(): Promise<AdminPartner[]> {
-  return fetchApi<AdminPartner[]>('/api/v1/admin/partners')
+export async function adminListPartners(signal?: AbortSignal): Promise<AdminPartner[]> {
+  return fetchApi<AdminPartner[]>('/api/v1/admin/partners', { signal })
 }
 
 /**
@@ -391,8 +393,8 @@ export async function adminUpdatePartner(
 /**
  * Получить список промокодов
  */
-export async function adminListPromoCodes(): Promise<AdminPromoCode[]> {
-  return fetchApi<AdminPromoCode[]>('/api/v1/admin/promo-codes')
+export async function adminListPromoCodes(signal?: AbortSignal): Promise<AdminPromoCode[]> {
+  return fetchApi<AdminPromoCode[]>('/api/v1/admin/promo-codes', { signal })
 }
 
 /**
@@ -440,12 +442,12 @@ export async function adminUpdatePromoCode(
 /**
  * Получить отчёт по выплатам партнёрам
  */
-export async function adminGetPayoutReport(from: string, to: string): Promise<PayoutReport> {
+export async function adminGetPayoutReport(from: string, to: string, signal?: AbortSignal): Promise<PayoutReport> {
   const query = new URLSearchParams()
   query.append('from', from)
   query.append('to', to)
 
-  return fetchApi<PayoutReport>(`/api/v1/admin/partners/report?${query.toString()}`)
+  return fetchApi<PayoutReport>(`/api/v1/admin/partners/report?${query.toString()}`, { signal })
 }
 
 // ============ Статьи (Posts) ============
@@ -487,7 +489,7 @@ export async function fetchAdminPosts(params?: {
   kind?: PostKind
   limit?: number
   offset?: number
-}): Promise<AdminPostsListResponse> {
+}, signal?: AbortSignal): Promise<AdminPostsListResponse> {
   const query = new URLSearchParams()
   if (params?.published !== undefined) query.append('published', String(params.published))
   if (params?.kind !== undefined) query.append('kind', params.kind)
@@ -495,14 +497,14 @@ export async function fetchAdminPosts(params?: {
   if (params?.offset !== undefined) query.append('offset', String(params.offset))
 
   const url = `/api/v1/admin/posts${query.toString() ? `?${query.toString()}` : ''}`
-  return fetchApi<AdminPostsListResponse>(url)
+  return fetchApi<AdminPostsListResponse>(url, { signal })
 }
 
 /**
  * Получить статью по ID (админ)
  */
-export async function fetchAdminPostDetail(id: string): Promise<AdminPost> {
-  return fetchApi<AdminPost>(`/api/v1/admin/posts/${encodeURIComponent(id)}`)
+export async function fetchAdminPostDetail(id: string, signal?: AbortSignal): Promise<AdminPost> {
+  return fetchApi<AdminPost>(`/api/v1/admin/posts/${encodeURIComponent(id)}`, { signal })
 }
 
 /**
@@ -597,14 +599,14 @@ export async function fetchPublicPosts(params?: {
   kind?: PostKind
   limit?: number
   offset?: number
-}): Promise<PublicPostsListResponse> {
+}, signal?: AbortSignal): Promise<PublicPostsListResponse> {
   const query = new URLSearchParams()
   if (params?.kind !== undefined) query.append('kind', params.kind)
   if (params?.limit !== undefined) query.append('limit', String(params.limit))
   if (params?.offset !== undefined) query.append('offset', String(params.offset))
 
   const url = `/api/v1/posts${query.toString() ? `?${query.toString()}` : ''}`
-  return fetchApi<PublicPostsListResponse>(url)
+  return fetchApi<PublicPostsListResponse>(url, { signal })
 }
 
 export interface PublicPost extends AdminPost {
@@ -621,8 +623,8 @@ export interface PublicPost extends AdminPost {
 /**
  * Получить опубликованную статью по слагу (публик)
  */
-export async function fetchPublicPostBySlug(slug: string): Promise<PublicPost> {
-  return fetchApi<PublicPost>(`/api/v1/posts/${encodeURIComponent(slug)}`)
+export async function fetchPublicPostBySlug(slug: string, signal?: AbortSignal): Promise<PublicPost> {
+  return fetchApi<PublicPost>(`/api/v1/posts/${encodeURIComponent(slug)}`, { signal })
 }
 
 /**
@@ -637,12 +639,12 @@ export interface ProductSearchHit {
   brand: { id: string; name: string; slug: string } | null
 }
 
-export async function searchPublicProducts(query: string): Promise<ProductSearchHit[]> {
+export async function searchPublicProducts(query: string, signal?: AbortSignal): Promise<ProductSearchHit[]> {
   const params = new URLSearchParams()
   params.append('q', query)
   params.append('limit', '10')
 
-  const result = await fetchApi<{ items?: ProductSearchHit[] }>(`/api/v1/products?${params.toString()}`)
+  const result = await fetchApi<{ items?: ProductSearchHit[] }>(`/api/v1/products?${params.toString()}`, { signal })
   return result.items ?? []
 }
 
@@ -663,8 +665,8 @@ export interface SyncLogItem {
 /**
  * Получить журнал синхронизации
  */
-export async function getSyncLog(): Promise<{ items: SyncLogItem[] }> {
-  return fetchApi<{ items: SyncLogItem[] }>('/api/v1/admin/sync-log')
+export async function getSyncLog(signal?: AbortSignal): Promise<{ items: SyncLogItem[] }> {
+  return fetchApi<{ items: SyncLogItem[] }>('/api/v1/admin/sync-log', { signal })
 }
 
 // ============ Заявки на консультацию и Отдел заботы ============
@@ -722,8 +724,8 @@ export interface PopularProduct {
 /**
  * Получить список закреплённых популярных товаров
  */
-export async function adminGetPopular(): Promise<PopularProduct[]> {
-  return fetchApi<PopularProduct[]>('/api/v1/admin/popular')
+export async function adminGetPopular(signal?: AbortSignal): Promise<PopularProduct[]> {
+  return fetchApi<PopularProduct[]>('/api/v1/admin/popular', { signal })
 }
 
 /**
@@ -794,15 +796,15 @@ export interface ProductDictionaries {
 /**
  * Получить справочники для формы товара
  */
-export async function adminGetProductDictionaries(): Promise<ProductDictionaries> {
-  return fetchApi<ProductDictionaries>('/api/v1/admin/product-dictionaries')
+export async function adminGetProductDictionaries(signal?: AbortSignal): Promise<ProductDictionaries> {
+  return fetchApi<ProductDictionaries>('/api/v1/admin/product-dictionaries', { signal })
 }
 
 /**
  * Получить товар для редактирования
  */
-export async function adminGetProduct(id: string): Promise<ProductEditData> {
-  return fetchApi<ProductEditData>(`/api/v1/admin/products/${encodeURIComponent(id)}`)
+export async function adminGetProduct(id: string, signal?: AbortSignal): Promise<ProductEditData> {
+  return fetchApi<ProductEditData>(`/api/v1/admin/products/${encodeURIComponent(id)}`, { signal })
 }
 
 /**
@@ -929,6 +931,7 @@ export async function adminUploadProductImage(
   productId: string,
   file: File
 ): Promise<{ url: string }> {
+  assertNetworkMethod('POST')
   const formData = new FormData()
   formData.append('file', file)
 
@@ -992,12 +995,12 @@ export interface PublicVideoReview {
  */
 export async function fetchVideoReviews(params?: {
   limit?: number
-}): Promise<{ items: PublicVideoReview[] }> {
+}, signal?: AbortSignal): Promise<{ items: PublicVideoReview[] }> {
   const query = new URLSearchParams()
   if (params?.limit !== undefined) query.append('limit', String(params.limit))
 
   const url = `/api/v1/video-reviews${query.toString() ? `?${query.toString()}` : ''}`
-  return fetchApi<{ items: PublicVideoReview[] }>(url)
+  return fetchApi<{ items: PublicVideoReview[] }>(url, { signal })
 }
 
 export type VideoMediaSlot = 'mp4' | 'webm' | 'poster'
@@ -1070,12 +1073,13 @@ function parseErrorBody(text: string): ApiErrorBody {
 /**
  * Загрузка файла с прогрессом: fetch прогресс не отдаёт, поэтому XMLHttpRequest
  */
-function postFile<T>(
+async function postFile<T>(
   path: string,
   file: File,
   limitMb: number,
   onProgress?: (ratio: number) => void,
 ): Promise<T> {
+  assertNetworkMethod('POST')
   const form = new FormData()
   form.append('file', file)
 
@@ -1114,15 +1118,15 @@ function postFile<T>(
 /**
  * Получить список видеоотзывов (админ), в порядке показа
  */
-export async function adminListVideoReviews(): Promise<{ items: AdminVideoReview[] }> {
-  return fetchApi<{ items: AdminVideoReview[] }>('/api/v1/admin/video-reviews')
+export async function adminListVideoReviews(signal?: AbortSignal): Promise<{ items: AdminVideoReview[] }> {
+  return fetchApi<{ items: AdminVideoReview[] }>('/api/v1/admin/video-reviews', { signal })
 }
 
 /**
  * Получить видеоотзыв (админ)
  */
-export async function adminGetVideoReview(id: string): Promise<AdminVideoReview> {
-  return fetchApi<AdminVideoReview>(`/api/v1/admin/video-reviews/${encodeURIComponent(id)}`)
+export async function adminGetVideoReview(id: string, signal?: AbortSignal): Promise<AdminVideoReview> {
+  return fetchApi<AdminVideoReview>(`/api/v1/admin/video-reviews/${encodeURIComponent(id)}`, { signal })
 }
 
 /**
@@ -1336,8 +1340,8 @@ export interface AdminBonusAdjustment {
   balance: number
 }
 
-export async function adminGetBonusSettings(): Promise<AdminBonusSettingsResponse> {
-  return fetchApi<AdminBonusSettingsResponse>('/api/v1/admin/bonus/settings')
+export async function adminGetBonusSettings(signal?: AbortSignal): Promise<AdminBonusSettingsResponse> {
+  return fetchApi<AdminBonusSettingsResponse>('/api/v1/admin/bonus/settings', { signal })
 }
 
 export async function adminUpdateBonusSettings(body: AdminBonusSettingsBody): Promise<AdminBonusSettingsResponse> {
@@ -1347,15 +1351,15 @@ export async function adminUpdateBonusSettings(body: AdminBonusSettingsBody): Pr
   })
 }
 
-export async function adminListBonusAccounts(search: string, limit: number, offset: number): Promise<AdminBonusAccountList> {
+export async function adminListBonusAccounts(search: string, limit: number, offset: number, signal?: AbortSignal): Promise<AdminBonusAccountList> {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
   if (search) params.set('search', search)
-  return fetchApi<AdminBonusAccountList>(`/api/v1/admin/bonus/accounts?${params.toString()}`)
+  return fetchApi<AdminBonusAccountList>(`/api/v1/admin/bonus/accounts?${params.toString()}`, { signal })
 }
 
-export async function adminGetBonusAccount(userId: string, limit: number, offset: number): Promise<AdminBonusAccountDetail> {
+export async function adminGetBonusAccount(userId: string, limit: number, offset: number, signal?: AbortSignal): Promise<AdminBonusAccountDetail> {
   return fetchApi<AdminBonusAccountDetail>(
-    `/api/v1/admin/bonus/accounts/${encodeURIComponent(userId)}?limit=${limit}&offset=${offset}`
+    `/api/v1/admin/bonus/accounts/${encodeURIComponent(userId)}?limit=${limit}&offset=${offset}`, { signal }
   )
 }
 
