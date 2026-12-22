@@ -1,5 +1,3 @@
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState } from 'react'
 import {
   adminListPartners,
@@ -20,6 +18,7 @@ type Tab = 'codes' | 'partners' | 'report'
 
 export function AdminPromoPage() {
   const [activeTab, setActiveTab] = useState<Tab>('codes')
+  const [error, setError] = useState('')
 
   return (
     <div className="container-app py-12 md:py-16">
@@ -61,33 +60,52 @@ export function AdminPromoPage() {
         </button>
       </div>
 
+      {/* Global error */}
+      {error && (
+        <div className="bg-destructive/10 text-destructive p-4 rounded-block mb-6">
+          {error}
+        </div>
+      )}
+
       {/* Content */}
-      {activeTab === 'codes' && <PromoCodesTab />}
-      {activeTab === 'partners' && <PartnersTab />}
-      {activeTab === 'report' && <ReportTab />}
+      {activeTab === 'codes' && <PromoCodesTab onError={setError} />}
+      {activeTab === 'partners' && <PartnersTab onError={setError} />}
+      {activeTab === 'report' && <ReportTab onError={setError} />}
     </div>
   )
 }
 
 // ──────────────────────────────── ПРОМОКОДЫ ────────────────────────────────
 
-function PromoCodesTab() {
+function PromoCodesTab({ onError }: { onError: (msg: string) => void }) {
   const [codes, setCodes] = useState<AdminPromoCode[]>([])
   const [partners, setPartners] = useState<AdminPartner[]>([])
-  const { loading, error: readError, run } = useReadTask()
+  const [loading, setLoading] = useState(true)
   const [formError, setFormError] = useState('')
 
   const [formCode, setFormCode] = useState('')
   const [formPercent, setFormPercent] = useState('15')
   const [formPartnerId, setFormPartnerId] = useState('')
 
-  const load = () => run(signal => Promise.all([
-    adminListPromoCodes(signal),
-    adminListPartners(signal),
-  ]), ([codesData, partnersData]) => {
-    setCodes(codesData)
-    setPartners(partnersData)
-  })
+  const load = async () => {
+    setLoading(true)
+    setFormError('')
+    onError('')
+    try {
+      const [codesData, partnersData] = await Promise.all([
+        adminListPromoCodes(),
+        adminListPartners(),
+      ])
+      setCodes(codesData)
+      setPartners(partnersData)
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Ошибка загрузки'
+      setFormError(msg)
+      onError(msg)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     load()
@@ -126,7 +144,6 @@ function PromoCodesTab() {
 
   return (
     <>
-      {readError && <LoadError error={readError} retry={load} />}
       {/* Form */}
       <div className="bg-card border border-border rounded-block p-6 mb-8">
         <h2 className="text-lg font-heading font-bold text-foreground mb-4">Новый промокод</h2>
@@ -212,14 +229,14 @@ function PromoCodesTab() {
                 </th>
               </tr>
             </thead>
-            <tbody aria-busy={loading}>
-              {loading && codes.length === 0 ? (
+            <tbody>
+              {loading ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
-                    <ReadSkeleton label="Загрузка промокодов" />
+                    Загрузка…
                   </td>
                 </tr>
-              ) : readError && codes.length === 0 ? null : codes.length === 0 ? (
+              ) : codes.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
                     Нет промокодов
@@ -259,16 +276,30 @@ function PromoCodesTab() {
 
 // ──────────────────────────────── ПАРТНЁРЫ ────────────────────────────────
 
-function PartnersTab() {
+function PartnersTab({ onError }: { onError: (msg: string) => void }) {
   const [partners, setPartners] = useState<AdminPartner[]>([])
-  const { loading, error: readError, run } = useReadTask()
+  const [loading, setLoading] = useState(true)
   const [formError, setFormError] = useState('')
 
   const [formName, setFormName] = useState('')
   const [formContact, setFormContact] = useState('')
   const [formCommission, setFormCommission] = useState('10')
 
-  const load = () => run(adminListPartners, setPartners)
+  const load = async () => {
+    setLoading(true)
+    setFormError('')
+    onError('')
+    try {
+      const data = await adminListPartners()
+      setPartners(data)
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Ошибка загрузки'
+      setFormError(msg)
+      onError(msg)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
     load()
@@ -307,7 +338,6 @@ function PartnersTab() {
 
   return (
     <>
-      {readError && <LoadError error={readError} retry={load} />}
       {/* Form */}
       <div className="bg-card border border-border rounded-block p-6 mb-8">
         <h2 className="text-lg font-heading font-bold text-foreground mb-4">Новый партнёр</h2>
@@ -386,14 +416,14 @@ function PartnersTab() {
                 </th>
               </tr>
             </thead>
-            <tbody aria-busy={loading}>
-              {loading && partners.length === 0 ? (
+            <tbody>
+              {loading ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
-                    <ReadSkeleton label="Загрузка партнёров" />
+                    Загрузка…
                   </td>
                 </tr>
-              ) : readError && partners.length === 0 ? null : partners.length === 0 ? (
+              ) : partners.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
                     Нет партнёров
@@ -433,21 +463,31 @@ function PartnersTab() {
 
 // ──────────────────────────────── ОТЧЁТ ────────────────────────────────
 
-function ReportTab() {
+function ReportTab({ onError }: { onError: (msg: string) => void }) {
   const [report, setReport] = useState<PayoutReport | null>(null)
-  const { loading, error: readError, run } = useReadTask(false)
+  const [loading, setLoading] = useState(false)
   const [formError, setFormError] = useState('')
 
   const [fromDate, setFromDate] = useState(getFirstDayOfMonth())
   const [toDate, setToDate] = useState(new Date().toISOString().split('T')[0])
 
-  const load = () => {
+  const load = async () => {
+    setLoading(true)
     setFormError('')
-    return run(signal => {
+    onError('')
+    try {
       const from = new Date(fromDate + 'T00:00:00').toISOString()
+      // «По дату» включительно — до конца выбранного дня.
       const to = new Date(toDate + 'T23:59:59.999').toISOString()
-      return adminGetPayoutReport(from, to, signal)
-    }, setReport)
+      const data = await adminGetPayoutReport(from, to)
+      setReport(data)
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Ошибка загрузки'
+      setFormError(msg)
+      onError(msg)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleLoadReport = (e: React.FormEvent) => {
@@ -499,7 +539,6 @@ function ReportTab() {
 
   return (
     <>
-      {readError && <LoadError error={readError} retry={load} />}
       {/* Filter */}
       <div className="bg-card border border-border rounded-block p-6 mb-8">
         <form onSubmit={handleLoadReport} className="space-y-4">
@@ -646,7 +685,7 @@ function ReportTab() {
 
       {loading && (
         <div className="bg-card border border-border rounded-block p-12 text-center">
-          <ReadSkeleton label="Загрузка отчёта" />
+          <p className="text-muted-foreground">Загрузка отчёта…</p>
         </div>
       )}
     </>

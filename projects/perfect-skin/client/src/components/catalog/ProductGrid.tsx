@@ -1,6 +1,4 @@
-import './product-grid.css'
 import { ProductCard } from './ProductCard'
-import { LoadingState, ProductCardSkeleton } from '@/components/loading/LoadingState'
 import { useDrawer } from '@/context/DrawerContext'
 import type { ProductCard as ProductCardType } from '@/types/api'
 
@@ -11,16 +9,30 @@ interface ProductGridProps {
   onAddToCart?: (productId: string) => void
 }
 
+function ProductCardSkeleton() {
+  return (
+    <div className="bg-card rounded-block overflow-hidden">
+      <div className="w-full h-64 bg-muted animate-pulse" />
+      <div className="p-5 space-y-3">
+        <div className="h-4 bg-muted rounded animate-pulse w-1/2" />
+        <div className="h-5 bg-muted rounded animate-pulse" />
+        <div className="h-4 bg-muted rounded animate-pulse w-1/3" />
+        <div className="h-11 bg-muted rounded-pill animate-pulse" />
+      </div>
+    </div>
+  )
+}
+
 export function ProductGrid({ products, onReset, loading, onAddToCart }: ProductGridProps) {
   const { openQuiz } = useDrawer()
 
-  if (loading && products.length === 0) {
+  if (loading) {
     return (
-      <LoadingState label="Загрузка товаров"><div className="product-grid grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 lg:gap-2">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
           <ProductCardSkeleton key={i} />
         ))}
-      </div></LoadingState>
+      </div>
     )
   }
 
@@ -35,7 +47,7 @@ export function ProductGrid({ products, onReset, loading, onAddToCart }: Product
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={openQuiz}
-            className="ps-button inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-pill bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity duration-200"
+            className="inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-pill bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity duration-200"
           >
             Подобрать уход
           </button>
@@ -53,10 +65,9 @@ export function ProductGrid({ products, onReset, loading, onAddToCart }: Product
   }
 
   return (
-    <div className="product-grid grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 lg:gap-2">
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
       {products.map((product, i) => (
         <ProductCard
-          compact
           eager={i < 3}
           key={product.id}
           product={product}

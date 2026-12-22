@@ -1,5 +1,3 @@
-import { PageReadError } from '@/components/loading/LoadingState'
-import { ProSkeleton } from '@/components/loading/PublicRouteSkeleton'
 import { Link } from 'react-router-dom'
 import { useAuth, isApprovedPro } from '@/context/AuthContext'
 import { ProApplicationForm } from '@/components/pro/ProApplicationForm'
@@ -7,12 +5,17 @@ import { metaForStatic } from '@ps/shared'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export function ProPage() {
-  const { user, isLoading, sessionError, retrySession } = useAuth()
+  const { user, isLoading } = useAuth()
   const seo = metaForStatic('/pro')
   usePageMeta({ title: seo.title, description: seo.description, path: '/pro' })
 
-  if (sessionError) return <div className="min-h-screen"><PageReadError error={sessionError} retry={retrySession} /></div>
-  if (isLoading) return <ProSkeleton label="Проверка сессии" />
+  if (isLoading) {
+    return (
+      <div className="container-app py-24 text-muted-foreground">
+        Загрузка…
+      </div>
+    )
+  }
 
   // Guestный режим
   if (!user) {
@@ -66,7 +69,7 @@ export function ProPage() {
 
           <Link
             to="/pro/register"
-            className="ps-button inline-block px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11 focus-visible:outline-ring"
+            className="inline-block px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11 focus-visible:outline-ring"
           >
             Войти и подать заявку
           </Link>

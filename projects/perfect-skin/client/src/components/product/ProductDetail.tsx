@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { ProductDetailSkeleton } from '@/components/loading/LoadingState'
 import { Link } from 'react-router-dom'
 import { useCart } from '@/context/CartContext'
 import { useDrawer } from '@/context/DrawerContext'
@@ -7,13 +6,11 @@ import { useFavorites } from '@/context/FavoritesContext'
 import { useAuth, isApprovedPro } from '@/context/AuthContext'
 import { IconHeart, IconHeartSolid } from '../icons'
 import { PriceTag } from './PriceTag'
-import { purchaseEligibility } from './purchase-eligibility'
 import { StickyProductPanel } from './StickyProductPanel'
 import { RelatedProducts } from './RelatedProducts'
 import { InciSection } from './details/InciSection'
 import { ProductCareCard } from './details/ProductCareCard'
-import { ProductGallery } from './ProductGallery'
-import { resolveProductPhotos } from '@/lib/product-angles'
+import { NoImage } from '@/components/catalog/NoImage'
 import type { ProductCardExtended } from '@/types/api'
 
 interface ProductDetailProps {
@@ -29,21 +26,19 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
   const { isFavorite, toggle } = useFavorites()
   const { user } = useAuth()
   const [addingState, setAddingState] = useState<'idle' | 'loading' | 'success'>('idle')
-  const [addError, setAddError] = useState<string | null>(null)
 
   // Выбранный вариант: по умолчанию первый видимый (не скрытый), иначе первый
   const defaultVariantId = product?.variants?.find(v => !v.priceHidden)?.id || product?.variants?.[0]?.id
   const [selectedVariantId, setSelectedVariantId] = useState(defaultVariantId)
 
-  const selectedVariant = selectedVariantId ? product?.variants?.find(v => v.id === selectedVariantId) : product?.variants?.[0]
+  const selectedVariant = product?.variants?.find(v => v.id === selectedVariantId) || product?.variants?.[0]
   const isFav = isFavorite(product?.slug || '')
-  const { proOnly: isVariantProOnly, inStock: selectedInStock, priceAvailable, available } = purchaseEligibility(selectedVariant, isApprovedPro(user), product?.priceHidden)
+  const isVariantProOnly = selectedVariant?.priceHidden && !isApprovedPro(user)
 
   const handleAddToCart = async () => {
-    if (!available || !selectedVariant || addingState === 'loading') return
+    if (!product.inStock || !selectedVariant) return
 
     try {
-      setAddError(null)
       setAddingState('loading')
       await addItem(selectedVariant.id, 1)
       setAddingState('success')
@@ -54,7 +49,6 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
       }, 1500)
     } catch {
       setAddingState('idle')
-      setAddError('Не удалось добавить товар. Попробуйте ещё раз.')
     }
   }
 
@@ -72,8 +66,28 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
     )
   }
 
-  if (loading || !product) return <ProductDetailSkeleton />
+  if (loading || !product) {
+    return (
+      <div className="container-app py-12 md:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 animate-pulse">
+          <div className="aspect-square bg-gray-200 rounded-lg" />
+          <div className="space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-3/4" />
+            <div className="h-4 bg-gray-200 rounded w-1/2" />
+            <div className="h-6 bg-gray-200 rounded w-1/3" />
+            <div className="h-12 bg-gray-200 rounded-full" />
+            <div className="space-y-3 pt-6">
+              <div className="h-4 bg-gray-200 rounded" />
+              <div className="h-4 bg-gray-200 rounded" />
+              <div className="h-4 bg-gray-200 rounded w-4/5" />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
+  const primaryImage = product.images?.[0] || product.image
   const categorySlug = product.categories?.[0]?.slug
 
   return (
@@ -102,7 +116,15 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6 mb-3 md:mb-6">
         {/* Image */}
         <div>
-          <ProductGallery key={product.slug} name={product.name} images={resolveProductPhotos(product)} image={product.image} />
+          {primaryImage ? (
+            <img
+              src={primaryImage}
+              alt={`${product.name} от ${product.brand?.name || 'производителя'}`}
+              className="w-full aspect-square object-cover rounded-media bg-card"
+            />
+          ) : (
+            <NoImage aspectRatio="aspect-square" />
+          )}
         </div>
 
         {/* Info */}
@@ -142,8 +164,7 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
                       <button
                         key={variant.id}
                         type="button"
-                        disabled={addingState === 'loading'}
-                        onClick={() => { setSelectedVariantId(variant.id); setAddError(null); setAddingState('idle') }}
+                        onClick={() => setSelectedVariantId(variant.id)}
                         aria-pressed={isSelected}
                         className={`
                           px-6 py-3 rounded-pill border text-body-sm font-semibold
@@ -177,12 +198,12 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
             {/* Price */}
             <div className="mb-6">
               <div className="text-3xl font-semibold text-foreground">
-                {!priceAvailable && !isVariantProOnly && !selectedVariant?.priceHidden && !product.priceHidden ? <span className="text-sm text-muted-foreground">Нет доступной цены</span> : <PriceTag
-                  price={selectedVariant?.retailPrice ?? null}
-                  oldPrice={selectedVariant?.oldRetailPrice ?? null}
-                  hidden={!!(product.priceHidden || selectedVariant?.priceHidden || isVariantProOnly)}
+                <PriceTag
+                  price={selectedVariant?.retailPrice || null}
+                  oldPrice={selectedVariant?.oldRetailPrice || null}
+                  hidden={selectedVariant?.priceHidden}
                   size="lg"
-                />}
+                />
               </div>
             </div>
           </div>
@@ -192,23 +213,23 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
             {isVariantProOnly ? (
               <Link
                 to="/pro/register"
-                className="ps-button flex-1 py-3 px-6 bg-accent text-accent-foreground text-center font-semibold font-sans rounded-pill hover:opacity-90 transition-opacity min-h-11 text-lg flex items-center justify-center"
+                className="flex-1 py-3 px-6 bg-accent text-accent-foreground text-center font-semibold font-sans rounded-pill hover:opacity-90 transition-opacity min-h-11 text-lg flex items-center justify-center"
               >
                 Для специалистов
               </Link>
             ) : (
               <button
                 onClick={handleAddToCart}
-                disabled={!available || addingState === 'loading'}
-                className="ps-button flex-1 py-3 px-6 bg-primary text-primary-foreground font-semibold font-sans rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity min-h-11 text-lg"
+                disabled={!product.inStock || !selectedVariant || addingState === 'loading'}
+                className="flex-1 py-3 px-6 bg-primary text-primary-foreground font-semibold font-sans rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity min-h-11 text-lg"
               >
                 {addingState === 'success'
                   ? 'Добавлено ✓'
                   : addingState === 'loading'
                     ? 'Добавляю...'
-                    : available
+                    : product.inStock
                       ? 'В корзину'
-                      : selectedInStock ? 'Покупка недоступна' : 'Нет в наличии'}
+                      : 'Нет в наличии'}
               </button>
             )}
 
@@ -226,10 +247,8 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
             </button>
           </div>
 
-          {addError && <p role="alert" className="text-sm text-destructive">{addError}</p>}
-
           {/* Stock Status */}
-          {selectedInStock && (
+          {product.inStock && (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-2 px-3 py-2 bg-success/10 text-success rounded-full text-sm font-semibold">
@@ -249,7 +268,7 @@ export function ProductDetail({ product, loading, error }: ProductDetailProps) {
               )}
             </div>
           )}
-          {!selectedInStock && (
+          {!product.inStock && (
             <p className="text-sm text-destructive font-semibold">Нет в наличии</p>
           )}
         </div>

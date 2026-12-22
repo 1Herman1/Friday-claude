@@ -1,27 +1,5 @@
 .catalog-heading-desktop { display: none; }
 .catalog-editorial { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
-.catalog-slot { min-width: 0; position: relative; }
-.catalog-slot > .catalog-tile { height: 100%; transform-origin: inherit; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-  /* Reserve the centered 5% expansion inside the grid boundary. */
-  .catalog-editorial { padding: 16px 2.5%; }
-  .catalog-editorial > .catalog-slot > .catalog-tile { transform: var(--catalog-transform, none); transition: none; }
-  .catalog-editorial > .catalog-slot[data-active="true"] { z-index: 2; }
-}
-@media not all and (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-  .catalog-editorial > .catalog-slot > .catalog-tile { transform: none !important; }
-}
-@media (max-width: 1023px) {
-  .catalog-editorial { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .catalog-editorial > .catalog-slot { grid-column: span 1; }
-  .catalog-editorial > .catalog-span-5 { grid-column: span 2; }
-  .catalog-slot .catalog-all { aspect-ratio: auto; }
-}
-@media (max-width: 599px) {
-  .catalog-editorial { grid-template-columns: minmax(0, 1fr); }
-  .catalog-editorial > .catalog-slot { grid-column: 1; }
-  .catalog-slot > .catalog-tile { min-height: 220px; }
-}
 .catalog-tile { background: #FFFFFF; position: relative; display: block; min-width: 0; min-height: 220px; border-radius: 16px; overflow: hidden; }
 .catalog-span-2 { grid-column: span 2; }
 .catalog-span-3 { grid-column: span 3; }
@@ -29,17 +7,6 @@
 .catalog-span-5 { grid-column: span 5; }
 .catalog-all { width: 100%; aspect-ratio: 1; }
 .catalog-tile-copy { position: relative; z-index: 1; padding: 24px; }
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .catalog-slot.catalog-span-3 .catalog-tile-copy { width: 100%; padding: 20px; }
-  .catalog-slot.catalog-span-3 .catalog-cover, .catalog-slot.catalog-span-3 .catalog-scene { top: auto; height: calc(100% - 88px); }
-  .catalog-slot.catalog-span-3 h2 { font-size: 20px; }
-  .catalog-slot.catalog-span-4 .catalog-crossfade .catalog-tile-copy { width: 70%; padding: 20px; }
-  .catalog-slot.catalog-span-4 .catalog-crossfade h2 { font-size: 20px; }
-  .catalog-slot.catalog-span-2 h2 { font-size: 18px; }
-}
-@media (max-width: 1023px) {
-  .catalog-slot .catalog-tile-copy { min-width: min(190px, 100%); }
-}
 .catalog-tile h2 { font-family: Montserrat, system-ui, sans-serif; font-size: 24px; font-weight: 400; text-transform: none; line-height: 1.2; letter-spacing: -.025em; }
 .catalog-span-2 h2 { font-size: 20px; }
 .catalog-span-2 .catalog-tile-copy { padding: 20px; }
@@ -62,6 +29,12 @@
 .catalog-film { position: absolute; width: 100%; height: calc(100% - 100px); bottom: 0; object-fit: cover; }
 .catalog-tile, .catalog-tile a, .catalog-card, .catalog-card a,
 .catalog-tile h2, .catalog-card h2, .catalog-card h3 { text-decoration: none; }
+.catalog-tile:hover, .catalog-card:hover { box-shadow: inset 0 0 0 1px rgb(31 58 95 / .25); }
+.catalog-cover, .catalog-film, .catalog-card img { transition: transform 280ms cubic-bezier(.23,1,.32,1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .catalog-tile:hover .catalog-cover, .catalog-tile:hover .catalog-film,
+  .catalog-card:hover img { transform: scale(1.015); }
+}
 .catalog-card:focus-visible, .catalog-card a:focus-visible { outline: 2px solid #1F3A5F; outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) {
   .catalog-tile img, .catalog-card img { transition: none; transform: none; }
@@ -75,6 +48,7 @@
 .catalog-scene[data-active="true"] { opacity: 1; }
 .catalog-crossfade { background: white; }
 .catalog-bestsellers { background: #1F3A5F; color: #F6F1E3; }
+.catalog-crossfade:hover::after { content: ''; position: absolute; inset: 0; z-index: 3; border: 1px solid rgb(31 58 95 / .25); border-radius: inherit; pointer-events: none; }
 .catalog-crossfade .catalog-tile-copy { width: 50%; }
 @media (prefers-reduced-motion: reduce) {
   .catalog-scene, .catalog-motion-control { transition: none; transform: none; }

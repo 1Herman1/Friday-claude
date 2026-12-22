@@ -1,5 +1,3 @@
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, PageReadError } from '@/components/loading/LoadingState'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { adminGetOrder, adminUpdateOrder, type AdminOrderDetail } from '@/lib/admin-api'
@@ -34,12 +32,8 @@ const PAYMENT_STATUS_OPTIONS = [
 
 export function AdminOrderPage() {
   const { id: number } = useParams<{ id: string }>()
-  return <OrderEditor key={number ?? 'new'} number={number} />
-}
-
-function OrderEditor({ number }: { number?: string }) {
   const [adminOrder, setAdminOrder] = useState<AdminOrderDetail | null>(null)
-  const { loading, error: readError, run } = useReadTask(!(!number))
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -52,18 +46,29 @@ function OrderEditor({ number }: { number?: string }) {
     adminNote: '',
   })
 
-  const load = () => run(signal => adminGetOrder(number!, signal), data => {
-    setAdminOrder(data)
-    setFormData({
-      status: data.status || '',
-      paymentStatus: data.paymentStatus || 'pending',
-      deliveryTrackNumber: data.deliveryTrackNumber || '',
-      adminNote: data.adminNote || '',
-    })
-  })
   useEffect(() => {
-    if (!number) return
-    void load()
+    const load = async () => {
+      if (!number) return
+      try {
+        const data = await adminGetOrder(number)
+        setAdminOrder(data)
+        setFormData({
+          status: data.status || '',
+          paymentStatus: data.paymentStatus || 'pending',
+          deliveryTrackNumber: data.deliveryTrackNumber || '',
+          adminNote: data.adminNote || '',
+        })
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setError(err.message || 'Ошибка при загрузке заказа')
+        } else {
+          setError('Нет соединения с сервером')
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
   }, [number])
 
   const handleSave = async () => {
@@ -128,8 +133,31 @@ function OrderEditor({ number }: { number?: string }) {
     }
   }
 
-  if (readError) return <PageReadError error={readError} retry={load} />
-  if (loading) return <ReadSkeleton label="Загрузка заказа" className="container-app py-12" />
+  if (loading) {
+    return (
+      <div className="container-app py-12">
+        <div className="text-muted-foreground">Загрузка…</div>
+      </div>
+    )
+  }
+
+  if (error && !adminOrder) {
+    return (
+      <div className="container-app py-12">
+        <div className="max-w-2xl">
+          <Link
+            to="/admin/orders"
+            className="inline-block mb-6 text-primary hover:underline"
+          >
+            ← Вернуться к заказам
+          </Link>
+          <div className="bg-destructive/10 text-destructive p-4 rounded-block">
+            {error}
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   if (!adminOrder) {
     return (

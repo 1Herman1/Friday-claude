@@ -18,7 +18,7 @@ export function MobileBottomNav() {
   const pinned = useScenePinned()
 
   const item =
-    'relative flex flex-col items-center justify-center gap-0.5 flex-1 h-full rounded-full text-[11px] font-sans font-medium transition-colors duration-200 active:scale-100'
+    'relative flex flex-col items-center justify-center gap-0.5 flex-1 h-full rounded-full text-[11px] font-sans font-medium transition-colors duration-200 active:scale-95'
   const state = (active: boolean) => (active ? 'text-primary font-semibold' : 'text-foreground/70')
   const onHome = location.pathname === '/'
   const profileHref = isAuthed ? '/orders' : '/auth'
@@ -61,7 +61,7 @@ export function MobileBottomNav() {
         <button
           type="button"
           className={`${item} ${state(drawer === 'favorites')}`}
-          onClick={event => (drawer === 'favorites' ? close() : openFavorites(event.currentTarget))}
+          onClick={() => (drawer === 'favorites' ? close() : openFavorites())}
           aria-label={favCount > 0 ? `Избранное, ${favCount}` : 'Избранное'}
         >
           <IconHeart className="w-6 h-6" />
@@ -71,7 +71,7 @@ export function MobileBottomNav() {
         <button
           type="button"
           className={`${item} ${state(drawer === 'cart')}`}
-          onClick={event => (drawer === 'cart' ? close() : openCart(event.currentTarget))}
+          onClick={() => (drawer === 'cart' ? close() : openCart())}
           aria-label={count > 0 ? `Корзина, ${count}` : 'Корзина'}
         >
           <IconCart className="w-6 h-6" />

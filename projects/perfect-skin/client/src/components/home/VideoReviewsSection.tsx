@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchVideoReviews, type PublicVideoReview } from '@/lib/admin-api'
-import { isDemoVideoReviewsBuild } from '@/lib/demo-mode'
+import { isDemoSections, isDemoVideoReviewsBuild } from '@/lib/demo-mode'
 import { useHomeList } from '@/hooks/useHomeList'
-import { LoadingState, Skeleton, LoadError } from '@/components/loading/LoadingState'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { dataConnection } from '@/lib/media-policy'
 import { SectionHeader } from '@/components/home/SectionHeader'
 import { IconArrowRight, IconPause, IconPlay, IconVolume, IconVolumeOff } from '@/components/icons'
 
@@ -43,26 +41,25 @@ const FLAT: Layout = {
   far: { x: 176, depth: 0, rot: 0, scale: 0.48, veil: 0.75, layer: 0 },
 }
 
+type NavigatorWithConnection = Navigator & { connection?: { saveData?: boolean } }
+
 const CONTROL =
-  'inline-flex size-11 items-center justify-center rounded-pill bg-dark/70 text-dark-foreground backdrop-blur-sm hover:bg-dark/85 transition-transform duration-160 ease-out active:scale-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card'
+  'inline-flex size-11 items-center justify-center rounded-pill bg-dark/70 text-dark-foreground backdrop-blur-sm hover:bg-dark/85 transition-transform duration-160 ease-out active:scale-97 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card'
 
 const ARROW =
-  'inline-flex size-12 shrink-0 items-center justify-center rounded-pill border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-transform duration-160 ease-out active:scale-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'inline-flex size-12 shrink-0 items-center justify-center rounded-pill border border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-transform duration-160 ease-out active:scale-97 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 async function loadDemoVideos(): Promise<PublicVideoReview[]> {
-  if (import.meta.env.VITE_PRIVATE_PREVIEW !== '1' || import.meta.env.VITE_API_MODE !== 'snapshot') return []
-  return (await import('@/lib/home-demo')).DEMO_VIDEOS.map((item, index) => ({
-    ...item,
-    authorName: `Тестовый ролик ${index + 1}`,
-    caption: 'Техническое демо карусели. Не отзыв покупателя.',
-    product: null,
-  }))
+  return (await import('@/lib/home-demo')).DEMO_VIDEOS
 }
 
-async function loadVideoReviews(signal: AbortSignal): Promise<VideoList> {
-  if (isDemoVideoReviewsBuild()) return { items: await loadDemoVideos(), demo: true, mockup: true }
-  const { items } = await fetchVideoReviews({ limit: MAX_REVIEWS }, signal)
+async function loadVideoReviews(): Promise<VideoList> {
+  if (isDemoSections()) return { items: await loadDemoVideos(), demo: true, mockup: false }
+  const { items } = await fetchVideoReviews({ limit: MAX_REVIEWS })
   const real = items.filter((item) => item.mp4Url && item.posterUrl).slice(0, MAX_REVIEWS)
+  if (isDemoVideoReviewsBuild() && real.length < MIN_REVIEWS) {
+    return { items: await loadDemoVideos(), demo: true, mockup: true }
+  }
   return { items: real, demo: false, mockup: false }
 }
 
@@ -73,7 +70,7 @@ function relativeIndex(index: number, active: number, n: number): number {
 }
 
 function slotTransform(slot: Slot, sign: number): string {
-  return `translateX(calc(${sign * slot.x}% * var(--vr-spread, 1))) translateZ(calc(var(--vr-w) * ${-slot.depth})) rotateY(${sign * slot.rot}deg) scale(${slot.scale})`
+  return `translateX(${sign * slot.x}%) translateZ(calc(var(--vr-w) * ${-slot.depth})) rotateY(${sign * slot.rot}deg) scale(${slot.scale})`
 }
 
 function pose(rel: number, n: number, maxVisible: number, reduced: boolean): Pose {
@@ -102,38 +99,34 @@ function cancelSeam(seam: Seam) {
   seam.frames = []
 }
 
-// Recycle through the rear of the ring without disabling interpolation or changing identity.
-function crossSeam(el: HTMLDivElement, seam: Seam, target: Pose) {
-  el.style.transition = `transform 160ms ${EASE_OUT}, opacity 160ms ${EASE_OUT}`
-  el.style.transform = slotTransform({ ...RING.far, x: 0, depth: 2, rot: 0 }, 1)
-  el.style.opacity = '0'
-  seam.timers.push(window.setTimeout(() => {
-    seam.timers = []
-    el.style.transition = `transform 240ms ${EASE_OUT}, opacity 240ms ${EASE_OUT}`
-    writePose(el, target)
-  }, 160))
-}
+// Перескок через шов кольца: за шаром на старой стороне (160 мс) → за шаром на новой → выход на место
+function crossSeam(el: HTMLDivElement, seam: Seam, from: number, to: number, target: Pose, fromVisible: boolean) {
+  const enter = (duration: number | null) => {
+    el.style.transition = 'none'
+    el.style.transform = slotTransform(RING.far, to < 0 ? -1 : 1)
+    el.style.opacity = '0'
+    seam.frames.push(
+      requestAnimationFrame(() => {
+        seam.frames.push(
+          requestAnimationFrame(() => {
+            seam.timers = []
+            seam.frames = []
+            el.style.transition = duration ? `transform ${duration}ms ${EASE_OUT}, opacity ${duration}ms ${EASE_OUT}` : ''
+            writePose(el, target)
+          }),
+        )
+      }),
+    )
+  }
 
-const VIDEO_FRAME = 'h-[calc(var(--vr-w)*16/9)] [--vr-w:14rem] md:[--vr-w:66.666667vw] md:[--vr-spread:0.5] md:h-[calc(var(--vr-w)*9/16)]'
-const VIDEO_DETAILS = 'mx-auto mt-6 grid max-w-[34rem] grid-cols-2 items-center gap-x-3 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-start md:gap-6'
-
-function VideoReviewsSkeleton() {
-  return (
-    <LoadingState label="Загрузка отзывов">
-      <div className={VIDEO_FRAME}>
-        <Skeleton className="mx-auto h-full w-[var(--vr-w)]" />
-      </div>
-      <div className={VIDEO_DETAILS}>
-        <Skeleton className="size-12 rounded-pill row-start-2 md:row-start-1" />
-        <div className="col-span-2 row-start-1 space-y-2 md:col-span-1 md:col-start-2">
-          <Skeleton className="mx-auto h-5 w-10" />
-          <Skeleton className="mx-auto h-6 w-1/2" />
-          <Skeleton className="mx-auto h-5 w-3/4" />
-        </div>
-        <Skeleton className="size-12 rounded-pill row-start-2 justify-self-end md:col-start-3 md:row-start-1" />
-      </div>
-    </LoadingState>
-  )
+  if (fromVisible) {
+    el.style.transition = `transform 160ms ${EASE_OUT}, opacity 160ms ${EASE_OUT}`
+    el.style.transform = slotTransform(RING.far, from < 0 ? -1 : 1)
+    el.style.opacity = '0'
+    seam.timers.push(window.setTimeout(() => enter(240), 160))
+  } else {
+    enter(null)
+  }
 }
 
 function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boolean }) {
@@ -144,10 +137,8 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
   const [manualStart, setManualStart] = useState<number | null>(null)
   const [inView, setInView] = useState(false)
   const [tabVisible, setTabVisible] = useState(!document.hidden)
-  const [saveData] = useState(() => Boolean(dataConnection()?.saveData))
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const canObserve = typeof IntersectionObserver === 'function'
-  const reduced = reducedMotion || !canObserve
+  const [saveData] = useState(() => Boolean((navigator as NavigatorWithConnection).connection?.saveData))
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const isWide = useMediaQuery('(min-width: 1280px)')
   const isTablet = useMediaQuery('(min-width: 768px)')
   const maxVisible = isWide ? 3 : isTablet ? 2 : 1
@@ -156,26 +147,16 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
   const mountVideo = !noAutoplay || manualStart === active
 
   const sceneRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const playRequestRef = useRef<{ video: HTMLVideoElement; token: symbol } | null>(null)
-  const setVideoRef = useCallback((video: HTMLVideoElement | null) => {
-    const previous = videoRef.current
-    if (previous && previous !== video) previous.pause()
-    videoRef.current = video
-  }, [])
+  const videoRef = useRef<HTMLVideoElement>(null)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([])
   const seams = useRef<Seam[]>(Array.from({ length: n }, () => ({ timers: [], frames: [] })))
   const prevSlotsRef = useRef<number[]>([])
-  const swipeStart = useRef<{ pointerId: number; x: number; y: number; t: number } | null>(null)
+  const swipeStart = useRef<{ x: number; y: number; t: number } | null>(null)
   const swiped = useRef(false)
 
   useEffect(() => () => seams.current.forEach(cancelSeam), [])
 
   const goTo = (index: number) => {
-    const focused = document.activeElement
-    if (focused instanceof HTMLElement && slideRefs.current[active]?.contains(focused)) {
-      sceneRef.current?.focus({ preventScroll: true })
-    }
     setActive(((index % n) + n) % n)
     setManualStart(null)
   }
@@ -191,51 +172,31 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
 
   useEffect(() => {
     const scene = sceneRef.current
-    if (!scene || !canObserve) return
+    if (!scene) return
     const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.5), {
       threshold: 0.5,
     })
     observer.observe(scene)
     return () => observer.disconnect()
-  }, [canObserve])
+  }, [])
 
   useEffect(() => {
     const onVisibility = () => setTabVisible(!document.hidden)
-    const onPageHide = () => setTabVisible(false)
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('pagehide', onPageHide)
-    window.addEventListener('pageshow', onVisibility)
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('pagehide', onPageHide)
-      window.removeEventListener('pageshow', onVisibility)
-    }
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  useLayoutEffect(() => {
-    if (videoRef.current) videoRef.current.muted = muted
-  }, [active, mountVideo, muted])
-
-  useLayoutEffect(() => {
+  useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    let owned = true
-    const request = { video, token: Symbol() }
-    if (playing && (canObserve ? inView : manualStart === active) && tabVisible) {
-      playRequestRef.current = request
-      video.play().then(() => {
-        if (!owned && playRequestRef.current?.video !== video) video.pause()
-      }, (error: unknown) => {
-        if (owned && error instanceof Error && error.name === 'NotAllowedError') setPlaying(false)
+    video.muted = muted
+    if (playing && inView && tabVisible) {
+      video.play().catch((error: unknown) => {
+        if (error instanceof Error && error.name === 'NotAllowedError') setPlaying(false)
       })
     }
     else video.pause()
-    return () => {
-      owned = false
-      if (playRequestRef.current?.token === request.token) playRequestRef.current = null
-      video.pause()
-    }
-  }, [active, mountVideo, playing, inView, tabVisible, canObserve, manualStart])
+  }, [active, mountVideo, muted, playing, inView, tabVisible])
 
   useLayoutEffect(() => {
     const rels = Array.from({ length: n }, (_, i) => relativeIndex(i, active, n))
@@ -244,18 +205,20 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
     rels.forEach((rel, i) => {
       const el = slideRefs.current[i]
       if (!el) return
-      const seam = seams.current[i] ??= { timers: [], frames: [] }
+      const seam = seams.current[i]
+      const pending = seam.timers.length + seam.frames.length > 0
       cancelSeam(seam)
       el.style.transition = ''
       const target = pose(rel, n, maxVisible, reduced)
       const crossed = prev.length === n && Math.abs(rel - prev[i]) > n / 2
       if (!crossed || reduced) {
-        writePose(el, target)
+        if (pending) writePose(el, target)
         return
       }
-      crossSeam(el, seam, target)
+      const fromVisible = !pending && !pose(prev[i], n, maxVisible, false).hidden
+      crossSeam(el, seam, prev[i], rel, target, fromVisible)
     })
-  }, [active, n, maxVisible, reduced, items])
+  }, [active, n, maxVisible, reduced])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -264,15 +227,14 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) return
     swiped.current = false
-    swipeStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp }
+    swipeStart.current = { x: event.clientX, y: event.clientY, t: event.timeStamp }
   }
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const start = swipeStart.current
-    if (!start || start.pointerId !== event.pointerId) return
     swipeStart.current = null
+    if (!start) return
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
     if (Math.abs(dx) <= Math.abs(dy)) return
@@ -303,13 +265,12 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
         tabIndex={0}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => { swipeStart.current = null }}
-        className={`relative mx-auto touch-pan-y select-none rounded-block ${VIDEO_FRAME} [perspective:calc(var(--vr-w)*4)] [perspective-origin:50%_50%] motion-reduce:[perspective:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring`}
+        className="relative mx-auto h-[calc(var(--vr-w)*16/9)] touch-pan-y select-none rounded-block [--vr-w:14rem] md:[--vr-w:16.25rem] xl:[--vr-w:18.75rem] min-[1680px]:[--vr-w:21.25rem] [perspective:calc(var(--vr-w)*4)] [perspective-origin:50%_50%] motion-reduce:[perspective:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         {items.map((item, index) => {
           const isActive = index === active
           const pos = pose(relativeIndex(index, active, n), n, maxVisible, reduced)
-          const label = `${demo ? 'DEMO. Не отзыв покупателя. ' : ''}Видеоотзыв: ${item.authorName}${item.product ? `, ${item.product.name}` : ''}`
+          const label = `${demo ? 'Пример отзыва. ' : ''}Видеоотзыв: ${item.authorName}${item.product ? `, ${item.product.name}` : ''}`
           return (
             <div
               key={item.id}
@@ -320,14 +281,12 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
               aria-roledescription="слайд"
               aria-label={`${index + 1} из ${n}`}
               aria-hidden={isActive ? undefined : true}
-              style={{ zIndex: pos.layer }}
-              data-review-id={item.id}
-              data-active={isActive}
-              className={`absolute top-0 left-[calc(50%_-_var(--vr-w)/2)] w-[var(--vr-w)] aspect-[9/16] md:aspect-video overflow-hidden rounded-block bg-muted origin-center shadow-[0_24px_48px_-24px_rgb(20_32_46_/_0.45)] [backface-visibility:hidden] transition-[transform,opacity] duration-[400ms] ease-out motion-reduce:transition-none ${pos.hidden ? 'pointer-events-none' : ''}`}
+              style={{ transform: pos.transform, zIndex: pos.layer, opacity: pos.opacity }}
+              className={`absolute top-0 left-[calc(50%_-_var(--vr-w)/2)] w-[var(--vr-w)] aspect-[9/16] overflow-hidden rounded-block bg-muted origin-center shadow-[0_24px_48px_-24px_rgb(20_32_46_/_0.45)] [backface-visibility:hidden] transition-[transform,opacity] duration-[400ms] ease-out motion-reduce:transition-none ${pos.hidden ? 'pointer-events-none' : ''}`}
             >
               {isActive && mountVideo ? (
                 <video
-                  ref={setVideoRef}
+                  ref={videoRef}
                   muted={muted}
                   playsInline
                   loop
@@ -335,7 +294,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
                   poster={item.posterUrl}
                   aria-label={label}
                   onClick={onMediaTap}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover"
                 >
                   {item.webmUrl && <source src={item.webmUrl} type="video/webm" />}
                   <source src={item.mp4Url} type="video/mp4" />
@@ -346,7 +305,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
                   alt=""
                   loading="lazy"
                   onClick={isActive ? onMediaTap : undefined}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover"
                 />
               )}
 
@@ -355,7 +314,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
                   aria-hidden="true"
                   className="pointer-events-none absolute bottom-3 left-3 rounded-pill bg-dark/70 px-3 py-1.5 font-heading text-label font-semibold uppercase tracking-wide text-dark-foreground backdrop-blur-sm"
                 >
-                  Тестовый ролик · DEMO
+                  Пример отзыва
                 </span>
               )}
 
@@ -402,7 +361,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
                   type="button"
                   onClick={togglePlay}
                   aria-label="Воспроизвести отзыв"
-                  className="absolute left-1/2 top-1/2 z-10 inline-flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill bg-dark/70 text-dark-foreground backdrop-blur-sm hover:bg-dark/85 transition-transform duration-160 ease-out active:scale-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
+                  className="absolute left-1/2 top-1/2 z-10 inline-flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-pill bg-dark/70 text-dark-foreground backdrop-blur-sm hover:bg-dark/85 transition-transform duration-160 ease-out active:scale-97 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-card"
                 >
                   <IconPlay size={24} />
                 </button>
@@ -413,7 +372,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
       </div>
 
       <div className="container-app">
-        <div className={VIDEO_DETAILS}>
+        <div className="mx-auto mt-6 grid max-w-[34rem] grid-cols-2 items-center gap-x-3 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-start md:gap-6">
           <button
             type="button"
             aria-label="Предыдущий отзыв"
@@ -436,7 +395,7 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
             {current.product && (
               <Link
                 to={`/product/${current.product.slug}`}
-                className="ps-button ps-button--outline mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill border border-border-strong px-4 text-body-sm font-semibold text-primary hover:bg-primary/5 transition-transform duration-160 ease-out motion-reduce:transition-none"
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill border border-border-strong px-4 text-body-sm font-semibold text-primary hover:bg-primary/5 transition-transform duration-160 ease-out active:scale-97 motion-reduce:transition-none"
               >
                 {current.product.name} <span aria-hidden="true">→</span>
               </Link>
@@ -460,30 +419,25 @@ function VideoCoverflow({ items, demo }: { items: PublicVideoReview[]; demo: boo
 }
 
 export function VideoReviewsSection() {
-  const {data: list, loading, error, retry} = useHomeList<VideoList>(loadVideoReviews)
-  if (!list && !loading && error?.code === 'SNAPSHOT_CONTENT_UNAVAILABLE') return null
-  if (list ? list.items.length < MIN_REVIEWS : !loading && !error) return null
+  const list = useHomeList<VideoList>(loadVideoReviews, { items: [], demo: false, mockup: false })
+  if (!list || list.items.length < MIN_REVIEWS) return null
 
   return (
     <section aria-labelledby="home-video-title" className="overflow-x-clip bg-background py-10 md:py-14">
       <div className="container-app">
-        <div className="flex justify-center text-center">
         <SectionHeader
           eyebrow="Отзывы"
-          title={list?.demo ? 'Тестовые ролики' : 'Покупатели о средствах'}
+          title="Покупатели о средствах"
           titleId="home-video-title"
-          sub={list?.demo ? 'Техническое демо карусели. Не отзывы покупателей.' : 'Показывают средства, которыми пользуются, и рассказывают, как они подошли коже.'}
+          sub="Показывают средства, которыми пользуются, и рассказывают, как они подошли коже."
         />
-        </div>
-        {!list && error && <LoadError error={error} retry={error.code === 'SNAPSHOT_CONTENT_UNAVAILABLE' ? undefined : retry} />}
-        {!list && loading && <VideoReviewsSkeleton />}
-        {list?.mockup && (
+        {list.mockup && (
           <p className="-mt-4 mb-8 text-body-sm text-muted-foreground">
-            Закрытое превью · тестовые ролики, настоящие отзывы появятся позже
+            Макет: примеры роликов, настоящие отзывы появятся позже
           </p>
         )}
       </div>
-      {list && <VideoCoverflow items={list.items} demo={list.demo} />}
+      <VideoCoverflow items={list.items} demo={list.demo} />
     </section>
   )
 }

@@ -1,4 +1,3 @@
-import { ConsultationLink } from '@/context/ConsultationContext'
 import { useEffect, useRef, useState } from 'react'
 import { IconMenu, IconUser, IconSearch, IconPhone } from '@/components/icons'
 import { Link, useLocation } from 'react-router-dom'
@@ -16,8 +15,8 @@ import { useScenePinned } from '@/lib/scene-pin'
 interface HeaderProps {
   cartIcon?: React.ReactNode
   favoriteIcon?: React.ReactNode
-  onMobileMenuOpen?: React.MouseEventHandler<HTMLButtonElement>
-  onSearchOpen?: React.MouseEventHandler<HTMLButtonElement>
+  onMobileMenuOpen?: () => void
+  onSearchOpen?: () => void
 }
 
 const navItems = [
@@ -38,14 +37,6 @@ export function Header({
   const { openCart, openFavorites } = useDrawer()
   const { count } = useCart()
   const { count: favCount } = useFavorites()
-  const previousFavCount = useRef(favCount)
-  const [favoritePulse, setFavoritePulse] = useState(false)
-  useEffect(() => {
-    setFavoritePulse(favCount > previousFavCount.current)
-    previousFavCount.current = favCount
-    const timer = setTimeout(() => setFavoritePulse(false), 420)
-    return () => clearTimeout(timer)
-  }, [favCount])
   const { isAuthed, user } = useAuth()
   const headerRef = useRef<HTMLElement>(null)
   const contactsButtonRef = useRef<HTMLButtonElement>(null)
@@ -60,27 +51,15 @@ export function Header({
   useEffect(() => {
     if (!headerRef.current) return
 
-    let measuredHeight = 0
-    let frame = 0
-    const measure = () => {
-      frame = 0
+    const resizeObserver = new ResizeObserver(() => {
       const height = headerRef.current?.offsetHeight || 72
-      // Read once, then write only a changed value; root CSS invalidation can feed back into layout.
-      if (height === measuredHeight) return
-      measuredHeight = height
       setHeaderHeight(height)
       document.documentElement.style.setProperty('--header-h', `${height}px`)
-    }
-    measure()
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
-    observer?.observe(headerRef.current)
-    window.addEventListener('resize', schedule)
-    return () => {
-      observer?.disconnect()
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', schedule)
-    }
+    })
+
+    resizeObserver.observe(headerRef.current)
+
+    return () => resizeObserver.disconnect()
   }, [])
 
   useEffect(() => {
@@ -135,20 +114,20 @@ export function Header({
                   className="h-3.5 min-[380px]:h-4 sm:h-5 md:h-6 w-auto"
                 />
               </Link>
-              <p className="hidden md:block lg:hidden xl:block mt-1 text-[13px] leading-none font-sans font-medium text-foreground/75 text-left whitespace-nowrap">
+              <p className="hidden md:block mt-1 text-[13px] leading-none font-sans font-medium text-foreground/75 text-left whitespace-nowrap">
                 Назначают врачи. Любит ваша кожа
               </p>
             </div>
 
             {isDesktop && (
-              <nav className="flex items-center gap-1 xl:gap-2 text-body-sm xl:text-body font-sans ml-2 xl:ml-10">
+              <nav className="flex items-center gap-1 xl:gap-2 text-body font-sans ml-6 xl:ml-10">
                 {navItems.map((item) => {
                   const isActive = location.pathname === item.href
                   return (
                     <Link
                       key={item.href}
                       to={item.href}
-                      className={`relative whitespace-nowrap px-2 xl:px-3 py-2 rounded-pill transition-colors duration-200 focus-visible:outline-ring ${
+                      className={`relative whitespace-nowrap px-3 py-2 rounded-pill transition-colors duration-200 focus-visible:outline-ring ${
                         isActive
                           ? 'text-primary font-semibold'
                           : 'text-foreground hover:bg-foreground/5 hover:text-primary'
@@ -162,7 +141,6 @@ export function Header({
                     </Link>
                   )
                 })}
-                <ConsultationLink data-consultation-trigger className="whitespace-nowrap px-2 xl:px-3 py-2 rounded-pill hover:bg-foreground/5 focus-visible:outline-ring">Консультация</ConsultationLink>
               </nav>
             )}
 
@@ -174,7 +152,7 @@ export function Header({
                     setContactsKbd(e.detail === 0)
                     setContactsOpen(!contactsOpen)
                   }}
-                  className="max-md:order-2 group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                  className="max-md:order-2 group w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                   aria-label="Контакты"
                   aria-haspopup="dialog"
                   aria-expanded={contactsOpen}
@@ -191,7 +169,7 @@ export function Header({
 
                 <button
                   onClick={onSearchOpen}
-                  className="max-md:order-1 group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                  className="max-md:order-1 group w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                   aria-label="Поиск"
                   aria-haspopup="dialog"
                 >
@@ -201,8 +179,8 @@ export function Header({
                 {cartIcon && (
                   <div className="relative hidden md:block">
                     <button
-                      onClick={event => openCart(event.currentTarget)}
-                      className="group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                      onClick={openCart}
+                      className="group w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                       aria-label={count > 0 ? `Корзина, ${count} ${pluralize(count, ['товар', 'товара', 'товаров'])}` : 'Корзина'}
                     >
                       <span className="transition-transform duration-200 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none">
@@ -210,7 +188,7 @@ export function Header({
                       </span>
                     </button>
                     {count > 0 && (
-                      <span key={count} className="drawer-count-change absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold tabular-nums">
+                      <span className="absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold tabular-nums">
                         {count > 99 ? '99+' : count}
                       </span>
                     )}
@@ -220,16 +198,16 @@ export function Header({
                 {favoriteIcon && (
                   <div className="relative hidden md:block">
                     <button
-                      onClick={event => openFavorites(event.currentTarget)}
-                      className="flex group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                      onClick={openFavorites}
+                      className="flex group w-11 h-11 sm:w-12 sm:h-12 items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                       aria-label={favCount > 0 ? `Избранное, ${favCount} ${pluralize(favCount, ['товар', 'товара', 'товаров'])}` : 'Избранное'}
                     >
-                      <span key={favCount} className={`${favoritePulse ? 'favorite-heart-pulse' : ''} transition-transform duration-200 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none`}>
+                      <span className="transition-transform duration-200 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none">
                         {favoriteIcon}
                       </span>
                     </button>
                     {favCount > 0 && (
-                      <span key={favCount} className="drawer-count-change absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold tabular-nums">
+                      <span className="absolute top-1.5 right-1.5 w-5 h-5 flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold tabular-nums">
                         {favCount > 99 ? '99+' : favCount}
                       </span>
                     )}
@@ -241,7 +219,7 @@ export function Header({
                     {isStaff(user) && (
                       <Link
                         to="/admin"
-                        className="group hidden lg:flex w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                        className="group hidden lg:flex w-11 h-11 sm:w-12 sm:h-12 items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                         aria-label="Админка"
                         title="Админка"
                       >
@@ -259,7 +237,7 @@ export function Header({
                       )}
                       <Link
                         to={isAuthed ? '/orders' : '/auth'}
-                        className="group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                        className="group w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                         aria-label={isAuthed ? 'Мои заказы' : 'Вход'}
                       >
                         <IconUser className="w-5 h-5 transition-transform duration-200 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none" />
@@ -271,7 +249,7 @@ export function Header({
                 {!isDesktop && (
                   <button
                     onClick={onMobileMenuOpen}
-                    className="max-md:order-3 group w-11 h-11 sm:w-12 lg:w-10 xl:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-100 focus-visible:outline-ring"
+                    className="max-md:order-3 group w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-pill transition-colors duration-200 hover:bg-foreground/5 active:scale-95 focus-visible:outline-ring"
                     aria-label="Меню"
                   >
                     <IconMenu className="w-5 h-5 transition-transform duration-200 ease-out group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none" />

@@ -1,4 +1,4 @@
-import { ConsultationLink } from '@/context/ConsultationContext'
+import { Link } from 'react-router-dom'
 import { IconPhone, IconMail, IconStore } from '@/components/icons'
 
 export function ContactsPage() {
@@ -83,12 +83,12 @@ export function ContactsPage() {
           <p className="text-body text-muted-foreground mb-6">
             Расскажите про вашу кожу и задачу — косметолог перезвонит или напишет в удобном мессенджере.
           </p>
-          <ConsultationLink
+          <Link
             to="/consultation"
-            className="ps-button inline-block px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11 focus-visible:outline-ring"
+            className="inline-block px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11 focus-visible:outline-ring"
           >
             Записаться на консультацию
-          </ConsultationLink>
+          </Link>
         </div>
       </div>
 

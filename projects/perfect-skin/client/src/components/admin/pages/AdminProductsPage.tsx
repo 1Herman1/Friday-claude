@@ -1,10 +1,6 @@
-import { useReadResource } from '@/hooks/useReadResource'
-import { useAdminProductSearch } from '@/hooks/useAdminProductSearch'
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { adminListVariants, adminUpdateVariant, adminUpdateProduct, adminGetPopular, adminSetPopular, type AdminVariant, type PopularProduct } from '@/lib/admin-api'
+import { adminListVariants, adminUpdateVariant, adminUpdateProduct, adminGetPopular, adminSetPopular, searchPublicProducts, type AdminVariant, type PopularProduct } from '@/lib/admin-api'
 import { ApiError } from '@/lib/api'
 import { formatPrice } from '@/lib/format'
 
@@ -13,24 +9,47 @@ type Tab = 'variants' | 'popular'
 export function AdminProductsPage() {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<Tab>('variants')
+  const [variants, setVariants] = useState<AdminVariant[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
   const [search, setSearch] = useState('')
-  const [appliedSearch, setAppliedSearch] = useState('')
   const [lowStockOnly, setLowStockOnly] = useState(false)
   const [offset, setOffset] = useState(0)
   const limit = 20
 
-  const { data, loading, error: readError, retry: load } = useReadResource(
-    JSON.stringify([appliedSearch, lowStockOnly, offset]),
-    signal => adminListVariants({ search: appliedSearch || undefined, lowStock: lowStockOnly || undefined, offset, limit }, signal),
-  )
-  const variants = data?.items ?? []
-  const total = data?.total ?? 0
+  const load = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const result = await adminListVariants({
+        search: search || undefined,
+        lowStock: lowStockOnly || undefined,
+        offset,
+        limit,
+      })
+      setVariants(result.items)
+      setTotal(result.total)
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message || 'Ошибка при загрузке товаров')
+      } else {
+        setError('Нет соединения с сервером')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [lowStockOnly, offset])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (offset === 0 && appliedSearch === search) void load()
     setOffset(0)
-    setAppliedSearch(search)
+    load()
   }
 
   const handleNext = () => {
@@ -141,7 +160,12 @@ export function AdminProductsPage() {
         </form>
       </div>
 
-      {readError && <LoadError error={readError} retry={load} />}
+      {/* Error */}
+      {error && (
+        <div className="bg-destructive/10 text-destructive p-4 rounded-block mb-6">
+          {error}
+        </div>
+      )}
 
       {/* Table */}
       <div className="bg-card border border-border rounded-block overflow-hidden mb-8">
@@ -175,14 +199,14 @@ export function AdminProductsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody aria-busy={loading}>
-              {loading && !data ? (
+            <tbody>
+              {loading ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground">
-                    <ReadSkeleton label="Загрузка товаров" />
+                    Загрузка…
                   </td>
                 </tr>
-              ) : readError && variants.length === 0 ? null : variants.length === 0 ? (
+              ) : variants.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground">
                     Нет товаров
@@ -209,7 +233,7 @@ export function AdminProductsPage() {
       </div>
 
       {/* Pagination */}
-      {variants.length > 0 && (
+      {!loading && variants.length > 0 && (
         <div className="flex items-center justify-between text-sm font-sans text-muted-foreground">
           <div>
             Показано {offset + 1}–{Math.min(offset + limit, total)} из {total}
@@ -247,21 +271,54 @@ export function AdminProductsPage() {
 function PopularTab() {
   const [popular, setPopular] = useState<PopularProduct[]>([])
   const [localOrder, setLocalOrder] = useState<PopularProduct[]>([])
-  const { loading, error: readError, run } = useReadTask()
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const search = useAdminProductSearch(searchQuery)
-  const searchResults = search.data?.filter(result => !localOrder.some(product => product.id === result.id)) ?? []
+  const [searchResults, setSearchResults] = useState<Array<{ id: string; name: string; slug: string; image: string | null; minPrice: number }>>([])
+  const [searchLoading, setSearchLoading] = useState(false)
 
-  const load = () => run(adminGetPopular, data => {
-    setPopular(data)
-    setLocalOrder(data)
-  })
+  const load = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const data = await adminGetPopular()
+      setPopular(data)
+      setLocalOrder(data)
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Ошибка загрузки'
+      setError(msg)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    load()
+  }, [])
+
+  const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const q = e.target.value
+    setSearchQuery(q)
+    if (!q.trim()) {
+      setSearchResults([])
+      return
+    }
+
+    setSearchLoading(true)
+    try {
+      const results = await searchPublicProducts(q)
+      // Filter out already pinned products
+      const pinnedIds = new Set(localOrder.map((p) => p.id))
+      setSearchResults(results.filter((r) => !pinnedIds.has(r.id)))
+    } catch (err) {
+      console.error('Search error:', err)
+    } finally {
+      setSearchLoading(false)
+    }
+  }
 
   const handleAddProduct = (product: (typeof searchResults)[0]) => {
     setLocalOrder([
@@ -276,6 +333,7 @@ function PopularTab() {
       },
     ])
     setSearchQuery('')
+    setSearchResults([])
   }
 
   const handleRemoveProduct = (id: string) => {
@@ -328,7 +386,6 @@ function PopularTab() {
 
   return (
     <>
-      {readError && <LoadError error={readError} retry={load} />}
       {error && (
         <div className="bg-destructive/10 text-destructive p-4 rounded-block mb-6">
           {error}
@@ -348,13 +405,14 @@ function PopularTab() {
           <input
             type="text"
             value={searchQuery}
-            onChange={event => setSearchQuery(event.target.value)}
+            onChange={handleSearch}
             placeholder="Поиск товара…"
             className="w-full px-4 py-2 border border-border-strong rounded-block font-sans text-foreground placeholder:text-muted-foreground bg-background focus:outline-ring focus:ring-2 focus:ring-ring"
           />
 
-          {search.loading && <ReadSkeleton label="Поиск товаров" />}
-          {search.error && <LoadError error={search.error} retry={search.retry} />}
+          {searchLoading && (
+            <div className="text-sm text-muted-foreground">Поиск…</div>
+          )}
 
           {searchResults.length > 0 && (
             <div className="border border-border rounded-block max-h-60 overflow-y-auto">
@@ -402,12 +460,12 @@ function PopularTab() {
           Первые 4 товара показываются на главной под «Бестселлерами». Если отмечено меньше — добираются самые продаваемые за 90 дней. Товары сцены «Бестселлеры» в этой сетке не повторяются.
         </p>
 
-        {loading && localOrder.length === 0 ? (
-          <ReadSkeleton label="Загрузка выбора покупателей" className="py-8" />
-        ) : readError && localOrder.length === 0 ? null : localOrder.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-8 text-muted-foreground">Загрузка…</div>
+        ) : localOrder.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">Нет закреплённых товаров</div>
         ) : (
-          <ol className="space-y-2" aria-busy={loading}>
+          <ol className="space-y-2">
             {localOrder.map((product, index) => (
               <li
                 key={product.id}

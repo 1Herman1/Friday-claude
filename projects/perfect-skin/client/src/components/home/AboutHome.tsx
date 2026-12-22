@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import employeePhoto from '@/assets/about/employee-photo'
 import { useCountUp } from '@/hooks/useCountUp'
-import { CareAction } from '@/components/about/CareAction'
+import { CareList } from '@/components/about/CareList'
 import { HOME_THESES, STATS, type Stat } from '@/components/about/care-data'
 import { LABEL, LINK_MORE } from '@/components/about/classes'
 
@@ -46,8 +45,13 @@ export function AboutHome() {
 
         <figure className="relative lg:col-start-7 lg:col-span-6 lg:row-start-1 lg:row-span-2 lg:self-start">
           <picture>
+            <source
+              type="image/webp"
+              srcSet="/photos/m14-640.webp 640w, /photos/m14-1122.webp 1122w"
+              sizes="(min-width:1280px) 610px, (min-width:1024px) 45vw, 100vw"
+            />
             <img
-              src={employeePhoto}
+              src="/photos/m14.png"
               width={1122}
               height={1402}
               loading="lazy"
@@ -65,30 +69,18 @@ export function AboutHome() {
           </div>
         </figure>
 
-        <ol className="border-t border-border lg:col-span-12 lg:grid lg:grid-cols-4 lg:gap-x-8">
-          {HOME_THESES.map((item) => (
-            <li
-              key={item.n}
-              className={`relative min-w-0 border-b border-border py-6 lg:border-b-0 ${item.n === '04' ? "lg:pl-8 lg:before:absolute lg:before:left-[-1rem] lg:before:top-6 lg:before:h-16 lg:before:w-px lg:before:bg-border lg:before:content-['']" : ''}`}
+        <div className="lg:col-span-6 xl:col-span-5 lg:row-start-2">
+          <CareList items={HOME_THESES} size="sm" />
+          <Link to="/about" className={`mt-8 ${LINK_MORE}`}>
+            Подробнее о компании
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
             >
-              <span className="font-heading text-body-sm font-semibold tabular-nums text-muted-foreground">{item.n}</span>
-              <h3 className="mt-3 font-heading text-lg font-semibold leading-snug normal-case">{item.title}</h3>
-              <p className="mt-2 max-w-[46ch] text-body-sm text-muted-foreground">{item.text}</p>
-              {item.action && <div className="mt-4"><CareAction action={item.action} /></div>}
-              {item.n === '03' && (
-                <Link to="/about" className={`mt-4 ${LINK_MORE}`}>
-                  Подробнее о компании
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
-                  >
-                    →
-                  </span>
-                </Link>
-              )}
-            </li>
-          ))}
-        </ol>
+              →
+            </span>
+          </Link>
+        </div>
       </div>
     </section>
   )

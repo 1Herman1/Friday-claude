@@ -71,12 +71,12 @@ export interface BonusCheckoutQuote {
   accrualPreview: number
 }
 
-export function fetchBonusSummary(signal?: AbortSignal): Promise<BonusSummary> {
-  return fetchApi<BonusSummary>('/api/v1/bonus', { signal })
+export function fetchBonusSummary(): Promise<BonusSummary> {
+  return fetchApi<BonusSummary>('/api/v1/bonus')
 }
 
-export function fetchBonusTransactions(limit: number, offset: number, signal?: AbortSignal): Promise<BonusTxList> {
-  return fetchApi<BonusTxList>(`/api/v1/bonus/transactions?limit=${limit}&offset=${offset}`, { signal })
+export function fetchBonusTransactions(limit: number, offset: number): Promise<BonusTxList> {
+  return fetchApi<BonusTxList>(`/api/v1/bonus/transactions?limit=${limit}&offset=${offset}`)
 }
 
 export function joinBonusClub(): Promise<BonusSummary> {
@@ -90,10 +90,10 @@ export function leaveBonusClub(): Promise<BonusSummary> {
   return fetchApi<BonusSummary>('/api/v1/bonus/membership', { method: 'DELETE' })
 }
 
-export function fetchBonusCheckout(promo?: string, spend?: number, signal?: AbortSignal): Promise<BonusCheckoutQuote> {
+export function fetchBonusCheckout(promo?: string, spend?: number): Promise<BonusCheckoutQuote> {
   const params = new URLSearchParams()
   if (promo) params.set('promo', promo)
   if (spend) params.set('spend', String(spend))
   const query = params.toString()
-  return fetchApi<BonusCheckoutQuote>(`/api/v1/bonus/checkout${query ? `?${query}` : ''}`, { signal })
+  return fetchApi<BonusCheckoutQuote>(`/api/v1/bonus/checkout${query ? `?${query}` : ''}`)
 }

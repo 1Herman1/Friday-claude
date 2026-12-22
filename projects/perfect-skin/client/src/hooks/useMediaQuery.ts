@@ -1,13 +1,12 @@
-import { mediaQuery as safeMediaQuery } from '@/lib/browser-capabilities'
 import { useEffect, useState } from 'react'
 
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(
-    () => typeof window !== 'undefined' && safeMediaQuery(query).matches
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches
   )
 
   useEffect(() => {
-    const mediaQuery = safeMediaQuery(query)
+    const mediaQuery = window.matchMedia(query)
     setMatches(mediaQuery.matches)
 
     const handleChange = (e: MediaQueryListEvent) => {

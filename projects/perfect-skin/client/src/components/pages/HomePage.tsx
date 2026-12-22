@@ -12,7 +12,6 @@ import { VideoReviewsSection } from '@/components/home/VideoReviewsSection'
 import { ProSection } from '@/components/home/ProSection'
 import { AboutHome } from '@/components/home/AboutHome'
 import { BlogSection } from '@/components/home/BlogSection'
-import { HomeBlogSlot } from '@/components/home/HomeBlogSlot'
 import { FaqSection } from '@/components/home/FaqSection'
 
 export function HomePage() {
@@ -33,9 +32,6 @@ export function HomePage() {
       {/* Hero */}
       <HeroSection />
 
-      {/* WORKFLOW09: подбор — вторая секция */}
-      <CtaTiles />
-
       {/* Brands */}
       <BrandsSection />
 
@@ -45,23 +41,26 @@ export function HomePage() {
       {/* Bestsellers Scrollytelling Scene */}
       <BestsellerScene />
 
+      {/* Popular: сетка, которой управляет клиент */}
+      <PopularSection />
+
+      {/* CTA: подбор ухода и консультация */}
+      <CtaTiles />
+
       {/* Video reviews */}
       <VideoReviewsSection />
 
       {/* Pro Section */}
       <ProSection />
 
-      {/* WORKFLOW09: выбор покупателей — после специалистов */}
-      <PopularSection />
-
       {/* About */}
       <AboutHome />
 
-      {/* WORKFLOW09 PROPOSED: FAQ перед статьями; позиция ждёт решения владельца */}
-      <FaqSection />
+      {/* Journal: статьи и новости */}
+      <BlogSection />
 
-      {/* WORKFLOW09: статьи — последняя содержательная секция перед footer */}
-      <HomeBlogSlot><BlogSection /></HomeBlogSlot>
+      {/* FAQ */}
+      <FaqSection />
     </>
   )
 }

@@ -1,4 +1,3 @@
-import { mediaQuery } from '@/lib/browser-capabilities'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
 export interface ChipItem {
@@ -66,7 +65,7 @@ export function SectionChips({ items }: SectionChipsProps) {
     const section = document.getElementById(id)
     if (!section) return
     event.preventDefault()
-    const reduceMotion = mediaQuery('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
     history.replaceState(history.state, '', `#${id}`)
     setActive(id)
@@ -88,7 +87,7 @@ export function SectionChips({ items }: SectionChipsProps) {
                 href={`#${item.id}`}
                 onClick={event => handleClick(event, item.id)}
                 aria-current={isActive ? 'location' : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center rounded-pill border px-4 text-body-sm font-semibold transition-transform duration-160 active:scale-100 motion-reduce:transition-none ${
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-pill border px-4 text-body-sm font-semibold transition-transform duration-160 active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100 ${
                   isActive
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border-strong text-foreground hover:border-primary'

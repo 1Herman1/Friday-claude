@@ -1,4 +1,3 @@
-import { ConsultationLink } from '@/context/ConsultationContext'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -82,8 +81,6 @@ export function ContactsPopover({
       </p>
 
       <div className="space-y-3">
-        <ConsultationLink onClick={onClose} className="block py-2 font-semibold text-primary">Консультация косметолога</ConsultationLink>
-        <p className="text-body-sm text-muted-foreground">Поможем подобрать уход и средства</p>
         <a
           ref={firstLinkRef}
           href="tel:+74951832848"

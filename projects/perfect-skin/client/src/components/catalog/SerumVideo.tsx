@@ -1,6 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { mediaQuery } from '@/lib/browser-capabilities'
-import { dataConnection } from '@/lib/media-policy'
 import './serum-video.css'
 
 export const SERUM_VIDEO = '/photos/catalog/serum-approved-60fps.mp4'
@@ -24,28 +22,27 @@ export function SerumVideo() {
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const reduced = mediaQuery('(prefers-reduced-motion: reduce)')
-    const connection = dataConnection()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection
     let visible = false
     const update = () => {
-      const motionAllowed = typeof IntersectionObserver === 'function' && !reduced.matches && !connection?.saveData
-      const permitted = motionAllowed && visible && !document.hidden
+      const permitted = visible && !document.hidden && !reduced.matches && !connection?.saveData
       setActive(permitted)
-      if (!motionAllowed || permitted) setLoad(permitted)
+      if (permitted) setLoad(true)
     }
-    const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= 0.25
       update()
-    }, { threshold: [0, 0.25] }) : null
-    if (holder.current) observer?.observe(holder.current)
+    }, { threshold: [0, 0.25] })
+    if (holder.current) observer.observe(holder.current)
     reduced.addEventListener('change', update)
-    connection?.addEventListener?.('change', update)
+    connection?.addEventListener('change', update)
     document.addEventListener('visibilitychange', update)
     update()
     return () => {
-      observer?.disconnect()
+      observer.disconnect()
       reduced.removeEventListener('change', update)
-      connection?.removeEventListener?.('change', update)
+      connection?.removeEventListener('change', update)
       document.removeEventListener('visibilitychange', update)
     }
   }, [])

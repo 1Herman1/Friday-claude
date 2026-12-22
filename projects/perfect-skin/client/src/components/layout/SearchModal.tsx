@@ -7,47 +7,35 @@ import { useProductSearch } from '@/hooks/useProductSearch'
 import { useDrawer } from '@/context/DrawerContext'
 import { lockBodyScroll, unlockBodyScroll } from '@/lib/scroll-lock'
 import { PriceTag } from '@/components/product/PriceTag'
-import { LoadingState, LoadError, Skeleton } from '@/components/loading/LoadingState'
 import { usedKeyboard } from '@/lib/input-modality'
 
 interface SearchModalProps {
   open: boolean
   onClose: () => void
-  triggerRef?: React.RefObject<HTMLElement>
 }
 
-export function SearchModal({ open, onClose, triggerRef }: SearchModalProps) {
+export function SearchModal({ open, onClose }: SearchModalProps) {
   const navigate = useNavigate()
-  const { query, setQuery, results, total, popular, isLoading, error, showEmpty, retry, clear } = useProductSearch(open)
+  const { query, setQuery, results, popular, loadPopular, isLoading, clear } = useProductSearch()
   const [selectedIndex, setSelectedIndex] = useState(-1)
   const [isVisible, setIsVisible] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const generation = useRef(0)
-  const scrollLocked = useRef(false)
   const { openQuiz } = useDrawer()
 
+  // Загружаем популярное при открытии модалки
   useEffect(() => {
-    if (!open) return
-    const currentGeneration = ++generation.current
-    openerRef.current = triggerRef ? triggerRef.current : document.activeElement as HTMLElement | null
-    setIsVisible(true)
-    lockBodyScroll()
-    scrollLocked.current = true
-    // Фокус на инпут после анимации
-    const focusTimer = setTimeout(() => {
-      if (generation.current === currentGeneration && closeTimer.current === null) inputRef.current?.focus()
-    }, 0)
-    return () => {
-      generation.current++
-      clearTimeout(focusTimer)
-      if (closeTimer.current !== null) clearTimeout(closeTimer.current)
-      closeTimer.current = null
-      if (scrollLocked.current) unlockBodyScroll()
-      scrollLocked.current = false
+    if (open) {
+      openerRef.current = document.activeElement as HTMLElement | null
+      setIsVisible(true)
+      loadPopular()
+      lockBodyScroll()
+      // Фокус на инпут после анимации
+      setTimeout(() => {
+        inputRef.current?.focus()
+      }, 0)
     }
-  }, [open, triggerRef])
+  }, [open, loadPopular])
 
   // Закрытие по Escape
   useEffect(() => {
@@ -86,25 +74,16 @@ export function SearchModal({ open, onClose, triggerRef }: SearchModalProps) {
   }, [open, query, results, popular, selectedIndex, navigate])
 
   const handleClose = () => {
-    if (closeTimer.current !== null) return
-    const currentGeneration = generation.current
     setIsVisible(false)
-    if (scrollLocked.current) unlockBodyScroll()
-    scrollLocked.current = false
-    closeTimer.current = setTimeout(() => {
-      if (generation.current !== currentGeneration) return
+    unlockBodyScroll()
+    setTimeout(() => {
       onClose()
       clear()
       setSelectedIndex(-1)
       // Фокус возвращаем на кнопку поиска только для клавиатуры; после пальца — снимаем,
       // иначе на телефоне кнопка остаётся подсвеченной
-      if (usedKeyboard()) {
-        const opener = openerRef.current
-        if (opener instanceof HTMLElement && opener !== document.body && opener !== document.documentElement
-          && opener.isConnected && opener.getClientRects().length > 0
-          && !opener.closest('[hidden], [inert], [aria-hidden="true"]')
-          && getComputedStyle(opener).visibility === 'visible') opener.focus()
-      } else (document.activeElement as HTMLElement | null)?.blur()
+      if (usedKeyboard()) openerRef.current?.focus()
+      else (document.activeElement as HTMLElement | null)?.blur()
     }, 150)
   }
 
@@ -124,6 +103,8 @@ export function SearchModal({ open, onClose, triggerRef }: SearchModalProps) {
   }
 
   const items = query.trim() ? results : popular
+  const showEmpty = query.trim() && results.length === 0
+  const showNoConnection = isLoading && results.length === 0 && query.trim().length >= 2
 
   // Закрытое окно не монтируем вовсе: раньше его панель оставалась в DOM с
   // opacity-0 и pointer-events-auto — невидимая, но кликабельная, ровно на
@@ -200,25 +181,27 @@ export function SearchModal({ open, onClose, triggerRef }: SearchModalProps) {
                 <p className="text-sm text-muted-foreground mb-4">Ничего не нашлось</p>
                 <button
                   onClick={handleQuiz}
-                  className="ps-button ps-button--outline text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+                  className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
                   Подобрать уход
                 </button>
               </div>
             )}
 
-            {isLoading && <LoadingState label="Поиск товаров" className="px-4 py-3">
-              <Skeleton className="h-12 w-full" />
-            </LoadingState>}
-            {error && <div className="px-4"><LoadError error={error} retry={retry} /></div>}
+            {/* No Connection */}
+            {showNoConnection && (
+              <div className="px-4 py-8 text-center">
+                <p className="text-xs text-muted-foreground">Нет соединения</p>
+              </div>
+            )}
 
             {/* Results or Popular */}
-            {items.length > 0 && !query.trim() && (
+            {!showEmpty && !showNoConnection && items.length > 0 && !query.trim() && (
               <p className="px-4 pt-3 pb-1 text-label uppercase tracking-wide font-semibold text-muted-foreground">
                 Популярное
               </p>
             )}
-            {items.length > 0 && (
+            {!showEmpty && !showNoConnection && items.length > 0 && (
               <div className="divide-y divide-border">
                 {items.map((product, index) => (
                   <button
@@ -276,7 +259,7 @@ cardImage(product) ?? ''
                   onClick={handleViewAll}
                   className="w-full py-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
-                  Все результаты ({total})
+                  Все результаты ({results.length})
                 </button>
               </div>
             )}

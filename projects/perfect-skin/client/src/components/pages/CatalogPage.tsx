@@ -1,14 +1,10 @@
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useMemo, useEffect } from 'react'
-import { LoadError } from '@/components/loading/LoadingState'
-import { CategoryListingGridSkeleton, CategoryListingLayout } from '@/components/loading/CategoryListingLayout'
-import { CatalogIndexSkeleton } from '@/components/loading/CatalogIndexSkeleton'
 import { useAuth, STAFF_ROLES } from '@/context/AuthContext'
 import { CatalogGrid } from '@/components/catalog/CatalogGrid'
 import { CatalogHeading } from '@/components/catalog/CatalogHeading'
 import { ProductGrid } from '@/components/catalog/ProductGrid'
 import { Filters } from '@/components/catalog/Filters'
-import { SkinFilters } from '@/components/catalog/SkinFilters'
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs'
 import { useCatalogTree } from '@/hooks/useCatalogTree'
 import { useCatalogList } from '@/hooks/useCatalogList'
@@ -42,19 +38,44 @@ export function CatalogPage() {
 }
 
 function CatalogIndex() {
-  const { data: categories, loading, error, retry } = useCatalogTree()
+  const { data: categories, loading, error } = useCatalogTree()
 
-  if (loading && !categories) {
-    return <CatalogIndexSkeleton />
+  if (loading) {
+    return (
+      <div className="container-app py-12 md:py-24">
+        <div className="animate-pulse space-y-8">
+          <div className="h-32 bg-gray-200 rounded-lg" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-48 bg-gray-200 rounded-lg" />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   }
 
-  if (error && !categories) return <div className="container-app py-12 md:py-24"><LoadError error={error} retry={retry} /></div>
+  if (error) {
+    return (
+      <div className="container-app py-12 md:py-24">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+          <h2 className="font-heading font-bold text-red-900 mb-2">Ошибка загрузки</h2>
+          <p className="text-red-800 mb-4">{error.message}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-1 py-0.5 bg-red-900 text-white rounded-full hover:bg-red-800 transition-colors"
+          >
+            Повторить
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="container-app py-12 md:py-24 catalog-index">
       <CatalogHeading mobileTitle="Каталог" />
-      {error && <LoadError error={error} retry={retry} />}
-      {categories?.length ? <CatalogGrid categories={categories} /> : <p className="py-12">Каталог обновляется. Попробуйте позже.</p>}
+      {categories && <CatalogGrid categories={categories} />}
     </div>
   )
 }
@@ -70,7 +91,6 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
       line: searchParams.getAll('line'),
       need: searchParams.getAll('need'),
       skin: searchParams.getAll('skin'),
-      active: searchParams.getAll('active'),
       minPrice: searchParams.get('minPrice') ? parseInt(searchParams.get('minPrice')!) : undefined,
       maxPrice: searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : undefined,
       pro: isPro,
@@ -87,8 +107,8 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
   }, [filters])
 
   // Show listing with filters
-  const { data: products, loading: productsLoading, error: productsError, retry: retryProducts } = useCatalogList(filters)
-  const facets = useCatalogFacets(facetFilters)
+  const { data: products, loading: productsLoading, error: productsError } = useCatalogList(filters)
+  const { data: facets } = useCatalogFacets(facetFilters)
   const { data: categoriesTree } = useCatalogTree()
 
   // Find selected category name
@@ -103,18 +123,12 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
     return null
   }, [slug, categoriesTree])
 
-  const handleFilterChange = (newFilters: CatalogFilters) => {
-    const params = new URLSearchParams(searchParams)
-    for (const key of ['category', 'brand', 'line', 'need', 'skin', 'active', 'minPrice', 'maxPrice', 'pro', 'offset']) {
-      params.delete(key)
-    }
+  const handleFilterChange = (newFilters: any) => {
+    const params = new URLSearchParams()
 
     if (slug && slug !== 'all') {
       params.set('category', slug)
-    } else if (newFilters.category) {
-      params.set('category', newFilters.category)
     }
-    if (newFilters.pro) params.set('pro', '1')
 
     if (newFilters.brand?.length) {
       newFilters.brand.forEach((b: string) => params.append('brand', b))
@@ -128,7 +142,6 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
     if (newFilters.skin?.length) {
       newFilters.skin.forEach((s: string) => params.append('skin', s))
     }
-    newFilters.active?.forEach(value => params.append('active', value))
     if (newFilters.minPrice !== undefined) {
       params.set('minPrice', String(newFilters.minPrice))
     }
@@ -141,7 +154,7 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
     if (newFilters.sort && newFilters.sort !== 'newest') {
       params.set('sort', newFilters.sort)
     }
-    if (newFilters.offset !== undefined && newFilters.offset > 0) {
+    if (newFilters.offset !== undefined) {
       params.set('offset', String(newFilters.offset))
     }
 
@@ -174,24 +187,10 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
     setSearchParams(params)
   }
 
-  const filterControls = (
-    <Filters
-      facets={facets.data}
-      loading={facets.loading}
-      error={facets.error}
-      retry={facets.retry}
-      selectedFilters={facetFilters}
-      onFilterChange={handleFilterChange}
-      showCategories={slug === 'all'}
-    />
-  )
-  const counter = products
-    ? `Показано ${Math.min((filters.offset || 0) + (products.items?.length || 0), products.total)} из ${products.total}`
-    : ''
-
   return (
-    <CategoryListingLayout
-      header={<>
+    <div className="container-app py-12 md:py-24 catalog-listing">
+      {/* Header */}
+      <div className="mb-6">
         {slug && slug !== 'all' && (
           <Breadcrumbs
             items={[
@@ -214,33 +213,98 @@ function CatalogListing({ slug, isPro }: { slug: string; isPro: boolean }) {
             <span className="text-lg leading-none">×</span>
           </button>
         )}
-        <SkinFilters facets={facets.data} loading={facets.loading} error={facets.error} retry={facets.retry} filters={filters} onChange={handleFilterChange} />
-      </>}
-      error={productsError && <LoadError error={productsError} retry={retryProducts} />}
-      mobileFilters={filterControls}
-      desktopFilters={filterControls}
-      counter={counter}
-      sort={filters.sort || 'newest'}
-      onSortChange={handleSortChange}
-      busy={productsLoading}
-    >
-      {(!productsError || products) && (
-        productsLoading && !products ? <CategoryListingGridSkeleton /> : <ProductGrid
-          products={products?.items || []}
-          onAddToCart={id => console.log('Add to cart:', id)}
-          onReset={() => handleFilterChange({})}
-        />
-      )}
-      {products && (filters.offset || 0) + (filters.limit || 24) < products.total && (
-        <div className="mt-8 text-center">
+      </div>
+
+      {/* Error */}
+      {productsError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-2 text-center">
+          <h2 className="font-heading font-bold text-red-900 mb-2">Ошибка загрузки</h2>
+          <p className="text-red-800 mb-4">{productsError.message}</p>
           <button
-            onClick={handleLoadMore}
-            className="px-2 py-3 bg-primary text-primary-foreground font-semibold rounded-full hover:opacity-90 transition-opacity min-h-11"
+            onClick={() => window.location.reload()}
+            className="px-1 py-0.5 bg-red-900 text-white rounded-full hover:bg-red-800 transition-colors"
           >
-            Показать ещё
+            Повторить
           </button>
         </div>
       )}
-    </CategoryListingLayout>
+
+      {/* Mobile: Filters and Sort on one row */}
+      <div className="lg:hidden flex items-center gap-3 mb-4">
+        <Filters
+          facets={facets}
+          selectedFilters={facetFilters}
+          onFilterChange={handleFilterChange}
+          showCategories={slug === 'all'}
+        />
+        <select
+          value={filters.sort || 'newest'}
+          onChange={e => handleSortChange(e.target.value)}
+          className="flex-1 px-3 py-2 border border-border-strong rounded text-sm text-foreground bg-card min-h-11"
+        >
+          <option value="newest">Новинки</option>
+          <option value="price_asc">Цена: возрастание</option>
+          <option value="price_desc">Цена: убывание</option>
+          <option value="popular">Популярные</option>
+        </select>
+      </div>
+
+      {/* Mobile: Counter */}
+      <p className="lg:hidden text-xs text-muted-foreground mb-4">
+        {products ? `Показано ${Math.min((filters.offset || 0) + (products.items?.length || 0), products.total)} из ${products.total}` : ''}
+      </p>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
+        {/* Filters */}
+        <div className="hidden lg:block lg:col-span-1">
+          <Filters
+            facets={facets}
+            selectedFilters={facetFilters}
+            onFilterChange={handleFilterChange}
+            showCategories={slug === 'all'}
+          />
+        </div>
+
+        {/* Products */}
+        <div className="lg:col-span-3">
+          {/* Desktop: Sort and Info */}
+          <div className="hidden lg:flex lg:items-center lg:justify-between lg:mb-6">
+            <p className="text-sm text-muted-foreground">
+              {products ? `Показано ${Math.min((filters.offset || 0) + (products.items?.length || 0), products.total)} из ${products.total}` : ''}
+            </p>
+            <select
+              value={filters.sort || 'newest'}
+              onChange={e => handleSortChange(e.target.value)}
+              className="px-3 py-2 border border-border-strong rounded text-sm text-foreground bg-card min-h-11"
+            >
+              <option value="newest">Новинки</option>
+              <option value="price_asc">Цена: возрастание</option>
+              <option value="price_desc">Цена: убывание</option>
+              <option value="popular">Популярные</option>
+            </select>
+          </div>
+
+          {/* Products Grid */}
+          <ProductGrid
+            products={products?.items || []}
+            loading={productsLoading}
+            onAddToCart={id => console.log('Add to cart:', id)}
+            onReset={() => handleFilterChange({})}
+          />
+
+          {/* Load More */}
+          {products && (filters.offset || 0) + (filters.limit || 24) < products.total && (
+            <div className="mt-8 text-center">
+              <button
+                onClick={handleLoadMore}
+                className="px-2 py-3 bg-primary text-primary-foreground font-semibold rounded-full hover:opacity-90 transition-opacity min-h-11"
+              >
+                Показать ещё
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }

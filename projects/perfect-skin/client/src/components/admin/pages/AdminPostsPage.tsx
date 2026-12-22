@@ -1,17 +1,36 @@
-import { useReadResource } from '@/hooks/useReadResource'
-import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { fetchAdminPosts, type PostKind } from '@/lib/admin-api'
+import { fetchAdminPosts, type AdminPost, type PostKind } from '@/lib/admin-api'
 
 export function AdminPostsPage() {
+  const [posts, setPosts] = useState<AdminPost[]>([])
   const [kindFilter, setKindFilter] = useState<PostKind | ''>('')
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
-  const { data, loading, error, retry } = useReadResource(
-    `posts:${kindFilter}`,
-    signal => fetchAdminPosts({ kind: kindFilter || undefined, limit: 50, offset: 0 }, signal),
-  )
-  const posts = data?.items ?? []
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const result = await fetchAdminPosts({ kind: kindFilter || undefined, limit: 50, offset: 0 })
+        setPosts(result.items || [])
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Ошибка при загрузке')
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [kindFilter])
+
+  if (loading) {
+    return (
+      <div className="container-app py-12">
+        <div className="text-center text-muted-foreground">Загрузка…</div>
+      </div>
+    )
+  }
 
   return (
     <div className="container-app py-12 md:py-16">
@@ -46,10 +65,13 @@ export function AdminPostsPage() {
         </select>
       </div>
 
-      {error && <LoadError error={error} retry={retry} />}
-      {loading && !data && <ReadSkeleton label="Загрузка публикаций" />}
+      {error && (
+        <div className="mb-6 p-4 bg-destructive/10 text-destructive rounded-block">
+          {error}
+        </div>
+      )}
 
-      {!data ? null : posts.length === 0 ? (
+      {posts.length === 0 ? (
         <div className="bg-card border border-border rounded-block p-12 text-center">
           <p className="text-muted-foreground">Статей нет</p>
         </div>

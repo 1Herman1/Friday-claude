@@ -1,8 +1,6 @@
-import { useReadResource } from '@/hooks/useReadResource'
-import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { adminListBonusAccounts } from '@/lib/admin-api'
+import { adminListBonusAccounts, type AdminBonusAccountList } from '@/lib/admin-api'
 import { bonusWord, formatBonusDate } from '@/lib/bonus-labels'
 
 const PAGE_SIZE = 20
@@ -12,11 +10,25 @@ export function AdminBonusAccountsPage() {
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
+  const [data, setData] = useState<AdminBonusAccountList | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { data, loading, error: readError, retry } = useReadResource(
-    JSON.stringify([search, offset]),
-    signal => adminListBonusAccounts(search, PAGE_SIZE, offset, signal),
-  )
+
+  useEffect(() => {
+    let ignore = false
+    adminListBonusAccounts(search, PAGE_SIZE, offset)
+      .then((result) => {
+        if (!ignore) {
+          setData(result)
+          setError(null)
+        }
+      })
+      .catch(() => {
+        if (!ignore) setError('Не удалось загрузить участников')
+      })
+    return () => {
+      ignore = true
+    }
+  }, [search, offset])
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -53,10 +65,9 @@ export function AdminBonusAccountsPage() {
 
       {error && <p role="alert" className="text-sm text-destructive mb-4">{error}</p>}
 
-      {readError && <LoadError error={readError} retry={retry} />}
-      {loading && !data ? (
-        <ReadSkeleton label="Загрузка участников Бьюти-клуба" />
-      ) : !data ? null : data.items.length === 0 ? (
+      {!data ? (
+        <p className="text-muted-foreground">Загрузка…</p>
+      ) : data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">Участников не найдено</p>
       ) : (
         <div className="relative overflow-x-auto border border-border rounded-block bg-card">

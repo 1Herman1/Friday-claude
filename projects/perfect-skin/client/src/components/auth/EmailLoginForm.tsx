@@ -158,7 +158,7 @@ export function EmailLoginForm({ onSuccess }: EmailLoginFormProps) {
   return (
     <>
       {/* Шаг: ввод email */}
-      <div className="relative" aria-busy={step === 'input' && loading}>
+      <div className="relative">
         <div
           className={`transition-[opacity,transform] duration-200 ${
             stepIn && step === 'input'
@@ -251,7 +251,7 @@ export function EmailLoginForm({ onSuccess }: EmailLoginFormProps) {
           <button
             onClick={handleSendCode}
             disabled={loading || !consentPD}
-            className="ps-button w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 flex items-center justify-center"
+            className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 flex items-center justify-center"
           >
             {loading ? (
               <span className="flex items-center gap-2">
@@ -284,7 +284,7 @@ export function EmailLoginForm({ onSuccess }: EmailLoginFormProps) {
       </div>
 
       {/* Шаг: ввод кода */}
-      <div className="relative" aria-busy={step === 'code' && loading}>
+      <div className="relative">
         <div
           className={`transition-[opacity,transform] duration-200 ${
             stepIn && step === 'code'
@@ -355,7 +355,7 @@ export function EmailLoginForm({ onSuccess }: EmailLoginFormProps) {
           <button
             onClick={handleVerifyCode}
             disabled={loading}
-            className="ps-button w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 flex items-center justify-center mb-4"
+            className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 flex items-center justify-center mb-4"
           >
             {loading ? (
               <span className="flex items-center gap-2">

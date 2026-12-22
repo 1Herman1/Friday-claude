@@ -53,7 +53,7 @@ function ProductEmbed({ product }: { product: ProductCard }) {
           </p>
           <a
             href={`/product/${product.slug}`}
-            className="ps-button inline-block px-4 py-2 bg-primary text-primary-foreground rounded-block hover:bg-primary/90 transition-colors font-sans text-sm font-medium"
+            className="inline-block px-4 py-2 bg-primary text-primary-foreground rounded-block hover:bg-primary/90 transition-colors font-sans text-sm font-medium"
           >
             Подробнее
           </a>
@@ -109,7 +109,7 @@ export function renderMarkdown(content: string, options: MarkdownRendererOptions
           <img
             src={`${base}.webp`}
             srcSet={`${base}-800.webp 800w, ${base}.webp 1600w`}
-            sizes="auto, (min-width: 768px) 720px, 100vw"
+            sizes="(min-width: 768px) 720px, 100vw"
             alt={alt}
             width={1600}
             height={1074}

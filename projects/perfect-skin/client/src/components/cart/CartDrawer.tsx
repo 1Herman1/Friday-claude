@@ -1,8 +1,6 @@
-import { useLayoutEffect, useMemo, useState } from 'react'
-import { DrawerList, useDrawerEmpty } from './DrawerList'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '@/context/CartContext'
-import { useAuth } from '@/context/AuthContext'
 import { formatPrice } from '@/lib/format'
 import { IconCartEmpty, IconCart } from '../icons'
 import SideDrawer from './SideDrawer'
@@ -18,30 +16,11 @@ type Props = {
 }
 
 export default function CartDrawer({ open, onClose }: Props) {
-  const { cart, isLoading, loadError, writeError, refresh, updateItem, removeItem } = useCart()
-  const { session, isCurrentSession } = useAuth()
-  const scope = useMemo(() => ({ active: true }), [session])
-  useLayoutEffect(() => {
-    scope.active = true
-    return () => { scope.active = false }
-  }, [scope])
-  const [feedback, setFeedback] = useState<{
-    scope: typeof scope
-    error: { itemId?: string; code: string; message: string } | null
-    mutatingId: string | null
-  } | null>(null)
-  const mutationError = feedback?.scope === scope ? feedback.error : null
-  const mutatingId = feedback?.scope === scope ? feedback.mutatingId : null
-  const canCommit = () => scope.active && isCurrentSession(session)
-  const setMutationError = (error: NonNullable<typeof feedback>['error']) => {
-    if (canCommit()) setFeedback(previous => ({ scope, mutatingId: previous?.scope === scope ? previous.mutatingId : null, error }))
-  }
-  const setMutatingId = (mutatingId: string | null) => {
-    if (canCommit()) setFeedback(previous => ({ scope, error: previous?.scope === scope ? previous.error : null, mutatingId }))
-  }
+  const { cart, isLoading, updateItem, removeItem } = useCart()
+  const [mutationError, setMutationError] = useState<{ itemId?: string; code: string; message: string } | null>(null)
+  const [mutatingId, setMutatingId] = useState<string | null>(null)
 
-  const items = useMemo(() => cart?.items ?? [], [cart])
-  const empty = useDrawerEmpty(items.length)
+  const items = cart?.items ?? []
   const warnings = cart?.warnings ?? []
 
   // Все хуки — до условных return, иначе их число меняется между рендерами.
@@ -66,31 +45,10 @@ export default function CartDrawer({ open, onClose }: Props) {
     )
   }
 
-  const writeAlert = writeError && (
-    <div role="alert" className="px-4 py-4 text-sm text-destructive">
-      <p>{writeError}</p>
-      <p>Проверка показывает полученные данные, но не подтверждает завершение изменения.</p>
-      <p>Если подтверждение не поступит, обратитесь в поддержку.</p>
-      {loadError && <p>{loadError}</p>}
-      <button type="button" className="min-h-11 underline" onClick={() => void refresh()}>Проверить корзину</button>
-    </div>
-  )
-
-  if (writeError && !cart) return (
-    <SideDrawer open={open} onClose={onClose} title="Корзина">{writeAlert}</SideDrawer>
-  )
-
-  if (loadError && !writeError) return <SideDrawer open={open} onClose={onClose} title="Корзина">
-    <div role="alert" className="px-4 py-4 text-sm text-destructive"><p>{loadError}</p>
-      <button type="button" className="min-h-11 underline" onClick={() => void refresh()}>Повторить</button>
-    </div>
-  </SideDrawer>
-
   // Пустая корзина
-  if (empty) {
+  if (items.length === 0) {
     return (
       <SideDrawer open={open} onClose={onClose} title="Корзина">
-        {writeAlert}
         <div className="flex flex-col items-center justify-center gap-4 py-12 px-4">
           <IconCartEmpty className="w-12 h-12 text-muted-foreground" />
           <div className="text-center">
@@ -100,7 +58,7 @@ export default function CartDrawer({ open, onClose }: Props) {
           <Link
             to="/catalog"
             onClick={onClose}
-            className="ps-button px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
+            className="px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
           >
             В каталог
           </Link>
@@ -116,7 +74,7 @@ export default function CartDrawer({ open, onClose }: Props) {
   const handleUpdateQuantity = async (item: CartItem, newQuantity: number) => {
     // Лочим позицию на время запроса: параллельные PATCH при быстрых
     // кликах приходят вразнобой и рассинхронизируют количество.
-    if (!canCommit() || mutatingId || writeError) return
+    if (mutatingId) return
     setMutatingId(item.id)
     try {
       setMutationError(null)
@@ -126,9 +84,7 @@ export default function CartDrawer({ open, onClose }: Props) {
         await updateItem(item.id, newQuantity)
       }
     } catch (error) {
-      if (!canCommit()) return
       const err = error as ApiError
-      if (err.code === 'CART_WRITE_UNCONFIRMED') return
       if (err.code === 'OUT_OF_STOCK') {
         setMutationError({
           itemId: item.id,
@@ -153,7 +109,6 @@ export default function CartDrawer({ open, onClose }: Props) {
 
   const content = (
     <>
-      {writeAlert}
       {/* Прогресс-бар до бесплатной доставки */}
       <div className="px-4 py-3 border-b border-border bg-muted/30">
         {toFreeDelivery > 0 ? (
@@ -186,19 +141,21 @@ export default function CartDrawer({ open, onClose }: Props) {
 
       {/* Ошибка мутации */}
       {mutationError && (
-        <div role="alert" className="px-4 py-3 bg-destructive/10 border-b border-destructive/20">
+        <div className="px-4 py-3 bg-destructive/10 border-b border-destructive/20">
           <p className="text-sm text-destructive font-medium">{mutationError.message}</p>
         </div>
       )}
 
       {/* Список товаров */}
-      <DrawerList items={items} itemKey={item => item.id}>{(item) => {
+      <ul className="px-4 divide-y divide-border">
+        {items.map((item) => {
           const warning = getWarningForItem(item.id)
           const isUnavailable = warning?.code === 'ITEM_UNAVAILABLE'
 
           return (
-            <div
-              className={`flex flex-col gap-3 ${
+            <li
+              key={item.id}
+              className={`flex flex-col gap-3 py-4 transition-opacity duration-200 ${
                 isUnavailable ? 'opacity-60' : ''
               }`}
             >
@@ -257,12 +214,13 @@ export default function CartDrawer({ open, onClose }: Props) {
                   quantity={item.quantity}
                   maxStock={item.variant.stock}
                   onQuantityChange={(newQuantity) => handleUpdateQuantity(item, newQuantity)}
-                  disabled={mutatingId !== null || !!writeError}
+                  disabled={isUnavailable || mutatingId === item.id}
                 />
               </div>
-            </div>
+            </li>
           )
-        }}</DrawerList>
+        })}
+      </ul>
     </>
   )
 
@@ -289,15 +247,13 @@ export default function CartDrawer({ open, onClose }: Props) {
         </div>
       </div>
 
-      {writeError ? <button type="button" disabled className="w-full py-3 px-6 bg-primary text-primary-foreground font-semibold rounded-pill min-h-11 text-center font-heading opacity-50 cursor-not-allowed">
-        Оформить заказ
-      </button> : <Link
+      <Link
         to="/checkout"
         onClick={onClose}
-        className="ps-button w-full py-3 px-6 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11 text-center block font-heading"
+        className="w-full py-3 px-6 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11 text-center block font-heading"
       >
         Оформить заказ
-      </Link>}
+      </Link>
 
       <p className="text-center text-xs text-muted-foreground">
         Ознакомьтесь с{' '}

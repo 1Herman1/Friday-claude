@@ -1,13 +1,11 @@
-import { ConsultationLink } from '@/context/ConsultationContext'
 import { Link } from 'react-router-dom'
 import { IconClose } from '@/components/icons'
-import { useRef, type RefObject } from 'react'
-import { useDialog } from '@/hooks/useDialog'
+import { useEffect } from 'react'
+import { lockBodyScroll, unlockBodyScroll } from '@/lib/scroll-lock'
 
 interface MobileMenuProps {
   isOpen: boolean
   onClose: () => void
-  returnFocusTo: RefObject<readonly (HTMLElement | null)[]>
 }
 
 const navItems = [
@@ -19,9 +17,23 @@ const navItems = [
   { label: 'Контакты', href: '/contacts' },
 ]
 
-export function MobileMenu({ isOpen, onClose, returnFocusTo }: MobileMenuProps) {
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const { dialogRef } = useDialog(isOpen, onClose, closeRef, returnFocusTo)
+export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
+  // Закрытие по Escape — стандарт для модальных шторок.
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isOpen, onClose])
+
+  // Общий замок прокрутки (со счётчиком), чтобы не спорить с поиском и шторками
+  useEffect(() => {
+    if (!isOpen) return
+    lockBodyScroll()
+    return () => unlockBodyScroll()
+  }, [isOpen])
 
   return (
     <>
@@ -35,20 +47,16 @@ export function MobileMenu({ isOpen, onClose, returnFocusTo }: MobileMenuProps) 
       {/* Clip without a scroll container: focus/history must not pull a closed drawer back into view. */}
       <div
         className="fixed inset-0 z-50 overflow-clip pointer-events-none"
-        data-consultation-transient
         aria-hidden={!isOpen}
         ref={element => { if (element) element.inert = !isOpen }}
       >
       <div
-        ref={dialogRef}
-        role={isOpen ? 'dialog' : undefined} aria-modal={isOpen || undefined} aria-label={isOpen ? 'Меню' : undefined}
-        className={`absolute right-0 top-0 bottom-0 w-[calc(100%-48px)] max-w-sm overflow-y-auto overscroll-contain bg-background shadow-lg transform transition-transform duration-300 ease-out ${isOpen ? 'pointer-events-auto' : ''} ${
+        className={`absolute right-0 top-0 bottom-0 w-[calc(100%-48px)] max-w-sm bg-background shadow-lg transform transition-transform duration-300 ease-out ${isOpen ? 'pointer-events-auto' : ''} ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="p-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
           <button
-            ref={closeRef}
             onClick={onClose}
             className="absolute top-[calc(env(safe-area-inset-top)+1rem)] right-4 w-11 h-11 flex items-center justify-center text-foreground hover:bg-muted rounded-full transition-colors duration-200 focus-visible:outline-ring"
             aria-label="Закрыть меню"
@@ -67,8 +75,6 @@ export function MobileMenu({ isOpen, onClose, returnFocusTo }: MobileMenuProps) 
                 {item.label}
               </Link>
             ))}
-            <ConsultationLink onClick={onClose} className="py-3 font-heading font-semibold text-[1.125rem]">Консультация косметолога</ConsultationLink>
-            <p className="text-body-sm text-muted-foreground">Поможем подобрать уход и средства</p>
           </nav>
 
           <div className="border-t border-border mt-6 pt-6">

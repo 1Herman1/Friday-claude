@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Link } from 'react-router-dom'
-import { homeCategoryCover } from './home-covers'
 
 const categories = [
   {
@@ -56,7 +55,6 @@ export function CategoryAccordion() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:flex gap-3 md:gap-2 lg:gap-3 lg:h-[420px]">
           {categories.map((cat, idx) => {
             const active = activeIdx === idx
-            const cover = homeCategoryCover(cat.slug, cat.photo)
             return (
               <Link
                 key={cat.slug}
@@ -81,17 +79,14 @@ export function CategoryAccordion() {
                     десктопе скрыта мгновенно (display), иначе легла бы поверх
                     вертикальной подписи узкого корешка. */}
                 <img
-                  src={cover.src}
+                  src={cat.photo}
                   alt=""
                   loading="eager"
                   decoding="async"
-                  onError={(event) => {
-                    if (cover.scene && event.currentTarget.getAttribute('src') !== cat.photo) event.currentTarget.src = cat.photo
-                  }}
-                  {...{ fetchpriority: idx === 0 ? 'high' : 'auto' }}
-                  width={cover.width}
-                  height={cover.height}
-                  className={`absolute object-contain pointer-events-none select-none ${cover.scene ? 'right-0 bottom-0 w-full h-[70%] object-right-bottom' : 'right-2 bottom-0 w-32 md:w-36 lg:w-64 max-w-[42%] lg:max-w-[55%] mix-blend-multiply'} ${
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  width={256}
+                  height={256}
+                  className={`absolute right-2 bottom-0 w-32 md:w-36 lg:w-64 max-w-[42%] lg:max-w-[55%] object-contain pointer-events-none select-none mix-blend-multiply ${
                     active ? '' : 'lg:hidden'
                   }`}
                 />
@@ -109,7 +104,7 @@ export function CategoryAccordion() {
 
                 {/* Раскрытое содержимое */}
                 <div
-                  className={`relative p-5 md:p-8 flex flex-col h-full transition-opacity duration-300 ${cover.scene ? 'min-h-64 lg:min-h-0' : ''} ${
+                  className={`p-5 md:p-8 flex flex-col h-full transition-opacity duration-300 ${
                     active ? 'lg:opacity-100' : 'lg:opacity-0'
                   }`}
                 >

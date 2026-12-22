@@ -167,7 +167,7 @@ export function QuizFlow({ onClose }: QuizFlowProps) {
             setAnswers({ ...answers, [question.id]: current })
             advance()
           }}
-          className="ps-button w-full bg-primary text-primary-foreground font-heading font-bold py-3 px-6 rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
+          className="w-full bg-primary text-primary-foreground font-heading font-bold py-3 px-6 rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
         >
           Далее
         </button>

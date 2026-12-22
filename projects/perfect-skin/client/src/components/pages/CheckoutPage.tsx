@@ -1,7 +1,4 @@
-import { AccountSessionSkeleton } from '../loading/AccountSessionSkeleton'
 import { Fragment, useState, useEffect } from 'react'
-import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
-import { readRequest } from '@/hooks/read-request'
 import { formatPrice } from '@/lib/format'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -37,15 +34,12 @@ const BONUS_ERROR_TEXT: Record<string, string> = {
 }
 
 export function CheckoutPage() {
-  const { user, isAuthed, isLoading: authLoading, sessionError, retrySession } = useAuth()
-  const { cart, isLoading: cartLoading, readError: cartError, refresh: refreshCart, writeError, getWriteError } = useCart()
+  const { user, isAuthed } = useAuth()
+  const { cart, isLoading: cartLoading, refresh: refreshCart } = useCart()
   const api = cartApi()
 
   // Загрузка
   const [loading, setLoading] = useState(true)
-  const [methodsError, setMethodsError] = useState<Error | null>(null)
-  const [methodsRevision, setMethodsRevision] = useState(0)
-  const retryMethods = () => setMethodsRevision(value => value + 1)
   const [methods, setMethods] = useState<DeliveryMethodResponse[]>([])
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null)
   const [promoCode, setPromoCode] = useState('')
@@ -58,12 +52,11 @@ export function CheckoutPage() {
   const [promoError, setPromoError] = useState('')
 
   // Получатель
-  const [recipientDraft, setRecipient] = useState<{ name: string; phone: string; email: string } | null>(null)
-  const recipient = recipientDraft ?? {
+  const [recipient, setRecipient] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
     email: user?.email || '',
-  }
+  })
 
   // Адрес
   const [pvzCode, setPvzCode] = useState('')
@@ -87,43 +80,39 @@ export function CheckoutPage() {
   const [consentPD, setConsentPD] = useState(false)
   const [consentOffer, setConsentOffer] = useState(false)
 
-  const hasCartItems = !!cart?.items.length
+  // Загружаем методы доставки (только если корзина не пуста)
   useEffect(() => {
-    setMethodsError(null)
-    if (!hasCartItems) {
-      setLoading(false)
-      return
-    }
-
-    const controller = new AbortController()
-    let active = true
-    setLoading(true)
+    let cancelled = false
     const loadMethods = async () => {
+      // Не запрашиваем методы доставки, если корзина пуста
+      if (!cart || cart.items.length === 0) {
+        setLoading(false)
+        return
+      }
+
       try {
-        const result = await readRequest(
-          signal => api.getDeliveryMethods(appliedPromo?.code, city?.code, signal),
-          controller,
-        )
-        if (!active) return
+        const result = await api.getDeliveryMethods(appliedPromo?.code, city?.code)
+        if (cancelled) return
         setQuote(result)
         setMethods(result.methods as DeliveryMethodResponse[])
-        setSelectedMethod(prev => result.methods.some(method => method.code === prev) ? prev : result.methods[0]?.code ?? null)
-      } catch (error) {
-        if (!active) return
-        if (error instanceof ApiError && error.status === 409 && error.code === 'CART_EMPTY') {
-          await refreshCart()
+        if (result.methods.length > 0) {
+          setSelectedMethod((prev) => prev || result.methods[0].code)
         }
-        if (active) setMethodsError(error instanceof Error ? error : new Error('Не удалось загрузить способы доставки'))
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'CART_EMPTY') {
+          // Корзина пуста — показать экран пустой корзины
+          return
+        }
       } finally {
-        if (active) setLoading(false)
+        setLoading(false)
       }
     }
-    void loadMethods()
+
+    loadMethods()
     return () => {
-      active = false
-      controller.abort()
+      cancelled = true
     }
-  }, [api, appliedPromo?.code, cart?.items.length, city?.code, hasCartItems, methodsRevision, refreshCart])
+  }, [appliedPromo?.code, cart?.items.length, city?.code])
 
   const currentMethod = methods.find((m) => m.code === selectedMethod)
   const isDemoMode = import.meta.env.VITE_API_MODE === 'snapshot'
@@ -187,7 +176,6 @@ export function CheckoutPage() {
 
   // Отправка заказа
   const handleSubmit = async () => {
-    if (getWriteError()) return
     // Для гостя требуем email
     if (!isAuthed && !recipient.email.trim()) {
       setSubmitError('Укажите email для получения подтверждения')
@@ -258,12 +246,6 @@ export function CheckoutPage() {
         body.comment = comment
       }
 
-      // Read the document gate, not the render captured by this handler.
-      // Keep this check next to dispatch if async preparation is added above.
-      if (getWriteError()) {
-        setSubmitting(false)
-        return
-      }
       const response = await fetchApi<Order>('/api/v1/orders', {
         method: 'POST',
         body: JSON.stringify(body),
@@ -365,28 +347,11 @@ export function CheckoutPage() {
     )
   }
 
-  const writeAlert = writeError ? (
-    <div role="alert" className="mb-6 p-4 border border-border rounded-block">
-      <p>{writeError} Оформление заказа приостановлено до подтверждения изменения.</p>
-      <button type="button" onClick={() => void refreshCart()} disabled={cartLoading} className="underline mt-2">
-        Проверить корзину
-      </button>
-    </div>
-  ) : null
-
-  if (cartError && !cart) return <div className="container-app py-12 min-h-screen">{writeAlert}<PageReadError error={cartError} retry={refreshCart} /></div>
-  if (cartLoading && !cart) return <AccountSessionSkeleton label="Загрузка корзины" />
-  if (sessionError) return <PageReadError error={sessionError} retry={retrySession} className="min-h-screen" />
-  if (authLoading) return <AccountSessionSkeleton label="Проверка сессии" />
-  if (hasCartItems && !quote) {
-    if (methodsError) return <PageReadError error={methodsError} retry={retryMethods} />
-    return <ReadSkeleton label="Загрузка способов доставки" className="container-app py-12" />
-  }
-
+  // Корзина пуста (только когда корзина и методы уже загружены,
+  // иначе на первом рендере мигает ложное «пусто»)
   if (!loading && !cartLoading && (!cart || cart.items.length === 0)) {
     return (
-      <div className="container-app py-12 md:py-20 min-h-screen">
-        {writeAlert}
+      <div className="container-app py-12 md:py-20">
         <div className="max-w-sm mx-auto text-center">
           <IconPackage className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h1 className="text-2xl font-heading font-bold text-foreground mb-2">
@@ -406,15 +371,20 @@ export function CheckoutPage() {
     )
   }
 
+  if (loading) {
+    return (
+      <div className="container-app py-12 text-center text-muted-foreground">
+        Загрузка…
+      </div>
+    )
+  }
+
   return (
     <div className="container-app py-12 md:py-16">
-      {writeAlert}
-      {cartError && <LoadError error={cartError} retry={refreshCart} />}
       <h1 className="text-h3 md:text-h2 font-heading font-bold text-foreground mb-8 uppercase tracking-tight">
         Оформление заказа
       </h1>
 
-      {methodsError && <LoadError error={methodsError} retry={retryMethods} />}
       {isDemoMode ? (
         <div className="max-w-md mx-auto">
           <div className="bg-accent border border-accent rounded-block p-6">
@@ -764,7 +734,7 @@ export function CheckoutPage() {
                     <button
                       onClick={handleApplyPromo}
                       disabled={!promoCode.trim() || validatingPromo}
-                      className="ps-button shrink-0 px-5 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11"
+                      className="shrink-0 px-5 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11"
                     >
                       Применить
                     </button>
@@ -906,7 +876,7 @@ export function CheckoutPage() {
             <button
               onClick={handleSubmit}
               disabled={
-                !!writeError || submitting || loading || !!methodsError ||
+                submitting ||
                 !deliveryReady ||
                 !recipient.name ||
                 !recipient.phone ||
@@ -914,7 +884,7 @@ export function CheckoutPage() {
                 !consentPD ||
                 !consentOffer
               }
-              className="ps-button w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 mb-4"
+              className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11 mb-4"
             >
               {submitting ? 'Оформляем заказ…' : 'Оформить заказ'}
             </button>

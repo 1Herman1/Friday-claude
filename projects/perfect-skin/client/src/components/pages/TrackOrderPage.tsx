@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { TrackFormLayout, TrackFormField, trackInputClass, trackButtonClass } from '@/components/loading/TrackFormLayout'
+import { useSearchParams, Link } from 'react-router-dom'
 import { fetchApi, ApiError } from '@/lib/api'
 import { IconPackage } from '@/components/icons'
 import { OrderView, type OrderDetail } from '@/components/orders/OrderView'
@@ -134,38 +133,82 @@ export function TrackOrderPage() {
 
   // Форма
   return (
-    <TrackFormLayout>
-      <form onSubmit={handleSubmit} className="space-y-4" aria-busy={loading}>
-        <TrackFormField kind="number">
-          <input
-            id="order-number"
-            type="text"
-            value={number}
-            onChange={handleNumberChange}
-            placeholder="PS-000123"
-            className={trackInputClass}
-          />
-        </TrackFormField>
-        <TrackFormField kind="email">
-          <input
-            id="email"
-            type="email"
-            inputMode="email"
-            value={email}
-            onChange={handleEmailChange}
-            placeholder="your@email.com"
-            className={trackInputClass}
-          />
-        </TrackFormField>
-        {error && (
-          <div className="bg-destructive/10 border border-destructive rounded-block p-4" role="alert">
-            <p className="text-sm text-destructive font-semibold">{error}</p>
+    <div className="container-app py-12 md:py-20">
+      <div className="max-w-md mx-auto">
+        <div className="text-center mb-8">
+          <h1 className="text-h3 md:text-h2 font-heading font-bold text-foreground mb-2 uppercase tracking-tight">
+            Проверка заказа
+          </h1>
+          <p className="text-body-sm text-muted-foreground">
+            Введите номер заказа и email, указанный при оформлении — вход не нужен
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="order-number"
+              className="block text-sm font-semibold text-foreground mb-2"
+            >
+              Номер заказа
+            </label>
+            <input
+              id="order-number"
+              type="text"
+              value={number}
+              onChange={handleNumberChange}
+              placeholder="PS-000123"
+              className="w-full px-4 py-3 text-base rounded-block border bg-background text-foreground placeholder-muted-foreground focus:outline-none transition-[border-color,box-shadow] duration-150 border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/25 min-h-11"
+            />
+            <p className="text-xs text-muted-foreground mt-2">
+              Допускается ввод без префикса PS-
+            </p>
           </div>
-        )}
-        <button type="submit" disabled={loading} className={trackButtonClass}>
-          {loading ? 'Проверяем…' : 'Проверить'}
-        </button>
-      </form>
-    </TrackFormLayout>
+
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-sm font-semibold text-foreground mb-2"
+            >
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={handleEmailChange}
+              placeholder="your@email.com"
+              className="w-full px-4 py-3 text-base rounded-block border bg-background text-foreground placeholder-muted-foreground focus:outline-none transition-[border-color,box-shadow] duration-150 border-border-strong focus:border-primary focus:ring-2 focus:ring-primary/25 min-h-11"
+            />
+            <p className="text-xs text-muted-foreground mt-2">
+              Ваши данные обрабатываются согласно{' '}
+              <Link to="/privacy" className="text-primary underline underline-offset-2 hover:opacity-80">
+                Политике обработки данных
+              </Link>
+            </p>
+          </div>
+
+          {error && (
+            <div
+              className="bg-destructive/10 border border-destructive rounded-block p-4"
+              role="alert"
+            >
+              <p className="text-sm text-destructive font-semibold">
+                {error}
+              </p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold rounded-pill disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 transition-colors min-h-11"
+          >
+            {loading ? 'Проверяем…' : 'Проверить'}
+          </button>
+        </form>
+      </div>
+    </div>
   )
 }

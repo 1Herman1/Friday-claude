@@ -1,4 +1,3 @@
-import { ConsultationLink } from '@/context/ConsultationContext'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { QuizResult as QuizResultType } from '@/lib/quiz-match'
@@ -25,6 +24,9 @@ export function QuizResult({ result, answers, onRetry, onClose }: QuizResultProp
   // Формируем URL для консультации на основе ответов
   const getConsultationUrl = () => {
     const params = new URLSearchParams({ source: 'quiz' })
+    if (answers?.skin && answers.skin !== 'unknown') {
+      params.set('skin', answers.skin)
+    }
     if (answers?.need) {
       params.set('concern', answers.need)
     }
@@ -82,13 +84,13 @@ export function QuizResult({ result, answers, onRetry, onClose }: QuizResultProp
           <p className="text-sm text-foreground">
             <span className="font-semibold">⚠️ Важно при беременности и кормлении:</span> Некоторые активные компоненты (ретиноиды, кислоты) противопоказаны в этот период. <strong>Перед покупкой обсудите подобранный уход со специалистом.</strong>
           </p>
-          <ConsultationLink
+          <Link
             to={getConsultationUrl()}
             onClick={onClose}
-            className="ps-button mt-4 inline-block px-6 py-3 bg-accent text-accent-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11"
+            className="mt-4 inline-block px-6 py-3 bg-accent text-accent-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity min-h-11"
           >
             Спросить косметолога
-          </ConsultationLink>
+          </Link>
         </div>
       )}
 
@@ -162,7 +164,7 @@ export function QuizResult({ result, answers, onRetry, onClose }: QuizResultProp
                     handleAddToCart(index, variant.id)
                   }
                   disabled={isAdded || addingAll}
-                  className={`ps-button w-full py-2 px-4 rounded-pill font-semibold text-sm transition-colors duration-200 min-h-11 flex items-center justify-center gap-2 ${
+                  className={`w-full py-2 px-4 rounded-pill font-semibold text-sm transition-colors duration-200 min-h-11 flex items-center justify-center gap-2 ${
                     isAdded
                       ? 'bg-success/10 text-success'
                       : 'bg-primary text-primary-foreground hover:opacity-90'
@@ -188,7 +190,7 @@ export function QuizResult({ result, answers, onRetry, onClose }: QuizResultProp
         <button
           onClick={handleAddAll}
           disabled={addingAll}
-          className="ps-button w-full py-3 px-6 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
+          className="w-full py-3 px-6 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11"
         >
           Добавить всю программу
         </button>
@@ -196,23 +198,23 @@ export function QuizResult({ result, answers, onRetry, onClose }: QuizResultProp
         <Link
           to={`/catalog/all`}
           onClick={onClose}
-          className="ps-button ps-button--outline w-full py-3 px-6 border border-border text-foreground font-semibold rounded-pill hover:bg-muted transition-colors duration-200 min-h-11 flex items-center justify-center gap-2"
+          className="w-full py-3 px-6 border border-border text-foreground font-semibold rounded-pill hover:bg-muted transition-colors duration-200 min-h-11 flex items-center justify-center gap-2"
         >
           Показать похожие в каталоге
           <IconArrowRight className="w-4 h-4" />
         </Link>
 
-        <ConsultationLink
+        <Link
           to={getConsultationUrl()}
           onClick={onClose}
-          className="ps-button ps-button--outline w-full py-3 px-6 border border-border text-foreground font-semibold rounded-pill hover:bg-muted transition-colors duration-200 min-h-11 flex items-center justify-center"
+          className="w-full py-3 px-6 border border-border text-foreground font-semibold rounded-pill hover:bg-muted transition-colors duration-200 min-h-11 flex items-center justify-center"
         >
           Не уверены? Спросите косметолога
-        </ConsultationLink>
+        </Link>
 
         <button
           onClick={onRetry}
-          className="ps-button ps-button--outline w-full py-3 px-6 text-foreground hover:text-primary transition-colors duration-200 font-semibold"
+          className="w-full py-3 px-6 text-foreground hover:text-primary transition-colors duration-200 font-semibold"
         >
           Пройти заново
         </button>

@@ -1,9 +1,5 @@
-import { AccountSessionSkeleton } from '@/components/loading/AccountSessionSkeleton'
-import { useEffect } from 'react'
-import { useReadResource } from '@/hooks/useReadResource'
-import { LoadError, ReadSkeleton, PageReadError } from '@/components/loading/LoadingState'
+import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { useAuth, isApprovedPro } from '@/context/AuthContext'
 import { fetchApi } from '@/lib/api'
 import { formatPrice, pluralize } from '@/lib/format'
@@ -22,28 +18,43 @@ interface OrderPreview {
 
 export function OrdersPage() {
   const navigate = useNavigate()
-  const { isAuthed, user } = useAuth()
-  const { viewerKey, isLoading: authLoading, sessionError, retrySession } = useViewerReadScope()
-  const { data, loading, error, retry } = useReadResource(
-    isAuthed && viewerKey !== null ? 'orders' : null,
-    signal => fetchApi<{ items: OrderPreview[]; total: number }>('/api/v1/orders', { signal }),
-    undefined,
-    viewerKey,
-  )
+  const { isAuthed, isLoading: authLoading, user } = useAuth()
+  const [orders, setOrders] = useState<OrderPreview[]>([])
+  const [loading, setLoading] = useState(true)
+
   useEffect(() => {
-    if (!authLoading && !sessionError && !isAuthed) navigate('/auth?next=/orders')
-  }, [authLoading, sessionError, isAuthed, navigate])
+    if (authLoading) return
 
-  if (sessionError) return <div className="min-h-screen"><PageReadError error={sessionError} retry={retrySession} /></div>
-  if (authLoading || !isAuthed) return <AccountSessionSkeleton label="Загрузка заказов" />
-  if (loading && !data) return <ReadSkeleton label="Загрузка заказов" className="container-app py-12" />
-  if (error && !data) return <PageReadError error={error} retry={retry} />
+    if (!isAuthed) {
+      navigate('/auth?next=/orders')
+      return
+    }
 
-  const orders = data?.items ?? []
+    const loadOrders = async () => {
+      try {
+        const result = await fetchApi<{ items: OrderPreview[]; total: number }>('/api/v1/orders')
+        setOrders(result.items)
+      } catch (err) {
+        // Игнорируем ошибки загрузки
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadOrders()
+  }, [isAuthed, authLoading, navigate])
+
+  if (loading) {
+    return (
+      <div className="container-app py-12 text-center text-muted-foreground">
+        Загрузка…
+      </div>
+    )
+  }
+
   if (orders.length === 0) {
     return (
-      <div className="container-app py-12 md:py-20" aria-busy={loading}>
-        {error && <LoadError error={error} retry={retry} />}
+      <div className="container-app py-12 md:py-20">
         <div className="max-w-sm mx-auto text-center">
           <IconPackage className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h1 className="text-2xl font-heading font-bold text-foreground mb-2">
@@ -109,8 +120,7 @@ export function OrdersPage() {
   }
 
   return (
-    <div className="container-app py-12 md:py-16" aria-busy={loading}>
-      {error && <LoadError error={error} retry={retry} />}
+    <div className="container-app py-12 md:py-16">
       <h1 className="text-h3 md:text-h2 font-heading font-bold text-foreground mb-8 uppercase tracking-tight">
         Мои заказы
       </h1>
@@ -128,7 +138,7 @@ export function OrdersPage() {
               </div>
               <Link
                 to="/pro"
-                className="ps-button px-6 py-2 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="px-6 py-2 bg-primary text-primary-foreground font-semibold rounded-pill hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 Подать заявку
               </Link>

@@ -1,5 +1,3 @@
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
@@ -65,15 +63,10 @@ const POPULAR_LIMIT_MESSAGE =
 
 export function AdminProductEditPage() {
   const { id } = useParams()
-  return <ProductEditor key={id ?? 'new'} id={id} />
-}
-
-function ProductEditor({ id }: { id?: string }) {
   const navigate = useNavigate()
   const isNew = !id || id === 'new'
 
-  const { loading, error: readError, run } = useReadTask()
-  const popularRead = useReadTask(!isNew)
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -110,23 +103,47 @@ function ProductEditor({ id }: { id?: string }) {
   // null — список не загрузился, переключатель недоступен
   const [savedInPopular, setSavedInPopular] = useState<boolean | null>(null)
 
-  const loadEditor = () => run(signal => Promise.all([
-    adminGetProductDictionaries(signal),
-    isNew ? Promise.resolve(null) : adminGetProduct(id!, signal),
-  ]), ([dict, product]) => {
-    setDictionaries(dict)
-    if (!product) return
-    const details = formatDetails(product.details)
-    setFormData(product)
-    setDetailsText(details)
-    setSavedDetailsText(details)
-  })
+  const loadDictionaries = async () => {
+    try {
+      const dict = await adminGetProductDictionaries()
+      setDictionaries(dict)
+    } catch (err) {
+      console.error('Failed to load dictionaries', err)
+    }
+  }
 
-  const loadPopular = () => popularRead.run(adminGetPopular, popular => {
-    const pinned = popular.some(product => product.id === id)
-    setInPopular(pinned)
-    setSavedInPopular(pinned)
-  })
+  const loadProduct = async () => {
+    if (isNew) {
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    try {
+      const product = await adminGetProduct(id!)
+      setFormData(product)
+      setDetailsText(formatDetails(product.details))
+      setSavedDetailsText(formatDetails(product.details))
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message || 'Ошибка при загрузке товара')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loadPopular = async () => {
+    if (isNew) return
+    try {
+      const popular = await adminGetPopular()
+      const pinned = popular.some((p) => p.id === id)
+      setInPopular(pinned)
+      setSavedInPopular(pinned)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Не удалось загрузить «Выбор покупателей»')
+    }
+  }
 
   // Ошибка возвращается текстом, чтобы сбой не отменял уже сохранённые поля товара
   const savePopular = async (): Promise<string | null> => {
@@ -150,9 +167,8 @@ function ProductEditor({ id }: { id?: string }) {
   }
 
   useEffect(() => {
-    void loadEditor()
-    if (!isNew) void loadPopular()
-  }, [id, isNew])
+    Promise.all([loadDictionaries(), loadProduct(), loadPopular()])
+  }, [])
 
   const handleInputChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -379,8 +395,9 @@ function ProductEditor({ id }: { id?: string }) {
   const cardIssues = issues.filter(isDetailsIssue)
   const otherIssues = issues.filter((issue) => !isDetailsIssue(issue))
 
-  if (readError) return <PageReadError error={readError} retry={loadEditor} />
-  if (loading || !dictionaries) return <ReadSkeleton label="Загрузка данных товара" className="container-app py-12" />
+  if (loading) {
+    return <div className="container-app py-24 text-muted-foreground">Загрузка…</div>
+  }
 
   const skinTypeOptions = [
     { value: 'normal', label: 'Нормальная' },
@@ -430,7 +447,6 @@ function ProductEditor({ id }: { id?: string }) {
         </button>
       </div>
 
-      {popularRead.error && <LoadError error={popularRead.error} retry={loadPopular} />}
       {error && (
         <div className="bg-destructive/10 border border-destructive text-destructive rounded-block p-4 mb-8">
           {error}

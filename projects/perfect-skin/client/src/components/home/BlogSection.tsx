@@ -3,7 +3,6 @@ import { fetchPublicPosts, type PublicPostListItem } from '@/lib/admin-api'
 import { formatPostDate } from '@/lib/format'
 import { isDemoSections } from '@/lib/demo-mode'
 import { useHomeList } from '@/hooks/useHomeList'
-import { LoadingState, Skeleton, LoadError } from '@/components/loading/LoadingState'
 import { LABEL } from '@/components/about/classes'
 import { PostAdNote } from '@/components/blog/PostAdNote'
 import { SectionHeader } from '@/components/home/SectionHeader'
@@ -12,12 +11,12 @@ import { KIND_LABEL, SECTION_PATH, postPath } from '@/lib/post-path'
 const POSTS_COUNT = 3
 
 // Журнал на главной общий: статьи и новости вперемешку, свежие первыми
-async function loadPosts(signal: AbortSignal): Promise<PublicPostListItem[]> {
+async function loadPosts(): Promise<PublicPostListItem[]> {
   if (import.meta.env.DEV && isDemoSections()) {
     const { DEMO_ARTICLES, DEMO_NEWS } = await import('@/lib/home-demo')
     return [...DEMO_ARTICLES, ...DEMO_NEWS].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   }
-  return (await fetchPublicPosts({ limit: POSTS_COUNT }, signal)).items
+  return (await fetchPublicPosts({ limit: POSTS_COUNT })).items
 }
 
 type TitleTone = 'light' | 'accent' | 'dark'
@@ -40,22 +39,9 @@ function PostTitleLink({ post, tone }: { post: PublicPostListItem; tone: TitleTo
 }
 
 const CARD_MOTION =
-  'transition-transform duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+  'transition-transform duration-200 ease-out hover:-translate-y-1 active:scale-97 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100'
 
 const LONG_TITLE_LENGTH = 90
-const EDITORIAL_GRID = 'grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-4'
-
-function FeaturedPostsSkeleton() {
-  return (
-    <LoadingState label="Загрузка публикаций">
-      <div className={EDITORIAL_GRID}>
-        <Skeleton className="aspect-square rounded-block md:col-span-2 md:aspect-[7/4] xl:aspect-auto xl:min-h-[26rem]" />
-        <Skeleton className="h-28 rounded-block md:h-36 xl:h-full" />
-        <Skeleton className="hidden rounded-block md:block md:h-36 xl:h-full" />
-      </div>
-    </LoadingState>
-  )
-}
 
 function FeaturedPost({ post }: { post: PublicPostListItem }) {
   const frame = `group relative rounded-block aspect-[4/5] md:col-span-2 md:aspect-[2/1] xl:col-span-2 xl:aspect-auto xl:min-h-[26rem] ${CARD_MOTION}`
@@ -185,11 +171,11 @@ export function PostCard({ post, headingLevel = 3, showKind = false }: PostCardP
 }
 
 export function BlogSection() {
-  const {data: items, loading, error, retry} = useHomeList(loadPosts)
-  if (items ? items.length === 0 : !loading && !error) return null
+  const items = useHomeList(loadPosts, [])
+  if (!items || items.length < POSTS_COUNT) return null
 
-  const [lead, ...rest] = (items ?? []).slice(0, POSTS_COUNT)
-  const hasNews = items?.some((post) => post.kind === 'news')
+  const [lead, ...rest] = items.slice(0, POSTS_COUNT)
+  const hasNews = items.some((post) => post.kind === 'news')
 
   return (
     <section aria-labelledby="home-blog-title" data-home="blog" className="bg-background py-10 md:py-14">
@@ -201,19 +187,15 @@ export function BlogSection() {
           sub="Разбираем составы и уход по типу кожи, рассказываем о новинках магазина."
           links={[
             { to: SECTION_PATH.article, text: 'Все статьи' },
-            ...(hasNews || !items && loading ? [{ to: SECTION_PATH.news, text: 'Все новости', placeholder: !hasNews }] : []),
+            ...(hasNews ? [{ to: SECTION_PATH.news, text: 'Все новости' }] : []),
           ]}
         />
-        {!items && error && <LoadError error={error} retry={error.code === 'SNAPSHOT_CONTENT_UNAVAILABLE' ? undefined : retry} />}
-        {!items && loading && <FeaturedPostsSkeleton />}
-        {lead && (
-          <div className={EDITORIAL_GRID}>
-            <FeaturedPost post={lead} />
-            {rest.map((post) => (
-              <PostCard key={post.id} post={post} showKind />
-            ))}
-          </div>
-        )}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
+          <FeaturedPost post={lead} />
+          {rest.map((post) => (
+            <PostCard key={post.id} post={post} showKind />
+          ))}
+        </div>
       </div>
     </section>
   )

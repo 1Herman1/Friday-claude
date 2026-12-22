@@ -1,30 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { z } from 'zod'
+import { useState } from 'react'
 import type { Facets, FacetGroup } from '@/types/api'
-import type { CatalogFilters } from '@/hooks/useCatalogList'
 import { formatPrice } from '@/lib/format'
-import { LoadError, LoadingState, Skeleton } from '@/components/loading/LoadingState'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { useDialog } from '@/hooks/useDialog'
 
 interface FiltersProps {
   facets: Facets | null
-  loading?: boolean
-  error?: Error | null
-  retry?: () => void
   selectedFilters: {
     category?: string
     brand?: string[]
     line?: string[]
     need?: string[]
     skin?: string[]
-    active?: string[]
     minPrice?: number
     maxPrice?: number
     pro?: boolean
   }
-  onFilterChange: (filters: CatalogFilters) => void
+  onFilterChange: (filters: any) => void
   showCategories?: boolean
 }
 
@@ -42,8 +33,7 @@ function FacetCheckboxGroup({
   disabled?: boolean
 }) {
   const [expanded, setExpanded] = useState(facets.length <= 6)
-  const orderedFacets = [...facets.filter(facet => selectedValues.includes(facet.value)), ...facets.filter(facet => !selectedValues.includes(facet.value))]
-  const displayedFacets = expanded ? orderedFacets : orderedFacets.slice(0, 5)
+  const displayedFacets = expanded ? facets : facets.slice(0, 5)
   const hasMore = facets.length > 6
 
   return (
@@ -64,7 +54,7 @@ function FacetCheckboxGroup({
                   : selectedValues.filter(v => v !== facet.value)
                 onSelect(newValues)
               }}
-              disabled={(facet.count === 0 && !selectedValues.includes(facet.value)) || disabled}
+              disabled={facet.count === 0 || disabled}
               className="w-5 h-5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 accent-primary"
             />
             <span className={`text-sm ${facet.count === 0 ? 'text-muted-foreground' : 'text-foreground'}`}>
@@ -88,28 +78,14 @@ function FacetCheckboxGroup({
 
 export function Filters({
   facets,
-  loading,
-  error,
-  retry,
   selectedFilters,
   onFilterChange,
   showCategories = false,
 }: FiltersProps) {
-  const [minPrice, setMinPrice] = useState(() => selectedFilters.minPrice === undefined ? '' : String(selectedFilters.minPrice / 100))
-  const [maxPrice, setMaxPrice] = useState(() => selectedFilters.maxPrice === undefined ? '' : String(selectedFilters.maxPrice / 100))
-  useEffect(() => {
-    setMinPrice(selectedFilters.minPrice === undefined ? '' : String(selectedFilters.minPrice / 100))
-    setMaxPrice(selectedFilters.maxPrice === undefined ? '' : String(selectedFilters.maxPrice / 100))
-  }, [selectedFilters.minPrice, selectedFilters.maxPrice])
+  const [minPrice, setMinPrice] = useState(selectedFilters.minPrice || '')
+  const [maxPrice, setMaxPrice] = useState(selectedFilters.maxPrice || '')
   const [isOpen, setIsOpen] = useState(false)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const openerRef = useRef<HTMLButtonElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const returnFocus = useRef<readonly (HTMLElement | null)[]>([])
-  returnFocus.current = [openerRef.current]
-  const close = useCallback(() => setIsOpen(false), [])
-  const dialog = useDialog(isOpen && !isDesktop, close, closeRef, returnFocus)
-  useEffect(() => { if (isDesktop) setIsOpen(false) }, [isDesktop])
 
   const activeFilterCount = [
     selectedFilters.category ? 1 : 0,
@@ -117,33 +93,21 @@ export function Filters({
     selectedFilters.line?.length || 0,
     selectedFilters.need?.length || 0,
     selectedFilters.skin?.length || 0,
-    selectedFilters.active?.length || 0,
     minPrice ? 1 : 0,
     maxPrice ? 1 : 0,
     selectedFilters.pro ? 1 : 0,
   ].reduce((a, b) => a + b, 0)
 
   const handlePriceChange = () => {
-    const price = z.union([
-      z.literal('').transform(() => undefined),
-      z.string().regex(/^\d+(?:\.\d{1,2})?$/)
-        .transform(value => Math.round(Number(value) * 100))
-        .pipe(z.number().int().nonnegative().safe()),
-    ])
-    const parsed = z.object({ minPrice: price, maxPrice: price }).safeParse({ minPrice, maxPrice })
-    if (!parsed.success) return
     onFilterChange({
       ...selectedFilters,
-      ...parsed.data,
+      minPrice: minPrice ? parseInt(String(minPrice)) * 100 : undefined,
+      maxPrice: maxPrice ? parseInt(String(maxPrice)) * 100 : undefined,
     })
   }
 
   const content = (
     <div className="space-y-4">
-      {loading && !facets && <LoadingState label="Загрузка фильтров">
-        <Skeleton className="h-11 w-full" />
-      </LoadingState>}
-      {error && <LoadError error={error} retry={retry} />}
       {showCategories && facets?.categories && (
         <FacetCheckboxGroup
           label="Категория"
@@ -189,10 +153,39 @@ export function Filters({
         />
       )}
 
+      {facets?.needs && (
+        <FacetCheckboxGroup
+          label="Потребности"
+          facets={facets.needs}
+          selectedValues={selectedFilters.need || []}
+          onSelect={values => {
+            onFilterChange({
+              ...selectedFilters,
+              need: values.length ? values : undefined,
+              offset: 0,
+            })
+          }}
+        />
+      )}
+
+      {facets?.skinTypes && (
+        <FacetCheckboxGroup
+          label="Тип кожи"
+          facets={facets.skinTypes}
+          selectedValues={selectedFilters.skin || []}
+          onSelect={values => {
+            onFilterChange({
+              ...selectedFilters,
+              skin: values.length ? values : undefined,
+              offset: 0,
+            })
+          }}
+        />
+      )}
 
       {/* Professional Products Filter */}
       <div className="border-b border-border py-3 last:border-b-0">
-        <label className="flex items-center gap-3 cursor-pointer min-h-11">
+        <label className="flex items-center gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={selectedFilters.pro || false}
@@ -216,8 +209,7 @@ export function Filters({
             <div className="flex gap-2">
               <input
                 type="number"
-                placeholder="От" aria-label="Цена от, рублей"
-                min="0" step="0.01"
+                placeholder="От" id="price-min" aria-label="Цена от, рублей"
                 value={minPrice}
                 onChange={e => setMinPrice(e.target.value)}
                 onBlur={handlePriceChange}
@@ -225,8 +217,7 @@ export function Filters({
               />
               <input
                 type="number"
-                placeholder="До" aria-label="Цена до, рублей"
-                min="0" step="0.01"
+                placeholder="До" id="price-max" aria-label="Цена до, рублей"
                 value={maxPrice}
                 onChange={e => setMaxPrice(e.target.value)}
                 onBlur={handlePriceChange}
@@ -255,14 +246,13 @@ export function Filters({
               line: undefined,
               need: undefined,
               skin: undefined,
-              active: undefined,
               minPrice: undefined,
               maxPrice: undefined,
               pro: undefined,
               offset: 0,
             })
           }}
-          className="w-full min-h-11 py-2 text-sm text-primary hover:text-primary/80 transition-colors font-semibold"
+          className="w-full py-0.5 text-sm text-primary hover:text-primary/80 transition-colors font-semibold"
         >
           Очистить фильтры ({activeFilterCount})
         </button>
@@ -274,9 +264,6 @@ export function Filters({
     return (
       <>
         <button
-          ref={openerRef}
-          aria-expanded={isOpen}
-          aria-haspopup="dialog"
           onClick={() => setIsOpen(!isOpen)}
           className="w-full flex items-center gap-2 px-4 py-3 bg-card border border-border-strong rounded-block font-semibold text-foreground min-h-11 mb-4"
         >
@@ -288,11 +275,10 @@ export function Filters({
           )}
         </button>
 
-        {dialog.mounted && createPortal(
-          <div className="fixed inset-0 bg-foreground/40 z-[90] lg:hidden" onClick={close}>
+        {isOpen && (
+          <div className="fixed inset-0 bg-foreground/40 z-40 lg:hidden" onClick={() => setIsOpen(false)}>
             <div
-              ref={dialog.dialogRef}
-              className="fixed bottom-0 left-0 right-0 bg-card rounded-block max-h-[80dvh] overflow-y-auto overscroll-contain z-[91]"
+              className="fixed bottom-0 left-0 right-0 bg-card rounded-block max-h-[80vh] overflow-y-auto z-50"
               onClick={e => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -301,18 +287,17 @@ export function Filters({
               <div className="sticky top-0 flex items-center justify-between px-4 py-3 border-b border-border bg-card">
                 <h2 className="font-heading font-bold text-foreground">Фильтры</h2>
                 <button
-                  ref={closeRef}
-                  onClick={close}
+                  onClick={() => setIsOpen(false)}
                   aria-label="Закрыть фильтры"
                   className="min-w-11 min-h-11 flex items-center justify-center text-2xl text-foreground"
                 >
                   ×
                 </button>
               </div>
-              <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{content}</div>
+              <div className="p-4">{content}</div>
             </div>
           </div>
-        , document.body)}
+        )}
       </>
     )
   }

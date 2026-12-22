@@ -1,5 +1,3 @@
-import { mediaQuery, saveDataEnabled } from '@/lib/browser-capabilities'
-import { preloadImage } from '@/lib/preload-image'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useProductDetail } from '@/hooks/useProductDetail'
 import { PriceTag } from '@/components/product/PriceTag'
@@ -68,14 +66,6 @@ const PLAY_RATE = { desktop: [1.4, 1.05, 1, 1], mobile: [1.25, 1.05, 1, 1] }
 // Телефон: ряд товаров в кадре 9:16 — по центру на 51 % высоты кадра
 const MOBILE_BAND = 0.51
 
-function releaseSceneVideo(video: HTMLVideoElement) {
-  video.onended = null
-  video.ontimeupdate = null
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
-}
-
 export function BestsellerScene() {
   const containerRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
@@ -83,14 +73,12 @@ export function BestsellerScene() {
   // Кадры сцены качаем только рядом с экраном и для текущего и соседних шагов; показанный кадр не убираем
   const shownRef = useRef(new Set<number>())
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([null, null, null, null])
-  // React clears current refs before passive cleanup; detached loaders still own their source.
-  const mediaNodesRef = useRef(new Set<HTMLVideoElement>())
   const primedRef = useRef(false)
   const videoReadyRef = useRef<boolean[]>([false, false, false, false])
   const [isVisible, setIsVisible] = useState(false)
   const [isNear, setIsNear] = useState(false)
   const [, setVideoReady] = useState<boolean[]>([false, false, false, false])
-  const [isReducedMotion, setIsReducedMotion] = useState(() => mediaQuery('(prefers-reduced-motion: reduce)').matches || saveDataEnabled() || typeof IntersectionObserver !== 'function')
+  const [isReducedMotion, setIsReducedMotion] = useState(false)
   const markReady = () =>
     setVideoReady((prev) => {
       const next = prev.map((r, i) => r || (videoRefs.current[i]?.readyState ?? 0) >= 2)
@@ -104,7 +92,6 @@ export function BestsellerScene() {
   const fillRefs = useRef<(HTMLDivElement | null)[]>([null, null, null, null])
   const stopRef = useRef(-1)
   const playingRef = useRef<number | null>(null)
-  const playOwnerRef = useRef<{ video: HTMLVideoElement; clip: number } | null>(null)
   const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' ? isWideScene() : true)
 
   // Загружаем товары по слагам
@@ -121,7 +108,6 @@ export function BestsellerScene() {
   // Пока сцена закреплена, браузер не начинает прокрутку от касания вовсе — свайп превращается в шаг
   const scenePinned = useScenePinned()
   useEffect(() => () => {
-    playOwnerRef.current = null
     playingRef.current = null
     setScenePinned(false)
     document.documentElement.style.overflow = ''
@@ -129,16 +115,13 @@ export function BestsellerScene() {
 
   // Проверяем prefers-reduced-motion
   useEffect(() => {
-    const query = mediaQuery('(prefers-reduced-motion: reduce)')
-    const update = () => setIsReducedMotion(query.matches || saveDataEnabled() || typeof IntersectionObserver !== 'function')
-    const connection = (navigator as Navigator & { connection?: Partial<EventTarget> }).connection
-    update()
-    query.addEventListener('change', update)
-    connection?.addEventListener?.('change', update)
-    return () => {
-      query.removeEventListener('change', update)
-      connection?.removeEventListener?.('change', update)
-    }
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setIsReducedMotion(prefersReduced)
+
+    const listener = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches)
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', listener)
+    return () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').removeEventListener('change', listener)
   }, [])
 
   // Отслеживаем размер экрана и перезагружаем видео при смене breakpoint
@@ -146,7 +129,6 @@ export function BestsellerScene() {
     const handleResize = () => {
       const newIsDesktop = isWideScene()
       if (newIsDesktop !== isDesktop) {
-        playOwnerRef.current = null
         setIsDesktop(newIsDesktop)
         setScenePinned(false)
         // Другой формат — другие ролики: играющий ролик не доиграет, сцена встаёт в начало.
@@ -171,7 +153,7 @@ export function BestsellerScene() {
 
   // IntersectionObserver для запуска/остановки rAF и предзагрузки видео
   useEffect(() => {
-    if (!containerRef.current || typeof IntersectionObserver !== 'function') return
+    if (!containerRef.current) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -375,13 +357,14 @@ export function BestsellerScene() {
     }
   }, [isVisible, isReducedMotion, isDesktop])
 
-  // Validate and warm each same-origin video in sequence before exposing its literal URL.
-  // Object URLs are deliberately avoided: the media policy only permits 'self'.
-  const [sources, setSources] = useState<(string | null)[]>([null, null, null, null])
+  // Ролики целиком в памяти до показа: потоковая догрузка подвешивала 3-й и 4-й ролик.
+  // Пока ролик шага не в памяти (медленная сеть, экономия трафика), сцена листает
+  // стоп-кадры — без пустого экрана и подвисаний; догрузился — дальше идёт видео.
+  const [blobs, setBlobs] = useState<(string | null)[]>([null, null, null, null])
   // Кадры старта и первого товара уже в браузере — можно звать остальные, не отбирая у них канал
   const [framesReady, setFramesReady] = useState(false)
-  const sourcesRef = useRef(sources)
-  sourcesRef.current = sources
+  const blobsRef = useRef(blobs)
+  blobsRef.current = blobs
   useEffect(() => {
     if (!isNear || isReducedMotion) return
     let alive = true
@@ -394,7 +377,13 @@ export function BestsellerScene() {
     if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType ?? '')) return
     const list = isDesktop ? VIDEO_CONFIG.desktop : VIDEO_CONFIG.mobile
     const fmtNow = isDesktop ? 'desktop' : 'mobile'
-    const preload = (src: string) => preloadImage(src, abort.signal)
+    const preload = (src: string) =>
+      new Promise<void>((resolve) => {
+        const img = new Image()
+        img.setAttribute('fetchpriority', 'high')
+        img.onload = img.onerror = () => resolve()
+        img.src = src
+      })
     // Очередь, а не толпа: на медленной сети параллельные ролики забирали канал у кадров,
     // и сцена стояла пустой. Сначала кадры старта и первого товара, потом ролики по одному.
     void (async () => {
@@ -402,19 +391,18 @@ export function BestsellerScene() {
       if (!alive) return
       await preload(VIDEO_CONFIG.stepPoster(fmtNow, 0))
       if (!alive) return
-      setFramesReady(() => alive)
+      setFramesReady(true)
       for (let i = 0; i < list.length; i++) {
         if (!alive) return
         try {
-          const url = `${list[i].replace(/\.mp4$/, `.${ext}`)}${MEDIA_V}`
-          const res = await fetch(url, { signal: abort.signal, redirect: 'error' })
+          const res = await fetch(`${list[i].replace(/\.mp4$/, `.${ext}`)}${MEDIA_V}`, { signal: abort.signal })
           // Сервер на несуществующий файл может вернуть index.html со статусом 200.
           if (!res.ok || !res.headers.get('content-type')?.startsWith('video/')) continue
-          const bytes = await res.arrayBuffer()
-          if (!bytes.byteLength) continue
+          const blob = await res.blob()
           if (!alive) return
+          const url = URL.createObjectURL(blob)
           urls.push(url)
-          setSources((prev) => alive ? prev.map((b, j) => (j === i ? url : b)) : prev)
+          setBlobs((prev) => prev.map((b, j) => (j === i ? url : b)))
         } catch {
           // Без ролика шаг остаётся стоп-кадром; при уходе со страницы загрузка прервана.
           if (!alive) return
@@ -423,16 +411,9 @@ export function BestsellerScene() {
     })()
     return () => {
       alive = false
-      playOwnerRef.current = null
       abort.abort()
-      mediaNodesRef.current.forEach((video) => {
-        if (urls.includes(video.getAttribute('src') ?? '') || urls.includes(video.currentSrc)) {
-          releaseSceneVideo(video)
-        }
-        if (!video.isConnected) mediaNodesRef.current.delete(video)
-      })
-      sourcesRef.current = sourcesRef.current.map((url) => urls.includes(url ?? '') ? null : url)
-      setSources((prev) => prev.map((url) => urls.includes(url ?? '') ? null : url))
+      urls.forEach((u) => URL.revokeObjectURL(u))
+      setBlobs([null, null, null, null])
       setFramesReady(false)
     }
   }, [isNear, isReducedMotion, isDesktop])
@@ -440,9 +421,12 @@ export function BestsellerScene() {
   // Очищаем видео при размонтировании
   useEffect(() => {
     return () => {
-      playOwnerRef.current = null
-      mediaNodesRef.current.forEach(releaseSceneVideo)
-      mediaNodesRef.current.clear()
+      videoRefs.current.forEach(video => {
+        if (video) {
+          video.pause()
+          video.src = ''
+        }
+      })
     }
   }, [])
 
@@ -450,8 +434,7 @@ export function BestsellerScene() {
   // Жест во время ролика сразу ставит его товар и запускает следующий; без ролика в памяти — стоп-кадр.
   const segRef = useRef(-1)
   function startClip(clip: number) {
-    playOwnerRef.current = null
-    if (!sourcesRef.current[clip] || (videoRefs.current[clip]?.readyState ?? 0) < 2) {
+    if (!blobsRef.current[clip]) {
       // Ролик ещё не в памяти — стоп-кадры: сразу встаём туда, куда прокрутили.
       const target = Math.min(3, Math.max(segRef.current, clip))
       segRef.current = target
@@ -466,14 +449,10 @@ export function BestsellerScene() {
     setPlaying(clip)
     setPlayFrac(0)
     if (!video) return
-    const owner = { video, clip }
-    playOwnerRef.current = owner
-    const ownsPlay = () => playOwnerRef.current === owner && videoRefs.current[clip] === video && playingRef.current === clip
     video.currentTime = 0
     video.playbackRate = PLAY_RATE[isWideScene() ? 'desktop' : 'mobile'][clip]
     video.onended = () => {
-      if (!ownsPlay()) return
-      playOwnerRef.current = null
+      if (playingRef.current !== clip) return
       playingRef.current = null
       stopRef.current = clip
       setStop(clip)
@@ -481,11 +460,11 @@ export function BestsellerScene() {
       if (segRef.current > clip) startClip(clip + 1)
     }
     video.ontimeupdate = () => {
-      if (ownsPlay() && video.duration) setPlayFrac(video.currentTime / video.duration)
+      if (playingRef.current === clip && video.duration) setPlayFrac(video.currentTime / video.duration)
     }
     // Бегунок идёт за роликом каждый кадр, а не 4 раза в секунду, как timeupdate.
     const follow = () => {
-      if (!ownsPlay()) return
+      if (playingRef.current !== clip) return
       const fill = fillRefs.current[clip]
       if (fill && video.duration) fill.style.width = `${(video.currentTime / video.duration) * 100}%`
       requestAnimationFrame(follow)
@@ -493,12 +472,11 @@ export function BestsellerScene() {
     requestAnimationFrame(follow)
     // pause() от следующего жеста отклоняет play() с AbortError — это не сбой ролика
     video.play().catch((e: unknown) => {
-      if ((e as { name?: string })?.name !== 'AbortError' && ownsPlay()) finishClip(clip)
+      if ((e as { name?: string })?.name !== 'AbortError' && playingRef.current === clip) finishClip(clip)
     })
   }
   // Жест во время ролика: ролик сразу встаёт на свой товар.
   function finishClip(clip: number) {
-    playOwnerRef.current = null
     const video = videoRefs.current[clip]
     if (video) {
       video.onended = null
@@ -513,7 +491,6 @@ export function BestsellerScene() {
   }
   // Назад и вне сцены — без проигрывания: сразу точный кадр шага seg.
   function jumpTo(seg: number) {
-    playOwnerRef.current = null
     if (playingRef.current !== null) videoRefs.current[playingRef.current]?.pause()
     playingRef.current = null
     stopRef.current = seg
@@ -701,14 +678,12 @@ export function BestsellerScene() {
               <video
                 ref={el => {
                   videoRefs.current[idx] = el
-                  if (el) mediaNodesRef.current.add(el)
                   // Колбэк вызывается на каждом рендере — слушатели вешаем один раз на элемент
                   if (el && !el.dataset.wired) {
                     el.dataset.wired = '1'
                     el.muted = true
                     el.setAttribute('muted', '')
                     const handleReady = () => {
-                      if (videoRefs.current[idx] !== el) return
                       videoReadyRef.current[idx] = el.readyState >= 2
                       markReady()
                     }
@@ -717,7 +692,7 @@ export function BestsellerScene() {
                   }
                 }}
                 className="w-full h-full object-cover"
-                src={sources[idx] ?? undefined}
+                src={blobs[idx] ?? undefined}
                 poster={wants(idx) ? VIDEO_CONFIG.startPoster(fmt, idx) : undefined}
                 muted
                 playsInline
@@ -736,7 +711,7 @@ export function BestsellerScene() {
                 />
               )}
               {/* Ролик ещё не в памяти — стартовый кадр шага, на остановке он растворяется в кадр товара */}
-              {view.segment === idx && !sources[idx] && wants(idx) && (
+              {view.segment === idx && !blobs[idx] && wants(idx) && (
                 <img
                   src={VIDEO_CONFIG.startPoster(fmt, idx)}
                   alt=""
@@ -823,7 +798,7 @@ export function BestsellerScene() {
                           <p className="mb-5 text-body-sm text-muted-foreground">Сейчас нет в продаже</p>
                           <Link
                             to={`/catalog?brand=${cardMissing?.brandSlug}`}
-                            className="ps-button ps-button--outline flex items-center justify-center w-full px-4 py-2 min-h-11 border border-primary text-primary rounded-pill font-heading font-bold text-body-sm hover:bg-primary hover:text-primary-foreground transition-colors duration-200 motion-reduce:transition-none"
+                            className="flex items-center justify-center w-full px-4 py-2 min-h-11 border border-primary text-primary rounded-pill font-heading font-bold text-body-sm hover:bg-primary hover:text-primary-foreground transition-colors duration-200 motion-reduce:transition-none"
                           >
                             Смотреть в каталоге
                           </Link>
@@ -908,7 +883,7 @@ export function BestsellerScene() {
                 ) : (
                   <Link
                     to={`/catalog?brand=${mMissing?.brandSlug}`}
-                    className="ps-button ps-button--outline flex items-center justify-center w-full min-h-11 px-2 border border-primary text-primary rounded-pill font-heading font-bold text-body-sm leading-tight text-center hover:bg-primary hover:text-primary-foreground transition-colors duration-200 motion-reduce:transition-none"
+                    className="flex items-center justify-center w-full min-h-11 px-2 border border-primary text-primary rounded-pill font-heading font-bold text-body-sm leading-tight text-center hover:bg-primary hover:text-primary-foreground transition-colors duration-200 motion-reduce:transition-none"
                   >
                     Смотреть в каталоге
                   </Link>
@@ -962,7 +937,7 @@ function ProductCardButton({ product, user, onAddToCart }: ProductCardButtonProp
     return (
       <Link
         to="/pro"
-        className="ps-button w-full py-2 px-4 bg-accent text-accent-foreground text-center font-heading font-bold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11 flex items-center justify-center text-body-sm"
+        className="w-full py-2 px-4 bg-accent text-accent-foreground text-center font-heading font-bold rounded-pill hover:opacity-90 transition-opacity duration-200 min-h-11 flex items-center justify-center text-body-sm"
       >
         Для специалистов
       </Link>
@@ -973,7 +948,7 @@ function ProductCardButton({ product, user, onAddToCart }: ProductCardButtonProp
     <button
       onClick={handleClick}
       disabled={(!product?.inStock && state !== 'added') || state === 'loading'}
-      className={`ps-button w-full py-2 px-3 leading-tight font-heading font-bold rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-200 min-h-11 text-body-sm ${
+      className={`w-full py-2 px-3 leading-tight font-heading font-bold rounded-pill hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-200 min-h-11 text-body-sm ${
         state === 'added' ? 'border border-primary text-primary bg-card' : 'bg-primary text-primary-foreground'
       }`}
     >

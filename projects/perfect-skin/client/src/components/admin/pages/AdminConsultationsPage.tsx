@@ -1,6 +1,4 @@
-import { useAdminListRead } from '../useAdminListRead'
-import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { fetchApi, ApiError } from '@/lib/api'
 import {
   adminRevokeConsultationMarketing,
@@ -44,8 +42,11 @@ const MARKETING_LABELS: Record<AdminConsultation['marketingConsent'], string> = 
 }
 
 export function AdminConsultationsPage() {
+  const [consultations, setConsultations] = useState<AdminConsultation[]>([])
+  const [total, setTotal] = useState(0)
   const [skip, setSkip] = useState(0)
   const [status, setStatus] = useState<'all' | 'new' | 'contacted' | 'scheduled' | 'done' | 'cancelled'>('new')
+  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState<string | null>(null)
   const [revoking, setRevoking] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -55,17 +56,36 @@ export function AdminConsultationsPage() {
 
   const limit = 20
 
-  const query = new URLSearchParams({ status, skip: String(skip), limit: String(limit) }).toString()
-  const { data, loading, error: readError, retry: loadConsultations, update } = useAdminListRead(
-    query,
-    signal => fetchApi<AdminConsultationsResponse>(`/api/v1/admin/consultations?${query}`, { signal }),
-  )
-  const consultations = data?.items ?? []
-  const total = data?.total ?? 0
+  useEffect(() => {
+    let ignore = false
 
-  const setConsultations = (apply: (items: AdminConsultationsResponse['items']) => AdminConsultationsResponse['items']) => {
-    update(current => ({ ...current, items: apply(current.items) }))
-  }
+    const loadConsultations = async () => {
+      setLoading(true)
+      try {
+        const query = new URLSearchParams({
+          status: status === 'all' ? 'all' : status,
+          skip: skip.toString(),
+          limit: limit.toString(),
+        })
+        const data = await fetchApi<AdminConsultationsResponse>(`/api/v1/admin/consultations?${query}`)
+        if (ignore) return
+        setConsultations(data.items)
+        setTotal(data.total)
+        setErrorMessage('')
+      } catch (error) {
+        if (ignore) return
+        console.error('Failed to load consultations:', error)
+        setErrorMessage('Ошибка при загрузке заявок')
+      } finally {
+        if (!ignore) setLoading(false)
+      }
+    }
+
+    loadConsultations()
+    return () => {
+      ignore = true
+    }
+  }, [status, skip])
 
   const handleStatusChange = async (id: string) => {
     const newStatus = editingStatus[id]
@@ -169,12 +189,11 @@ export function AdminConsultationsPage() {
           ))}
         </div>
 
-        {readError && <LoadError error={readError} retry={loadConsultations} />}
         {/* Table */}
         <div className="overflow-x-auto border border-border rounded-block bg-card">
-          {loading && !data ? (
-            <ReadSkeleton label="Загрузка консультаций" className="p-8" />
-          ) : readError && consultations.length === 0 ? null : consultations.length === 0 ? (
+          {loading ? (
+            <div className="p-8 text-center text-muted-foreground">Загрузка…</div>
+          ) : consultations.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">Нет заявок</div>
           ) : (
             <table className="w-full">
@@ -188,7 +207,7 @@ export function AdminConsultationsPage() {
                   <th className="px-6 py-3 text-left text-sm font-semibold text-foreground">Действия</th>
                 </tr>
               </thead>
-              <tbody aria-busy={loading}>
+              <tbody>
                 {consultations.map((c) => (
                   <tr key={c.id} className="border-b border-border last:border-b-0 hover:bg-muted/50">
                     <td className="px-6 py-4 text-sm text-foreground">

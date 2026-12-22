@@ -4,11 +4,7 @@
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "target": "ES2022"
+    "allowSyntheticDefaultImports": true
   },
-  "include": [
-    "vite.config.ts",
-    "build/**/*.ts"
-  ]
+  "include": ["vite.config.ts"]
 }

@@ -1,5 +1,3 @@
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, PageReadError } from '@/components/loading/LoadingState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -84,20 +82,40 @@ export function AdminBonusSettingsPage() {
   const canEdit = user?.role === 'super_admin'
   const [data, setData] = useState<AdminBonusSettingsResponse | null>(null)
   const [form, setForm] = useState<SettingsForm | null>(null)
-  const { error: readError, run } = useReadTask()
+  const [loadFailed, setLoadFailed] = useState(false)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
   const applyResponse = (response: AdminBonusSettingsResponse) => {
     setData(response)
     setForm(toForm(response.settings))
+    setLoadFailed(false)
   }
 
-  const load = () => run(adminGetBonusSettings, applyResponse)
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    let ignore = false
+    adminGetBonusSettings()
+      .then((response) => {
+        if (!ignore) applyResponse(response)
+      })
+      .catch(() => {
+        if (!ignore) setLoadFailed(true)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [])
 
-  if (readError) return <PageReadError error={readError} retry={load} />
-  if (!data || !form) return <ReadSkeleton label="Загрузка настроек бонусов" className="container-app py-12" />
+  if (loadFailed) {
+    return (
+      <div className="container-app py-12">
+        <p role="alert" className="text-sm text-destructive">Не удалось загрузить настройки бонусов</p>
+      </div>
+    )
+  }
+  if (!data || !form) {
+    return <div className="container-app py-12 text-muted-foreground">Загрузка…</div>
+  }
 
   const set = <K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) => {
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev))

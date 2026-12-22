@@ -1,5 +1,3 @@
-import { useReadTask } from '@/hooks/useReadTask'
-import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -19,16 +17,12 @@ const LABEL = 'block text-sm font-sans text-muted-foreground mb-2'
 
 export function AdminBonusAccountPage() {
   const { userId = '' } = useParams()
-  return <BonusAccountDetail key={userId} userId={userId} />
-}
-
-function BonusAccountDetail({ userId }: { userId: string }) {
   const { user } = useAuth()
   const canAdjust = user?.role === 'super_admin' || user?.role === 'orders_manager'
   const [detail, setDetail] = useState<AdminBonusAccountDetail | null>(null)
   const [transactions, setTransactions] = useState<AdminBonusTx[]>([])
-  const { error: readError, run } = useReadTask()
-  const more = useReadTask(false)
+  const [loadFailed, setLoadFailed] = useState<string | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [amountText, setAmountText] = useState('')
   const [reason, setReason] = useState('')
   const [expiresText, setExpiresText] = useState('')
@@ -38,26 +32,44 @@ function BonusAccountDetail({ userId }: { userId: string }) {
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState<string | null>(null)
 
-  const load = () => run(
-    signal => adminGetBonusAccount(userId, PAGE_SIZE, 0, signal),
-    result => {
-      setDetail(result)
-      setTransactions(result.transactions)
-    },
-  )
-  useEffect(() => { void load() }, [userId])
+  useEffect(() => {
+    let ignore = false
+    adminGetBonusAccount(userId, PAGE_SIZE, 0)
+      .then((result) => {
+        if (ignore) return
+        setDetail(result)
+        setTransactions(result.transactions)
+      })
+      .catch((err) => {
+        if (!ignore) setLoadFailed(err instanceof ApiError && err.status === 404 ? 'Счёт не найден' : 'Не удалось загрузить счёт')
+      })
+    return () => {
+      ignore = true
+    }
+  }, [userId])
 
-  if (readError instanceof ApiError && readError.status === 404) return <div className="container-app py-12">
-    <p role="alert" className="text-sm text-destructive mb-4">Счёт не найден</p>
-    <Link to="/admin/bonus" className="text-primary underline underline-offset-2 min-h-11 inline-flex items-center">К списку участников</Link>
-  </div>
-  if (readError) return <PageReadError error={readError} retry={load} />
-  if (!detail) return <ReadSkeleton label="Загрузка бонусного счёта" className="container-app py-12" />
+  if (loadFailed) {
+    return (
+      <div className="container-app py-12">
+        <p role="alert" className="text-sm text-destructive mb-4">{loadFailed}</p>
+        <Link to="/admin/bonus" className="text-primary underline underline-offset-2 min-h-11 inline-flex items-center">К списку участников</Link>
+      </div>
+    )
+  }
+  if (!detail) return <div className="container-app py-12 text-muted-foreground">Загрузка…</div>
 
-  const loadMore = () => more.run(signal => adminGetBonusAccount(userId, PAGE_SIZE, transactions.length, signal), next => {
-    setTransactions(previous => [...previous, ...next.transactions])
-    setDetail(previous => previous ? { ...previous, total: next.total } : previous)
-  })
+  const loadMore = async () => {
+    setLoadingMore(true)
+    try {
+      const next = await adminGetBonusAccount(userId, PAGE_SIZE, transactions.length)
+      setTransactions((prev) => [...prev, ...next.transactions])
+      setDetail((prev) => (prev ? { ...prev, total: next.total } : prev))
+    } catch {
+      setFormError('Не удалось загрузить историю')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   const review = (event: FormEvent) => {
     event.preventDefault()
@@ -223,10 +235,9 @@ function BonusAccountDetail({ userId }: { userId: string }) {
           )}
           {transactions.length < total && (
             <div className="p-4">
-              <button type="button" onClick={loadMore} disabled={more.loading || !!more.error} className="px-5 py-2 border border-border-strong rounded-pill disabled:opacity-50 min-h-11">
-                {more.loading ? 'Загрузка…' : 'Показать ещё'}
+              <button type="button" onClick={loadMore} disabled={loadingMore} className="px-5 py-2 border border-border-strong rounded-pill disabled:opacity-50 min-h-11">
+                {loadingMore ? 'Загрузка…' : 'Показать ещё'}
               </button>
-              {more.error && <LoadError error={more.error} retry={loadMore} />}
             </div>
           )}
         </section>

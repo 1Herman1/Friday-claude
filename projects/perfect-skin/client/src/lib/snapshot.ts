@@ -1,12 +1,7 @@
 // Snapshot mode: resolves the four catalog GET endpoints from a static
 // JSON dump instead of the live API. Mirrors server filter/sort/facet
 // semantics from server/src/services/catalog.service.ts over 57 items.
-import guestPro from '@/review/guest-pro-capture.json'
-import { z } from 'zod'
 import { ApiError } from './api'
-import { productSearchRank, buildActiveIndex } from '@ps/shared'
-import { CONCERNS, SKIN_TYPES } from '../../../server/src/lib/dictionaries'
-import { ProductDetailsSchema } from '../../../server/src/lib/product-details'
 import type {
   CategoriesTreeResponse,
   Facets,
@@ -28,103 +23,24 @@ interface CatalogSnapshot {
   labels: Record<'categories' | 'brands' | 'lines' | 'needs' | 'skinTypes', Record<string, string>>
 }
 
-// Match the consumed API types and the producer's product/category schemas.
-// Validate without replacing the payload: optional and extension fields survive.
-const namedSlug = z.object({ name: z.string(), slug: z.string().min(1) })
-const reference = namedSlug.extend({ id: z.string().uuid() })
-const variant = z.object({
-  id: z.string().uuid(), volumeValue: z.number(), volumeUnit: z.enum(['ml', 'g', 'pcs']),
-  volumeLabel: z.string(), retailPrice: z.number().int().nullable(),
-  oldRetailPrice: z.number().int().nullable(), wholesalePrice: z.number().int().nullable().optional(),
-  stock: z.number().int(), sku: z.string().nullable(),
-  isProfessional: z.boolean().optional(), priceHidden: z.boolean().optional(),
-})
-const productDetail: z.ZodType<ProductCardExtended> = z.object({
-  id: z.string().uuid(), slug: z.string().min(1), name: z.string(),
-  brand: reference.nullable(), line: reference.nullable(), image: z.string().nullable(),
-  skinTypes: z.array(z.string()), needs: z.array(z.string()),
-  minPrice: z.number().int().nullable(), oldPrice: z.number().int().nullable(),
-  priceHidden: z.boolean().optional(), isProfessional: z.boolean().optional(),
-  inStock: z.boolean(), variants: z.array(variant), images: z.array(z.string()),
-  shortDescription: z.string().nullable(), description: z.string(),
-  usage: z.string().nullable(), inciText: z.string().nullable(),
-  ingredients: z.array(namedSlug.extend({ concentration: z.string().nullable(), isKey: z.boolean() })),
-  categories: z.array(namedSlug), details: ProductDetailsSchema.nullable().optional(),
-  seo: z.object({ title: z.string().nullable(), description: z.string().nullable() }),
-})
-const categoryTree: z.ZodType<CategoriesTreeResponse> = reference.extend({
-  image: z.string().nullable(), productCount: z.number().int(),
-  children: z.lazy(() => z.array(categoryTree)),
-})
-const labels = z.record(z.string())
-const snapshotSchema: z.ZodType<CatalogSnapshot> = z.object({
-  generatedAt: z.string(),
-  products: z.array(z.object({
-    detail: productDetail,
-    meta: z.object({ newestRank: z.number(), popularRank: z.number() }),
-  })),
-  categoriesTree: z.array(categoryTree),
-  labels: z.object({ categories: labels, brands: labels, lines: labels, needs: labels, skinTypes: labels }),
-})
-
 // Копия бывшего словаря сервера (теперь Product.previousSlugs): снимок — демо без базы
 const SLUG_ALIASES: Record<string, string> = {
   'veevenom-serum-syvorotka-pchelinyj-yad': 'beevenom-serum-syvorotka-pchelinyj-yad',
 }
 
 let cache: Promise<CatalogSnapshot> | null = null
-let pending: { controller: AbortController; readers: number } | null = null
 
-export function loadSnapshot(signal?: AbortSignal | null): Promise<CatalogSnapshot> {
-  const cancelled = () => signal?.reason ?? new DOMException('Загрузка отменена', 'AbortError')
-  if (signal?.aborted) return Promise.reject(cancelled())
+export function loadSnapshot(): Promise<CatalogSnapshot> {
   if (!cache) {
-    const request = { controller: new AbortController(), readers: 0 }
-    pending = request
-    const promise = fetch(`${import.meta.env.BASE_URL}snapshot/catalog.json`, { signal: request.controller.signal }).then(async (res) => {
+    cache = fetch(`${import.meta.env.BASE_URL}snapshot/catalog.json`).then((res) => {
       if (!res.ok) throw new ApiError(500, 'SNAPSHOT_ERROR', 'Каталог недоступен')
-      const invalid = () => new ApiError(502, 'INVALID_SNAPSHOT', 'Некорректный снимок каталога. Повторите попытку.')
-      let data: unknown
-      try {
-        data = await res.json()
-      } catch {
-        if (request.controller.signal.aborted) throw request.controller.signal.reason
-        throw invalid()
-      }
-      if (!snapshotSchema.safeParse(data).success) throw invalid()
-      return data as CatalogSnapshot
+      return res.json()
     })
-    cache = promise
-    void promise.then(() => {
-      if (pending === request) pending = null
-    }, () => {
-      if (cache === promise) cache = null
-      if (pending === request) pending = null
+    cache.catch(() => {
+      cache = null
     })
   }
-  const promise = cache
-  const request = pending
-  if (!request) return promise
-  request.readers++
-  return new Promise((resolve, reject) => {
-    let settled = false
-    const finish = (apply: () => void) => {
-      if (settled) return
-      settled = true
-      signal?.removeEventListener('abort', onAbort)
-      request.readers--
-      if (pending === request && request.readers === 0) {
-        pending = null
-        if (cache === promise) cache = null
-        request.controller.abort()
-      }
-      apply()
-    }
-    const onAbort = () => finish(() => reject(cancelled()))
-    signal?.addEventListener('abort', onAbort, { once: true })
-    promise.then(value => finish(() => resolve(value)), error => finish(() => reject(error)))
-    if (signal?.aborted) onAbort()
-  })
+  return cache
 }
 
 interface Filters {
@@ -133,7 +49,6 @@ interface Filters {
   line: string[]
   need: string[]
   skin: string[]
-  active: string[]
   minPrice?: number
   maxPrice?: number
   q?: string
@@ -147,7 +62,6 @@ function parseFilters(sp: URLSearchParams): Filters {
     line: sp.getAll('line'),
     need: sp.getAll('need'),
     skin: sp.getAll('skin'),
-    active: sp.getAll('active'),
     minPrice: num(sp.get('minPrice')),
     maxPrice: num(sp.get('maxPrice')),
     q: sp.get('q')?.trim() || undefined,
@@ -182,7 +96,7 @@ function knownSubset(values: string[], known: Record<string, string>): string[] 
   return hit.length > 0 ? hit : null
 }
 
-type Group = 'category' | 'brand' | 'line' | 'need' | 'skin' | 'active' | 'price' | undefined
+type Group = 'category' | 'brand' | 'line' | 'need' | 'skin' | 'price' | undefined
 
 function matches(p: SnapshotProduct, f: Filters, snap: CatalogSnapshot, exclude: Group, isPro: boolean = false): boolean {
   const d = p.detail
@@ -197,7 +111,17 @@ function matches(p: SnapshotProduct, f: Filters, snap: CatalogSnapshot, exclude:
   }
 
   // Search query: first check
-  if (f.q && productSearchRank(d, f.q) === null) return false
+  if (f.q) {
+    const q = f.q.toLowerCase()
+    const searchableFields = [
+      d.name,
+      d.shortDescription || '',
+      d.description || '',
+      d.brand?.name || '',
+    ]
+    const matches = searchableFields.some(field => field.toLowerCase().includes(q))
+    if (!matches) return false
+  }
   if (exclude !== 'category' && f.category) {
     const subtree = categorySubtree(snap.categoriesTree, f.category)
     if (subtree && !d.categories.some((c) => subtree.has(c.slug))) return false
@@ -214,8 +138,8 @@ function matches(p: SnapshotProduct, f: Filters, snap: CatalogSnapshot, exclude:
     if (!f.need.some((n) => d.needs.includes(n))) return false
   }
   if (exclude !== 'skin' && f.skin.length > 0) {
-    const supported = f.skin.filter((s) => s !== 'all_types' && Object.hasOwn(SKIN_TYPES, s))
-    if (!supported.length || !supported.some((s) => d.skinTypes.includes(s) || d.skinTypes.includes('all_types'))) return false
+    const wanted = [...f.skin, 'all_types']
+    if (!wanted.some((s) => d.skinTypes.includes(s))) return false
   }
   if (exclude !== 'price' && (f.minPrice !== undefined || f.maxPrice !== undefined)) {
     const inRange = d.variants.some(
@@ -225,10 +149,6 @@ function matches(p: SnapshotProduct, f: Filters, snap: CatalogSnapshot, exclude:
         (f.maxPrice === undefined || v.retailPrice <= f.maxPrice)
     )
     if (!inRange) return false
-  }
-  if (exclude !== 'active' && f.active.length) {
-    const index = buildActiveIndex(snap.products.map(p => p.detail))
-    if (!f.active.some(value => index.values.get(d.id)?.has(value))) return false
   }
   return true
 }
@@ -285,7 +205,6 @@ function computeList(sp: URLSearchParams, snap: CatalogSnapshot): ProductsListRe
       (isPro ? (p.detail.isProfessional || p.detail.variants.some((v) => v.isProfessional)) : true),
   )
   const sorted = sortProducts(matched, sp.get('sort'))
-  if (f.q) sorted.sort((a, b) => productSearchRank(a.detail, f.q!)! - productSearchRank(b.detail, f.q!)!)
   return {
     items: sorted.slice(offset, offset + limit).map((p) => pickCard(p.detail)),
     total: matched.length,
@@ -294,12 +213,7 @@ function computeList(sp: URLSearchParams, snap: CatalogSnapshot): ProductsListRe
   }
 }
 
-function toGroups(counts: Map<string, number>, labels: Record<string, string>, selected: string[]): FacetGroup[] {
-  for (const value of selected) {
-    if (!counts.has(value) && Object.hasOwn(labels, value) && typeof labels[value] === 'string') {
-      counts.set(value, 0)
-    }
-  }
+function toGroups(counts: Map<string, number>, labels: Record<string, string>): FacetGroup[] {
   return Array.from(counts.entries())
     .map(([value, count]) => ({ value, label: labels[value] || value, count }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
@@ -307,7 +221,6 @@ function toGroups(counts: Map<string, number>, labels: Record<string, string>, s
 
 function computeFacets(sp: URLSearchParams, snap: CatalogSnapshot): Facets {
   const f = parseFilters(sp)
-  const activeIndex = buildActiveIndex(snap.products.map(p => p.detail))
   // In snapshot mode, facets are for regular (non-pro) catalog only
   const isPro = false
   const count = (exclude: Group, key: (p: SnapshotProduct) => string[]) => {
@@ -333,35 +246,18 @@ function computeFacets(sp: URLSearchParams, snap: CatalogSnapshot): Facets {
   if (min === Infinity) min = 0
 
   return {
-    categories: toGroups(count('category', (p) => p.detail.categories.map((c) => c.slug)), snap.labels.categories, f.category ? [f.category] : []),
-    brands: toGroups(count('brand', (p) => (p.detail.brand ? [p.detail.brand.slug] : [])), snap.labels.brands, f.brand),
-    lines: toGroups(count('line', (p) => (p.detail.line ? [p.detail.line.slug] : [])), snap.labels.lines, f.line),
-    needs: toGroups(count('need', (p) => p.detail.needs), { ...CONCERNS, ...snap.labels.needs }, f.need),
-    skinTypes: toGroups(count('skin', (p) => Object.keys(snap.labels.skinTypes).filter((s) => s !== 'all_types' &&
-      (p.detail.skinTypes.includes(s) || p.detail.skinTypes.includes('all_types')))), snap.labels.skinTypes, f.skin.filter((s) => s !== 'all_types')),
-    actives: toGroups(count('active', p => [...(activeIndex.values.get(p.detail.id) ?? [])]), Object.fromEntries(activeIndex.labels), f.active),
+    categories: toGroups(count('category', (p) => p.detail.categories.map((c) => c.slug)), snap.labels.categories),
+    brands: toGroups(count('brand', (p) => (p.detail.brand ? [p.detail.brand.slug] : [])), snap.labels.brands),
+    lines: toGroups(count('line', (p) => (p.detail.line ? [p.detail.line.slug] : [])), snap.labels.lines),
+    needs: toGroups(count('need', (p) => p.detail.needs), snap.labels.needs),
+    skinTypes: toGroups(count('skin', (p) => p.detail.skinTypes.filter((s) => s !== 'all_types')), snap.labels.skinTypes),
     price: { min, max },
   }
 }
 
 export async function resolveFromSnapshot<T>(path: string, options?: RequestInit): Promise<T> {
-  if (path === '/api/v1/auth/me/marketing' && options?.method === 'PATCH') {
-    const body = JSON.parse(String(options.body)) as { consent: boolean }
-    return { consent: body.consent } as T
-  }
-  if (path === '/api/v1/pro/apply' && options?.method === 'POST') {
-    return { proStatus: 'pending', lane: 'yellow' } as T
-  }
-
   const url = new URL(path, 'http://snapshot.local')
-  // No capture exists for these sections. Missing evidence is not an empty feed.
-  if (url.pathname === '/api/v1/posts' || url.pathname === '/api/v1/video-reviews') {
-    const section = url.pathname === '/api/v1/posts' ? 'Материалы журнала' : 'Видеоотзывы'
-    throw new ApiError(503, 'SNAPSHOT_CONTENT_UNAVAILABLE', `${section} недоступны в этой версии. Посмотрите каталог или другие разделы сайта.`)
-  }
-  if (import.meta.env.VITE_PRIVATE_PREVIEW === '1' && url.pathname === '/api/v1/products'
-    && url.search === '?pro=1&limit=4&offset=0') return guestPro as T
-  const snap = await loadSnapshot(options?.signal)
+  const snap = await loadSnapshot()
   const p = url.pathname
 
   if (p === '/api/v1/categories/tree') {
@@ -399,6 +295,11 @@ export async function resolveFromSnapshot<T>(path: string, options?: RequestInit
     } as T
   }
   if (p === '/api/v1/auth/me/marketing') {
+    // Гость без рекламного согласия. PATCH отвечает тем, что пришло, но нигде не сохраняется
+    if (options?.method === 'PATCH') {
+      const body = JSON.parse(String(options.body)) as { consent: boolean }
+      return { consent: body.consent } as T
+    }
     return { consent: false } as T
   }
   if (p === '/api/v1/pro/status') {
@@ -412,6 +313,10 @@ export async function resolveFromSnapshot<T>(path: string, options?: RequestInit
       proReviewedAt: null,
       proRejectReason: null,
     } as T
+  }
+  if (p === '/api/v1/pro/apply') {
+    // Accept application with consents but return pending; lane is for manager only
+    return { proStatus: 'pending', lane: 'yellow' } as T
   }
 
   throw new ApiError(404, 'NOT_FOUND', `Эндпоинт недоступен в режиме снимка: ${p}`)
