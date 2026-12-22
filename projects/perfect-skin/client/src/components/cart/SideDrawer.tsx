@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialog } from '@/hooks/useDialog'
+import { useDrawer } from '@/context/DrawerContext'
 import { IconClose } from '../icons'
 
 type Props = {
@@ -16,7 +17,8 @@ type Props = {
 export default function SideDrawer({ open, onClose, title, titleSuffix, children, footer, closeLabel }: Props) {
   const titleId = useId()
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const { mounted, shown, dialogRef } = useDialog(open, onClose, closeBtnRef)
+  const { drawerReturnFocus } = useDrawer()
+  const { mounted, shown, dialogRef } = useDialog(open, onClose, closeBtnRef, drawerReturnFocus)
 
   if (!mounted) return null
 
@@ -51,6 +53,7 @@ export default function SideDrawer({ open, onClose, title, titleSuffix, children
           </h2>
           <button
             ref={closeBtnRef}
+            data-drawer-close
             type="button"
             onClick={onClose}
             aria-label={closeLabel ?? `Закрыть ${title.toLowerCase()}`}

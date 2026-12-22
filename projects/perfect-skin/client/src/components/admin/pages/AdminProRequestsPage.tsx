@@ -1,3 +1,5 @@
+import { useAdminListRead } from '../useAdminListRead'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
 import { useEffect, useState, useRef } from 'react'
 import { fetchApi, ApiError, fetchBlob } from '@/lib/api'
 import { TelegramNotificationSettings } from '@/components/admin/TelegramNotificationSettings'
@@ -48,11 +50,8 @@ interface ProRequestsResponse {
 }
 
 export function AdminProRequestsPage() {
-  const [requests, setRequests] = useState<ProRequest[]>([])
-  const [total, setTotal] = useState(0)
   const [skip, setSkip] = useState(0)
   const [status, setStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
-  const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState<string | null>(null)
   const [rejectionReason, setRejectionReason] = useState<{ [key: string]: string }>({})
   const [showRejectModal, setShowRejectModal] = useState<string | null>(null)
@@ -66,26 +65,16 @@ export function AdminProRequestsPage() {
 
   const limit = 20
 
-  useEffect(() => {
-    loadRequests()
-  }, [status, skip])
+  const query = new URLSearchParams({ status, skip: String(skip), limit: String(limit) }).toString()
+  const { data, loading, error: readError, retry: loadRequests, update } = useAdminListRead(
+    query,
+    signal => fetchApi<ProRequestsResponse>(`/api/v1/admin/pro-requests?${query}`, { signal }),
+  )
+  const requests = data?.items ?? []
+  const total = data?.total ?? 0
 
-  const loadRequests = async () => {
-    setLoading(true)
-    try {
-      const query = new URLSearchParams({
-        status: status === 'all' ? 'all' : status,
-        skip: skip.toString(),
-        limit: limit.toString(),
-      })
-      const data = await fetchApi<ProRequestsResponse>(`/api/v1/admin/pro-requests?${query}`)
-      setRequests(data.items)
-      setTotal(data.total)
-    } catch (error) {
-      console.error('Failed to load pro requests:', error)
-    } finally {
-      setLoading(false)
-    }
+  const setRequests = (apply: (items: ProRequestsResponse['items']) => ProRequestsResponse['items']) => {
+    update(current => ({ ...current, items: apply(current.items) }))
   }
 
   const handleApprove = async (id: string) => {
@@ -287,13 +276,14 @@ export function AdminProRequestsPage() {
         </div>
       )}
 
+      {readError && <LoadError error={readError} retry={loadRequests} />}
       {/* Requests List */}
-      {loading ? (
-        <div className="text-center text-muted-foreground py-12">Загрузка…</div>
-      ) : requests.length === 0 ? (
+      {loading && !data ? (
+        <ReadSkeleton label="Загрузка заявок специалистов" className="py-12" />
+      ) : readError && requests.length === 0 ? null : requests.length === 0 ? (
         <div className="text-center text-muted-foreground py-12">Нет заявок</div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4" aria-busy={loading}>
           {requests.map((req) => (
             <div key={req.id} className="bg-card rounded-block border border-border overflow-hidden">
               {/* Summary Row - Always Visible */}

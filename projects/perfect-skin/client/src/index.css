@@ -81,8 +81,11 @@
   }
 
   button {
-    @apply transition-transform duration-160 active:scale-97;
+    @apply transition-colors duration-[90ms];
   }
+
+  /* Utilities keep absolute/fixed controls and their centering transforms intact. */
+  :where(button, .ps-button, [data-ps-glow-surface]) { position: relative; }
 
   input,
   textarea,
@@ -115,7 +118,7 @@
     backdrop-filter: blur(0);
     transition: background-color 160ms ease-out, backdrop-filter 160ms ease-out, -webkit-backdrop-filter 160ms ease-out;
   }
-  .press-tile.is-pressed {
+  .press-tile:not(.ps-cta-surface).is-pressed {
     transform: scale(0.97);
     transition-duration: 100ms;
   }

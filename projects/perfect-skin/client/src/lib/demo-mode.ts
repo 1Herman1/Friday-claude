@@ -7,7 +7,9 @@ export function hasDemoParam(): boolean {
   return new URLSearchParams(window.location.search).has('demo')
 }
 
-/** Макет видеоотзывов в сборке: `VITE_DEMO_VIDEO_REVIEWS=1`. Выключить перед запуском на домене */
+/** Тестовые ролики доступны только в явно включённом частном снимке. */
 export function isDemoVideoReviewsBuild(): boolean {
-  return import.meta.env.VITE_DEMO_VIDEO_REVIEWS === '1'
+  return import.meta.env.VITE_PRIVATE_PREVIEW === '1'
+    && import.meta.env.VITE_API_MODE === 'snapshot'
+    && import.meta.env.VITE_DEMO_VIDEO_REVIEWS === '1'
 }

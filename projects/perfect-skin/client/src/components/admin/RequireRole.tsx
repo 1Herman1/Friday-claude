@@ -1,4 +1,7 @@
+import { PageReadError, ReadSkeleton } from '@/components/loading/LoadingState'
 import { Navigate } from 'react-router-dom'
+import { Fragment } from 'react'
+import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { useAuth } from '@/context/AuthContext'
 import { IconPackage } from '@/components/icons'
 
@@ -8,7 +11,8 @@ interface RequireRoleProps {
 }
 
 export function RequireRole({ roles, children }: RequireRoleProps) {
-  const { user, isLoading } = useAuth()
+  const { user } = useAuth()
+  const { viewerKey, isLoading, sessionError, retrySession } = useViewerReadScope()
   const isDemoMode = import.meta.env.VITE_API_MODE === 'snapshot'
 
   // Демо-режим: показываем плашку
@@ -41,15 +45,8 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
   }
 
   // Загрузка
-  if (isLoading) {
-    return (
-      <div className="container-app py-12 md:py-20">
-        <div className="text-center text-muted-foreground">
-          Загрузка…
-        </div>
-      </div>
-    )
-  }
+  if (sessionError) return <PageReadError error={sessionError} retry={retrySession} />
+  if (isLoading) return <ReadSkeleton label="Проверка сессии" className="container-app py-12" />
 
   // Не залогинен
   if (!user) {
@@ -80,5 +77,5 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
     )
   }
 
-  return <>{children}</>
+  return <Fragment key={viewerKey}>{children}</Fragment>
 }

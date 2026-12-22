@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { RouteLoading } from '@/components/loading/RouteLoading'
+import { retryableLazy as lazy } from '@/components/loading/retryable-lazy'
 import { Routes, Route } from 'react-router-dom'
 import { RequireRole } from '@/components/admin/RequireRole'
 import { AdminLayout } from '@/components/admin/AdminLayout'
@@ -25,7 +27,7 @@ import { STAFF_ROLES } from '@/context/AuthContext'
 
 const adminRoles = STAFF_ROLES
 
-const fallback = <div className="container-app py-24 text-muted-foreground">Загрузка…</div>
+const fallback = <RouteLoading />
 
 // Wrapper for admin layout with nested routes
 const AdminLayoutWrapper = () => (

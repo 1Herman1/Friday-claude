@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useReadResource } from '@/hooks/useReadResource'
+import { LoadError } from '@/components/loading/LoadingState'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { fetchPublicPostBySlug, type PostKind, type PublicPost } from '@/lib/admin-api'
 import { renderMarkdown } from '@/lib/markdown'
@@ -6,35 +7,11 @@ import { formatPostDate } from '@/lib/format'
 import { PostAdNote } from '@/components/blog/PostAdNote'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { SECTION_PATH, postPath } from '@/lib/post-path'
-
-const BACK_LABEL: Record<PostKind, string> = { article: '← Все статьи', news: '← Все новости' }
-const BACK_CLASS = 'text-primary hover:underline font-sans text-body-sm'
+import { BACK_LABEL, BACK_CLASS, POST_CONTAINER, POST_HEADER, POST_TITLE, POST_BODY, SectionBackLink, PublicationLinks, PublicationSkeleton } from '@/components/loading/PublicationLayout'
 
 export function BlogPostPage({ section }: { section: PostKind }) {
   const { slug } = useParams()
-  const [post, setPost] = useState<PublicPost | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!slug) {
-      setError('Статья не найдена')
-      setLoading(false)
-      return
-    }
-
-    const load = async () => {
-      try {
-        const data = await fetchPublicPostBySlug(slug)
-        setPost(data)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Ошибка при загрузке')
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [slug])
+  const {data: post, loading, error, retry} = useReadResource<PublicPost>(slug ?? null, signal => fetchPublicPostBySlug(slug!, signal))
 
   usePageMeta({
     title: post ? `${post.title} — Perfect Skin` : 'Perfect Skin',
@@ -42,26 +19,19 @@ export function BlogPostPage({ section }: { section: PostKind }) {
     path: post ? postPath(post) : SECTION_PATH[section],
   })
 
-  if (loading) {
-    return (
-      <div className="container-app py-24">
-        <div className="text-center text-muted-foreground">Загрузка…</div>
-      </div>
-    )
-  }
+  if (loading && !post) return <PublicationSkeleton section={section} />
 
-  if (error || !post) {
+  if (!post) {
+    const missing = error?.status === 404 && error.code === 'NOT_FOUND'
     return (
-      <div className="bg-background">
+      <div className="bg-background min-h-[calc(100svh-var(--header-h,72px))]">
         <div className="container-app py-12 md:py-24">
           <div className="max-w-prose">
             <Link to={SECTION_PATH[section]} className={`${BACK_CLASS} mb-8 inline-block`}>
               {BACK_LABEL[section]}
             </Link>
             <div className="bg-card border border-border rounded-block p-12 text-center">
-              <p className="text-destructive">
-                {error || (section === 'news' ? 'Новость не найдена' : 'Статья не найдена')}
-              </p>
+              {error && !missing ? <LoadError error={error} retry={retry} /> : <p>Публикация не найдена</p>}
             </div>
           </div>
         </div>
@@ -75,20 +45,19 @@ export function BlogPostPage({ section }: { section: PostKind }) {
   const dateStr = formatPostDate(post.publishedAt || post.createdAt)
 
   return (
-    <div className="bg-background">
-      <div className="container-app py-12 md:py-16">
+    <div className="bg-background" aria-busy={loading}>
+      <div className={POST_CONTAINER}>
+        {error && <LoadError error={error} retry={retry} />}
         {/* Navigation */}
-        <Link to={SECTION_PATH[post.kind]} className={`${BACK_CLASS} mb-8 inline-block`}>
-          {BACK_LABEL[post.kind]}
-        </Link>
+        <SectionBackLink section={post.kind} />
 
         {/* Header */}
-        <div className="max-w-prose mb-12">
+        <div className={POST_HEADER}>
           <p className="text-label text-muted-foreground uppercase mb-4">
             {dateStr}
           </p>
 
-          <h1 className="text-h2 font-heading font-bold text-foreground mb-6">
+          <h1 data-publication-anchor="title" className={POST_TITLE}>
             {post.title}
           </h1>
 
@@ -103,31 +72,13 @@ export function BlogPostPage({ section }: { section: PostKind }) {
         </div>
 
         {/* Content */}
-        <div className="max-w-prose prose prose-sm prose-dark mb-16">
+        <div data-publication-anchor="body" className={POST_BODY}>
           <div className="text-body text-foreground space-y-4 leading-relaxed">
             {renderMarkdown(post.body, { products: post.products })}
           </div>
         </div>
 
-        {/* Call-to-action: Browse catalog */}
-        <div className="max-w-prose bg-card border border-border rounded-block p-6 mb-16">
-          <p className="text-body text-foreground mb-4">
-            Найти нужную косметику можно в каталоге.
-          </p>
-          <a
-            href="/catalog/all"
-            className="inline-block px-6 py-3 border border-primary text-primary font-bold rounded-pill hover:bg-primary/5 transition-colors min-h-11"
-          >
-            Смотреть в каталоге
-          </a>
-        </div>
-
-        {/* Footer divider */}
-        <div className="border-t border-border pt-12 mt-16">
-          <Link to={SECTION_PATH[post.kind]} className={BACK_CLASS}>
-            {BACK_LABEL[post.kind]}
-          </Link>
-        </div>
+        <PublicationLinks section={post.kind} />
       </div>
     </div>
   )

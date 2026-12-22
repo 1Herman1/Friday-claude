@@ -1,3 +1,4 @@
+import { mediaQuery } from '@/lib/browser-capabilities'
 import { useEffect, useRef, useState } from 'react'
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4)
@@ -9,7 +10,7 @@ export function useCountUp(target: number, { duration = 900 } = {}) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof IntersectionObserver !== 'function' || mediaQuery('(prefers-reduced-motion: reduce)').matches) {
       setValue(target)
       return
     }

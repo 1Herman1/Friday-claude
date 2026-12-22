@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import { CatalogCrossfadeTile } from './CatalogCrossfadeTile'
-import { CATALOG_SEQUENCES, REVIEW_COVERS, REVIEW_BESTSELLER_PRODUCT_ID } from './catalog-scenes'
+import { CATALOG_SEQUENCES, REVIEW_COVERS, REVIEW_BESTSELLER_PRODUCT_ID, privateCover } from './catalog-scenes'
 export { CatalogCrossfadeTile } from './CatalogCrossfadeTile'
 
-export const SERUM_COVER = '/photos/catalog/serum-approved-final.png'
+export const SERUM_COVER = privateCover('syvorotki', '/photos/catalog/serum-approved-final.png')
 
 export function AllProductsCover({ enableMotion = true }: { enableMotion?: boolean }) {
   const scenes = enableMotion ? CATALOG_SEQUENCES.all : undefined

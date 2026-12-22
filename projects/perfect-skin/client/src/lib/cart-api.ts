@@ -38,53 +38,69 @@ export interface PromoResult {
   subtotal: number
 }
 
+const ownerContexts = new WeakMap<Cart, string>()
+export const cartOwnerContext = (cart: Cart): string | undefined => ownerContexts.get(cart)
+export const isLiveCart = () => import.meta.env.VITE_API_MODE !== 'snapshot'
+// Legacy production responses have no owner token. Once a server advertises
+// this protocol, missing tokens remain errors for the rest of the document.
+let ownerContextAdvertised = false
+export const usesCartOwnerContext = () => isLiveCart() && ownerContextAdvertised
+
+
+async function fetchCart(path: string, options: RequestInit, expectedOwner?: string): Promise<Cart> {
+  let owner: string | null = null
+  const data = await fetchApi<Cart>(path, {
+    ...options,
+    ...(expectedOwner !== undefined ? { headers: { 'X-PS-Expected-Owner': expectedOwner } } : {}),
+  }, headers => { owner = headers.get('X-PS-Owner-Context') })
+  if (data && typeof data === 'object' && owner) {
+    ownerContextAdvertised = true
+    ownerContexts.set(data, owner)
+  }
+  return data
+}
+
 export interface CartApi {
-  getCart(): Promise<Cart>
-  addItem(variantId: string, quantity: number): Promise<Cart>
-  updateItem(itemId: string, quantity: number): Promise<Cart>
-  removeItem(itemId: string): Promise<Cart>
-  clear(): Promise<void>
-  getDeliveryMethods(promoCode?: string, cityCode?: number): Promise<DeliveryQuote>
+  getCart(signal?: AbortSignal, expectedOwner?: string): Promise<Cart>
+  addItem(variantId: string, quantity: number, signal?: AbortSignal, expectedOwner?: string): Promise<Cart>
+  updateItem(itemId: string, quantity: number, signal?: AbortSignal, expectedOwner?: string): Promise<Cart>
+  removeItem(itemId: string, signal?: AbortSignal, expectedOwner?: string): Promise<Cart>
+  clear(signal?: AbortSignal, expectedOwner?: string): Promise<void | Cart>
+  getDeliveryMethods(promoCode?: string, cityCode?: number, signal?: AbortSignal): Promise<DeliveryQuote>
   validatePromo(code: string): Promise<PromoResult>
 }
 
 // Live-реализация поверх API сервера
 class LiveCartApi implements CartApi {
-  async getCart(): Promise<Cart> {
-    return fetchApi<Cart>('/api/v1/cart')
+  async getCart(signal?: AbortSignal, expectedOwner?: string): Promise<Cart> {
+    return fetchCart('/api/v1/cart', { signal, cache: 'no-store' }, expectedOwner)
   }
 
-  async addItem(variantId: string, quantity: number): Promise<Cart> {
-    return fetchApi<Cart>('/api/v1/cart/items', {
-      method: 'POST',
-      body: JSON.stringify({ variantId, quantity }),
-    })
+  async addItem(variantId: string, quantity: number, signal?: AbortSignal, expectedOwner?: string): Promise<Cart> {
+    return fetchCart('/api/v1/cart/items', {
+      method: 'POST', body: JSON.stringify({ variantId, quantity }), signal,
+    }, expectedOwner)
   }
 
-  async updateItem(itemId: string, quantity: number): Promise<Cart> {
-    return fetchApi<Cart>(`/api/v1/cart/items/${itemId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ quantity }),
-    })
+  async updateItem(itemId: string, quantity: number, signal?: AbortSignal, expectedOwner?: string): Promise<Cart> {
+    return fetchCart(`/api/v1/cart/items/${itemId}`, {
+      method: 'PATCH', body: JSON.stringify({ quantity }), signal,
+    }, expectedOwner)
   }
 
-  async removeItem(itemId: string): Promise<Cart> {
-    return fetchApi<Cart>(`/api/v1/cart/items/${itemId}`, {
-      method: 'DELETE',
-    })
+  async removeItem(itemId: string, signal?: AbortSignal, expectedOwner?: string): Promise<Cart> {
+    return fetchCart(`/api/v1/cart/items/${itemId}`, { method: 'DELETE', signal }, expectedOwner)
   }
 
-  async clear(): Promise<void> {
-    await fetchApi<void>('/api/v1/cart', {
-      method: 'DELETE',
-    })
+  async clear(signal?: AbortSignal, expectedOwner?: string): Promise<Cart> {
+    return fetchCart('/api/v1/cart', { method: 'DELETE', signal }, expectedOwner)
   }
 
-  async getDeliveryMethods(promoCode?: string, cityCode?: number): Promise<DeliveryQuote> {
+  async getDeliveryMethods(promoCode?: string, cityCode?: number, signal?: AbortSignal): Promise<DeliveryQuote> {
     const params = new URLSearchParams()
     if (promoCode) params.append('promo', promoCode)
     if (cityCode !== undefined) params.append('cityCode', String(cityCode))
-    return fetchApi<DeliveryQuote>(`/api/v1/delivery/methods?${params}`)
+    return fetchApi<DeliveryQuote>(`/api/v1/delivery/methods?${params}`, { signal })
   }
 
   async validatePromo(code: string): Promise<PromoResult> {

@@ -1,0 +1,39 @@
+/* Explicit CTA scope only: catalogue tiles and their 5–7% hover are untouched. */
+.ps-button, [data-ps-glow-surface] {
+  isolation: isolate;
+}
+/* Keep the kit default above the native button base and below transition utilities. */
+:where(.ps-button),
+button:where(.ps-button) {
+  transition: background-color 90ms ease, border-color 90ms ease;
+}
+.ps-button::before, [data-ps-glow-surface]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 72px at var(--ps-mx, 50%) var(--ps-my, 50%), rgb(255 255 255 / 0.12), transparent 78%);
+  filter: blur(24px);
+  clip-path: inset(0 round 999px);
+  transition: opacity 90ms ease-out;
+}
+.ps-button--outline::before, [data-ps-glow-surface='ink']::before {
+  background: radial-gradient(circle 72px at var(--ps-mx, 50%) var(--ps-my, 50%), rgb(31 58 95 / 0.09), transparent 78%);
+}
+[data-ps-glow-surface='light']::before {
+  background: radial-gradient(circle 72px at var(--ps-mx, 50%) var(--ps-my, 50%), rgb(246 241 227 / 0.12), transparent 78%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.ps-button, [data-ps-glow-surface])[data-ps-glow]:not(:disabled):not([aria-disabled='true']):not([aria-busy='true'])::before { opacity: 1; }
+}
+:is(.ps-button, [data-ps-glow-surface]):focus-visible { outline: 2px solid #1F3A5F; outline-offset: 3px; box-shadow: 0 0 0 3px #F4F2EC; }
+.ps-button:active:not(:disabled):not([aria-disabled='true']) { box-shadow: inset 0 0 0 2px currentColor; }
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .ps-button::before, [data-ps-glow-surface]::before { display: none; }
+}
+@media (forced-colors: active) {
+  .ps-button::before, [data-ps-glow-surface]::before { display: none; }
+  :is(.ps-button, [data-ps-glow-surface]):focus-visible { outline-color: Highlight; }
+}

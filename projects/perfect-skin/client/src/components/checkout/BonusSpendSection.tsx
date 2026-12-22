@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { ReadSkeleton, LoadError } from '@/components/loading/LoadingState'
+import { readRequest } from '@/hooks/read-request'
 import { fetchBonusCheckout, type BonusCheckoutQuote } from '@/lib/bonus-api'
 import { bonusWord, isBonusDemo } from '@/lib/bonus-labels'
 import { formatPrice } from '@/lib/format'
@@ -17,6 +19,7 @@ interface BonusSpendSectionProps {
 export function BonusSpendSection({ promoCode, value, onChange, onQuote }: BonusSpendSectionProps) {
   const [quote, setQuote] = useState<BonusCheckoutQuote | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
+  const [revision, setRevision] = useState(0)
   const callbacks = useRef({ onChange, onQuote })
 
   useEffect(() => {
@@ -26,8 +29,9 @@ export function BonusSpendSection({ promoCode, value, onChange, onQuote }: Bonus
   useEffect(() => {
     if (isBonusDemo()) return
     let ignore = false
+    const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      fetchBonusCheckout(promoCode ?? undefined, value)
+      readRequest(signal => fetchBonusCheckout(promoCode ?? undefined, value, signal), controller)
         .then((next) => {
           if (ignore) return
           setLoadFailed(false)
@@ -44,23 +48,26 @@ export function BonusSpendSection({ promoCode, value, onChange, onQuote }: Bonus
     }, QUOTE_DELAY_MS)
     return () => {
       ignore = true
+      controller.abort()
       window.clearTimeout(timer)
     }
-  }, [promoCode, value])
+  }, [promoCode, value, revision])
 
   if (isBonusDemo()) return null
 
   if (loadFailed) {
     return (
       <div className="bg-card border border-border rounded-block p-6">
-        <p role="alert" className="text-sm text-destructive">
-          Не удалось загрузить бонусы. Обновите страницу
-        </p>
+        <LoadError error="Не удалось загрузить бонусы" retry={() => {
+          setLoadFailed(false)
+          setRevision(value => value + 1)
+        }} />
       </div>
     )
   }
 
-  if (!quote || (quote.reason !== null && HIDDEN_REASONS.has(quote.reason))) return null
+  if (!quote) return <ReadSkeleton label="Загрузка условий списания бонусов" className="p-6 rounded-block border border-border bg-card" />
+  if (quote.reason !== null && HIDDEN_REASONS.has(quote.reason)) return null
   if (quote.reason === null && !quote.canSpend) return null
 
   const handleInput = (raw: string) => {

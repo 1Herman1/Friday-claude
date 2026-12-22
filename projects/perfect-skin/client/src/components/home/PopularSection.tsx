@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { LoadError } from '@/components/loading/LoadingState'
 import { ProductCard } from '@/components/catalog/ProductCard'
 import { ProductGridSkeleton } from '@/components/home/ProductGridSkeleton'
+import { PopularBodyReservation } from '@/components/home/PopularBodyReservation'
 import { BESTSELLER_SCENE_SLUGS } from '@/components/home/bestseller-slugs'
 import { useCatalogList } from '@/hooks/useCatalogList'
 import type { CatalogFilters } from '@/hooks/useCatalogList'
@@ -26,11 +28,10 @@ function SectionHeading() {
 }
 
 export function PopularSection() {
-  const { data, loading, error } = useCatalogList(POPULAR_FILTERS)
-  // Секция дополнительная: при сбое API тихо не показываем её, сцена выше и каталог работают
-  if (error) return null
+  const { data, loading, error, retry } = useCatalogList(POPULAR_FILTERS)
+  if (error && !data) return <section className="container-app py-10 md:py-14"><SectionHeading /><PopularBodyReservation collapseErrorMargin><LoadError error={error} retry={retry} /></PopularBodyReservation></section>
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <section className="bg-background py-10 md:py-14">
         <div className="container-app">
@@ -46,7 +47,7 @@ export function PopularSection() {
     .slice(0, 4)
 
   if (products.length === 0) {
-    return null
+    return <section className="container-app py-10 md:py-14"><SectionHeading /><PopularBodyReservation><p>Подборка обновляется. Все средства доступны в каталоге.</p></PopularBodyReservation></section>
   }
 
   return (

@@ -1,5 +1,7 @@
 import { formatPrice } from '@/lib/format'
 import { bonusWord } from '@/lib/bonus-labels'
+import { ORDER_CONTAINER, ORDER_HEADER, ORDER_TITLE, ORDER_GRID, ORDER_DETAILS, ORDER_PANEL } from './OrderSkeleton'
+export { OrderSkeleton } from './OrderSkeleton'
 
 // Форма позиции заказа с сервера (снапшот на момент покупки),
 // это НЕ CartItem: поля плоские.
@@ -74,6 +76,7 @@ function BonusAccrualLine({ bonus }: { bonus: OrderBonus }) {
   return <p className="mt-3 text-body-sm text-muted-foreground">{text}</p>
 }
 
+
 export function OrderView({ order }: OrderViewProps) {
   const formatDate = (dateStr: string): string => {
     try {
@@ -126,11 +129,11 @@ export function OrderView({ order }: OrderViewProps) {
   }
 
   return (
-    <div className="container-app py-12 md:py-16">
+    <div className={ORDER_CONTAINER}>
       {/* Шапка */}
-      <div className="flex items-start justify-between mb-8">
+      <div className={ORDER_HEADER}>
         <div>
-          <h1 className="text-2xl font-heading font-bold text-foreground mb-2 uppercase tracking-tight">
+          <h1 data-order-anchor="title" className={ORDER_TITLE}>
             Заказ {order.number}
           </h1>
           <p className="text-body-sm text-muted-foreground">
@@ -142,11 +145,11 @@ export function OrderView({ order }: OrderViewProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className={ORDER_GRID}>
         {/* Основной контент */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className={ORDER_DETAILS}>
           {/* Товары */}
-          <div className="bg-card border border-border rounded-block p-6">
+          <div data-order-anchor="products" className={ORDER_PANEL}>
             <h2 className="text-base font-sans font-semibold text-foreground mb-4 uppercase tracking-wide">
               Товары
             </h2>
@@ -181,7 +184,7 @@ export function OrderView({ order }: OrderViewProps) {
           </div>
 
           {/* Доставка */}
-          <div className="bg-card border border-border rounded-block p-6">
+          <div data-order-anchor="delivery" className={ORDER_PANEL}>
             <h2 className="text-base font-sans font-semibold text-foreground mb-4 uppercase tracking-wide">
               Доставка
             </h2>
@@ -285,7 +288,7 @@ export function OrderView({ order }: OrderViewProps) {
           </div>
 
           {/* Получатель */}
-          <div className="bg-card border border-border rounded-block p-6">
+          <div data-order-anchor="recipient" className={ORDER_PANEL}>
             <h2 className="text-base font-sans font-semibold text-foreground mb-4 uppercase tracking-wide">
               Получатель
             </h2>
@@ -321,7 +324,7 @@ export function OrderView({ order }: OrderViewProps) {
 
           {/* Комментарий */}
           {order.comment && (
-            <div className="bg-card border border-border rounded-block p-6">
+            <div data-order-anchor="comment" className={ORDER_PANEL}>
               <h2 className="text-lg font-heading font-semibold text-foreground mb-2">
                 Комментарий
               </h2>
@@ -334,7 +337,7 @@ export function OrderView({ order }: OrderViewProps) {
 
         {/* Боковая сводка */}
         <div className="lg:col-span-1">
-          <div className="bg-card border border-border rounded-block p-6 sticky top-6">
+          <div data-order-anchor="summary" className={`${ORDER_PANEL} sticky top-6`}>
             <h2 className="text-base font-sans font-semibold text-foreground mb-4 uppercase tracking-wide">
               Сумма заказа
             </h2>

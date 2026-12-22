@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { specialistCover } from './home-covers'
 import { cardImage } from '@/lib/product-image'
 import { splitName } from '@/lib/split-name'
 import { Link } from 'react-router-dom'
 import { useCatalogList } from '@/hooks/useCatalogList'
+import { LoadingState, LoadError } from '@/components/loading/LoadingState'
 import type { CatalogFilters } from '@/hooks/useCatalogList'
 import { useAuth, isApprovedPro } from '@/context/AuthContext'
 import { useDrawer } from '@/context/DrawerContext'
@@ -13,7 +15,7 @@ const PRO_FILTERS: CatalogFilters = { pro: true, limit: 4, offset: 0 }
 
 export function ProSection() {
   const { user } = useAuth()
-  const { data, loading } = useCatalogList(PRO_FILTERS)
+  const { data, loading, error, retry } = useCatalogList(PRO_FILTERS)
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set())
   const [active, setActive] = useState(0)
   const { openPro } = useDrawer()
@@ -40,7 +42,8 @@ export function ProSection() {
 
   // Первыми — самые крупные фасовки: блок обещает «фасовки до 1000 мл».
   const products = [...(data?.items || [])].sort((a, b) => volumeMl(b) - volumeMl(a))
-  const showList = products.length > 0 || loading
+  const showList = products.length > 0
+  const selected = clamp(active, Math.max(0, products.length - 1))
 
   return (
     <section id="pro" className="py-10 md:py-14 bg-background">
@@ -49,29 +52,24 @@ export function ProSection() {
           <p className="text-label font-semibold uppercase tracking-wide text-accent mb-3 lg:text-body-sm">
             Для косметологов и салонов
           </p>
-          <h2 className="font-heading font-bold uppercase text-dark-foreground text-[10.9cqi] leading-[0.9] tracking-tight whitespace-nowrap">
+          <h2 className="font-heading font-bold uppercase text-dark-foreground text-[10.9cqi] leading-[0.9] tracking-tight whitespace-nowrap transition-none">
             Специалистам
           </h2>
 
+          {error && showList && <LoadError error={error} retry={retry} />}
+          {!showList && <ProListState loading={loading} error={error} retry={retry} />}
           {showList && (
             <div className="mt-8 md:mt-12 border-t border-dark-foreground/15 md:grid md:grid-cols-12 md:gap-8 xl:gap-12">
               <div className="md:col-span-7 xl:col-span-8">
                 <p className="pt-4 text-label font-semibold uppercase tracking-wide text-dark-foreground/60">
                   Для кабинета · цены после проверки
                 </p>
-                {loading ? (
-                  <ul aria-busy="true">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <li key={i} className="py-5 border-b border-dark-foreground/15">
-                        <div className="h-7 w-2/3 bg-dark-foreground/10 rounded animate-pulse motion-reduce:animate-none" />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <>
+                {import.meta.env.VITE_PRIVATE_PREVIEW === '1' && <p className="text-body-sm text-dark-foreground/75">Частный просмотр · публичный снимок 5 декабря 2026 года, варианты скрыты.</p>}
+                <>
                   <ProAccordion
+                    key={products.length}
                     products={products}
-                    active={active}
+                    active={selected}
                     onActivate={setActive}
                     onOpen={openPro}
                     imageErrors={imageErrors}
@@ -83,13 +81,12 @@ export function ProSection() {
                         key={product.id}
                         index={i}
                         product={product}
-                        selected={i === active}
+                        selected={i === selected}
                         onSelect={() => setActive(i)}
                       />
                     ))}
                   </ul>
-                  </>
-                )}
+                </>
               </div>
 
               {/* Компьютер: одно окно с фото выбранного кликом товара */}
@@ -98,24 +95,25 @@ export function ProSection() {
                   <div className="relative h-full min-h-[24rem] bg-card rounded-block overflow-hidden">
                     {products.map((product, i) => {
                       const hasPhoto = !!product.image && !imageErrors.has(product.id)
+                      const cover = specialistCover(product, cardImage(product))
                       return (
                         <div
                           key={product.id}
                           aria-hidden="true"
                           className={`absolute inset-0 flex flex-col p-4 transition-[opacity,transform] duration-200 motion-reduce:transition-none ${
-                            i === active ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.98]'
+                            i === selected ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.98]'
                           }`}
                         >
                           <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden">
                             {hasPhoto ? (
                               <img
-                                src={cardImage(product) ?? ''}
+                                src={cover.src ?? ''}
                                 alt=""
-                                className="w-full h-full object-contain scale-[1.15]"
+                                className={`w-full h-full object-contain ${cover.scene ? '' : 'scale-[1.15]'}`}
                                 loading="lazy"
                                 decoding="async"
-                                width={480}
-                                height={600}
+                                width={cover.width}
+                                height={cover.height}
                                 onError={() => setImageErrors((prev) => new Set([...prev, product.id]))}
                               />
                             ) : (
@@ -152,7 +150,7 @@ export function ProSection() {
             <button
               type="button"
               onClick={openPro}
-              className="inline-flex shrink-0 items-center justify-center w-full md:w-auto bg-accent text-accent-foreground rounded-pill min-h-11 px-8 py-3 font-heading font-bold hover:bg-accent/90 transition-colors duration-200 focus-visible:outline-accent"
+              className="ps-button inline-flex shrink-0 items-center justify-center w-full md:w-auto bg-accent text-accent-foreground rounded-pill min-h-11 px-8 py-3 font-heading font-bold hover:bg-accent/90 transition-colors duration-200 focus-visible:outline-accent"
             >
               Подать заявку
             </button>
@@ -160,6 +158,50 @@ export function ProSection() {
         </div>
       </div>
     </section>
+  )
+}
+
+function ProListState({ loading, error, retry }: {
+  loading: boolean
+  error: Error | null
+  retry: () => void
+}) {
+  const footprint = (
+    <div aria-hidden="true" className={`md:grid md:grid-cols-12 md:gap-8 xl:gap-12 ${loading ? '' : 'invisible'}`}>
+      <div className="md:col-span-7 xl:col-span-8">
+        <p className="pt-4 text-label font-semibold uppercase tracking-wide text-dark-foreground/60">Для кабинета · цены после проверки</p>
+        <div className="md:hidden pt-3">
+          <div className="flex items-center justify-between">
+            <span className="text-body-sm text-dark-foreground/75">Двигайте, чтобы выбрать</span>
+            <span className="font-heading font-semibold text-body-sm text-transparent bg-dark-foreground/10 rounded tabular-nums">00 / 00</span>
+          </div>
+          <div className="h-11 flex items-center"><div className="h-1 w-full rounded bg-dark-foreground/10" /></div>
+          <div className="flex gap-2 h-[26rem]">
+            {[8, 1, 1, 1].map((weight, i) => <div key={i} style={{ flexGrow: weight }} className="basis-0 rounded-block bg-dark-foreground/10" />)}
+          </div>
+        </div>
+        <div className="max-md:hidden">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="border-b border-dark-foreground/15 py-4 md:py-5">
+              <div className="font-heading font-bold leading-tight text-[clamp(1.05rem,2.2vw,2.1rem)]"><span className="inline-block w-2/3 rounded bg-dark-foreground/10">&nbsp;</span></div>
+              <div className="mt-1 text-body-sm"><span className="inline-block w-1/2 rounded bg-dark-foreground/10">&nbsp;</span></div>
+              <div className="mt-1 text-label"><span className="inline-block w-1/4 rounded bg-dark-foreground/10">&nbsp;</span></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="hidden md:block md:col-span-5 xl:col-span-4 md:pt-12">
+        <div className="h-full min-h-[24rem] rounded-block bg-dark-foreground/10" />
+      </div>
+    </div>
+  )
+  return (
+    <div className="relative mt-8 md:mt-12 border-t border-dark-foreground/15 [overflow-anchor:none]">
+      {loading ? <LoadingState label="Загрузка товаров для специалистов">{footprint}</LoadingState> : footprint}
+      {!loading && <div className="absolute inset-0 overflow-auto">
+        {error ? <LoadError error={error} retry={retry} /> : <p role="status" className="pt-6 text-body text-dark-foreground/75">Товары для кабинета пока не представлены.</p>}
+      </div>}
+    </div>
   )
 }
 
@@ -374,6 +416,7 @@ function ProAccordion({ products, active, onActivate, onOpen, imageErrors, onIma
           const on = i === activeIndex
           const { title, desc } = splitName(product.name)
           const volume = volumeOf(product)
+          const cover = specialistCover(product, cardImage(product))
           return (
             <div
               key={product.id}
@@ -386,18 +429,18 @@ function ProAccordion({ products, active, onActivate, onOpen, imageErrors, onIma
               <div className="absolute inset-x-0 top-0 flex items-center justify-center p-3" style={{ height: `${100 - 48 * e}%` }}>
                 {product.image && !imageErrors.has(product.id) ? (
                   <img
-                    src={cardImage(product) ?? ''}
+                    src={cover.src ?? ''}
                     alt=""
-                    className="h-full max-w-none object-contain mix-blend-multiply"
+                    className={`h-full max-w-none object-contain ${cover.scene ? '' : 'mix-blend-multiply'}`}
                     style={{
-                      width: `calc(14rem + (100% - 14rem) * ${e})`,
-                      transform: `scale(${1.6 - 0.35 * e})`,
-                      objectPosition: `50% ${50 + 50 * e}%`,
+                      width: cover.scene ? '100%' : `calc(14rem + (100% - 14rem) * ${e})`,
+                      transform: cover.scene ? 'none' : `scale(${1.6 - 0.35 * e})`,
+                      objectPosition: cover.scene ? '50% 50%' : `50% ${50 + 50 * e}%`,
                     }}
                     loading="lazy"
                     decoding="async"
-                    width={320}
-                    height={320}
+                    width={cover.width}
+                    height={cover.height}
                     onError={() => onImageError(product.id)}
                   />
                 ) : null}
@@ -427,7 +470,7 @@ function ProAccordion({ products, active, onActivate, onOpen, imageErrors, onIma
                     ev.stopPropagation()
                     onOpen()
                   }}
-                  className="mt-2 inline-flex items-center justify-center min-h-11 px-4 py-2.5 leading-tight text-balance rounded-pill bg-primary text-primary-foreground font-heading font-bold text-body-sm active:scale-97 transition-transform duration-160 focus-visible:outline-primary"
+                  className="ps-button mt-2 inline-flex items-center justify-center min-h-11 px-4 py-2.5 leading-tight text-balance rounded-pill bg-primary text-primary-foreground font-heading font-bold text-body-sm transition-transform duration-160 focus-visible:outline-primary"
                 >
                   Открыть оптовую цену
                 </button>

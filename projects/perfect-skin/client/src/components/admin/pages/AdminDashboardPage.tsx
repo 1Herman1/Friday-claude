@@ -1,57 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useReadResource } from '@/hooks/useReadResource'
+import { ReadSkeleton, PageReadError } from '@/components/loading/LoadingState'
 import { Link } from 'react-router-dom'
-import { adminDashboard, type AdminDashboardData } from '@/lib/admin-api'
-import { ApiError } from '@/lib/api'
+import { adminDashboard } from '@/lib/admin-api'
 import { formatPrice } from '@/lib/format'
 
 export function AdminDashboardPage() {
-  const [data, setData] = useState<AdminDashboardData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const result = await adminDashboard()
-        setData(result)
-      } catch (err) {
-        if (err instanceof ApiError) {
-          setError(err.message || 'Ошибка при загрузке данных')
-        } else {
-          setError('Нет соединения с сервером')
-        }
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="container-app py-12">
-        <div className="text-muted-foreground">Загрузка…</div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="container-app py-12">
-        <div className="bg-destructive/10 text-destructive p-4 rounded-block">
-          {error}
-        </div>
-      </div>
-    )
-  }
-
-  if (!data) {
-    return (
-      <div className="container-app py-12">
-        <div className="text-muted-foreground">Данные не загружены</div>
-      </div>
-    )
-  }
+  const { data, loading, error, retry } = useReadResource('admin-dashboard', adminDashboard)
+  if (loading && !data) return <ReadSkeleton label="Загрузка показателей" className="container-app py-12" />
+  if (error) return <PageReadError error={error} retry={retry} />
+  if (!data) return null
 
   // Find max revenue for chart scaling
   const maxRevenue = Math.max(...data.salesByDay.map((d) => d.revenue || 0), 1)

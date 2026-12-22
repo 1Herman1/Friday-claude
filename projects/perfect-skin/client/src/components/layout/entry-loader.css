@@ -1,0 +1,6 @@
+.ps-entry-loader { min-height: 48vh; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #14202E; background: #F4F2EC; text-align: center; font-family: 'Golos Text', system-ui, sans-serif; }
+.ps-entry-loader img { width: 64px; height: 64px; border-radius: 12px; }
+.ps-entry-loader__brand { font-family: Montserrat, system-ui, sans-serif; font-size: 24px; font-weight: 600; }
+.ps-entry-loader__label { font-size: 14px; color: #55606E; }
+.ps-entry-loader__retry { min-height: 48px; padding: 12px 24px; border: 0; border-radius: 999px; background: #1F3A5F; color: #F6F1E3; font: inherit; cursor: pointer; }
+.ps-entry-loader__retry:focus-visible { outline: 2px solid #1F3A5F; outline-offset: 2px; }

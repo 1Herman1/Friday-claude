@@ -1,5 +1,10 @@
+import { AccountSessionSkeleton } from '@/components/loading/AccountSessionSkeleton'
+import { useReadTask } from '@/hooks/useReadTask'
 import { useEffect, useState } from 'react'
+import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
+import { readRequest } from '@/hooks/read-request'
 import { Link, useNavigate } from 'react-router-dom'
+import { useViewerReadScope } from '@/hooks/useViewerReadScope'
 import { useAuth } from '@/context/AuthContext'
 import { ApiError } from '@/lib/api'
 import {
@@ -46,75 +51,63 @@ function rulesLines(summary: BonusSummary): string[] {
 
 export function BonusPage() {
   const navigate = useNavigate()
-  const { isAuthed, isLoading: authLoading } = useAuth()
+  const { user } = useAuth()
+  const { viewerKey, isLoading, sessionError, retrySession } = useViewerReadScope()
+  const demo = isBonusDemo()
+  useEffect(() => {
+    if (!demo && !isLoading && !sessionError && !user) navigate('/auth?next=/bonus')
+  }, [demo, isLoading, sessionError, user, navigate])
+
+  if (demo) return <div className="container-app py-12 md:py-20 text-center text-muted-foreground">
+    Бонусы недоступны в демо-версии сайта
+  </div>
+  if (sessionError) return <div className="min-h-screen"><PageReadError error={sessionError} retry={retrySession} /></div>
+  if (!user || isLoading) return <AccountSessionSkeleton label="Проверка сессии" />
+  return <BonusAccount key={viewerKey} />
+}
+
+function BonusAccount() {
   const [summary, setSummary] = useState<BonusSummary | null>(null)
   const [items, setItems] = useState<BonusTx[]>([])
   const [total, setTotal] = useState(0)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [loadingMore, setLoadingMore] = useState(false)
-  const [moreFailed, setMoreFailed] = useState(false)
+  const [loadError, setLoadError] = useState<Error | null>(null)
+  const [revision, setRevision] = useState(0)
+  const more = useReadTask(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (authLoading || isBonusDemo()) return
-    if (!isAuthed) {
-      navigate('/auth?next=/bonus')
-      return
-    }
-    let ignore = false
-    Promise.all([fetchBonusSummary(), fetchBonusTransactions(PAGE_SIZE, 0)])
-      .then(([value, list]) => {
-        if (ignore) return
-        setSummary(value)
-        setItems(list.items)
-        setTotal(list.total)
-        setStatus('ready')
-      })
-      .catch(() => {
-        if (!ignore) setStatus('error')
-      })
-    return () => {
-      ignore = true
-    }
-  }, [authLoading, isAuthed, navigate])
-
-  if (isBonusDemo()) {
-    return (
-      <div className="container-app py-12 md:py-20 text-center text-muted-foreground">
-        Бонусы недоступны в демо-версии сайта
-      </div>
-    )
-  }
-
-  if (status === 'loading') {
-    return <div className="container-app py-12 text-center text-muted-foreground">Загрузка…</div>
-  }
-
-  if (status === 'error' || !summary) {
-    return (
-      <div className="container-app py-12 md:py-20">
-        <p role="alert" className="text-sm text-destructive">
-          Не удалось загрузить бонусы. Обновите страницу
-        </p>
-      </div>
-    )
-  }
-
-  const loadMore = async () => {
-    setLoadingMore(true)
-    setMoreFailed(false)
-    try {
-      const list = await fetchBonusTransactions(PAGE_SIZE, items.length)
-      setItems((prev) => [...prev, ...list.items])
+    const controller = new AbortController()
+    let active = true
+    void readRequest(signal => Promise.all([
+      fetchBonusSummary(signal),
+      fetchBonusTransactions(PAGE_SIZE, 0, signal),
+    ]), controller).then(([value, list]) => {
+      if (!active) return
+      setSummary(value)
+      setItems(list.items)
       setTotal(list.total)
-    } catch {
-      setMoreFailed(true)
-    } finally {
-      setLoadingMore(false)
+    }, error => {
+      if (active) setLoadError(error instanceof Error ? error : new Error('Не удалось загрузить бонусы'))
+      controller.abort()
+    })
+    return () => {
+      active = false
+      controller.abort()
     }
-  }
+  }, [revision])
+
+  if (loadError) return <PageReadError error={loadError} retry={() => {
+    setLoadError(null)
+    setRevision(value => value + 1)
+  }} />
+  if (!summary) return <ReadSkeleton label="Загрузка бонусов" className="container-app py-12" />
+
+  const loadMore = () => more.run(signal => fetchBonusTransactions(PAGE_SIZE, items.length, signal), next => {
+    setItems(previous => [...previous, ...next.items])
+    setTotal(next.total)
+  })
 
   const leave = async () => {
     setLeaving(true)
@@ -244,14 +237,10 @@ export function BonusPage() {
           )}
           {items.length < total && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={loadMore} disabled={loadingMore} className={SECONDARY_BUTTON}>
-                {loadingMore ? 'Загрузка…' : 'Показать ещё'}
+              <button type="button" onClick={loadMore} disabled={more.loading || !!more.error} className={SECONDARY_BUTTON}>
+                {more.loading ? 'Загрузка…' : 'Показать ещё'}
               </button>
-              {moreFailed && (
-                <p role="alert" className="text-sm text-destructive">
-                  Не удалось загрузить историю
-                </p>
-              )}
+              {more.error && <LoadError error={more.error} retry={loadMore} />}
             </div>
           )}
         </section>

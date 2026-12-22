@@ -1,3 +1,4 @@
+import { brandCover } from './home-covers'
 import { Link } from 'react-router-dom'
 
 interface BrandData {
@@ -14,6 +15,7 @@ interface BrandData {
     w: number
     h: number
     position: string
+    fit?: 'contain' | 'cover'
   }
 }
 
@@ -32,7 +34,7 @@ const BRANDS: BrandData[] = [
     photo: {
       png: '/photos/m3.png',
       webp: null,
-      alt: 'Сыворотки ISSEIMI FGF',
+      alt: 'Средства ISSEIMI',
       w: 1122,
       h: 1402,
       position: 'object-center',
@@ -70,24 +72,29 @@ export function BrandsSection() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-12 md:gap-8">
-          {BRANDS.map((b) => (
+          {BRANDS.map((b) => {
+            const photo = brandCover(b.slug, b.photo)
+            return (
             <Link
               key={b.slug}
               to={b.to}
               className="group flex flex-col rounded-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               <picture>
-                {b.photo.webp && (
-                  <source srcSet={b.photo.webp} type="image/webp" />
+                {photo.webp && (
+                  <source srcSet={photo.webp} type="image/webp" />
                 )}
                 <img
-                  src={b.photo.png}
-                  alt={b.photo.alt}
-                  width={b.photo.w}
-                  height={b.photo.h}
+                  src={photo.png}
+                  alt={photo.alt}
+                  width={photo.w}
+                  height={photo.h}
                   loading="lazy"
                   decoding="async"
-                  className={`w-full aspect-[3/2] object-cover rounded-block ring-1 ring-border ${b.photo.position}`}
+                  onError={(event) => {
+                    if (photo.png !== b.photo.png && event.currentTarget.getAttribute('src') !== b.photo.png) event.currentTarget.src = b.photo.png
+                  }}
+                  className={`w-full aspect-[3/2] rounded-block ring-1 ring-border ${photo.fit === 'contain' ? 'object-contain' : 'object-cover'} ${photo.position}`}
                 />
               </picture>
 
@@ -125,7 +132,8 @@ export function BrandsSection() {
                 </span>
               </span>
             </Link>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>
