@@ -1,0 +1,9 @@
+{
+  "name": "ps-migration-history-ci",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "prisma": "5.22.0",
+    "@prisma/client": "5.22.0"
+  }
+}

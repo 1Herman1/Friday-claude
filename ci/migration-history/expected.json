@@ -1,0 +1,102 @@
+[
+  {
+    "name": "20260824174502_add_enum_values",
+    "sha256": "b62dabe04ab44d1d22aa282d712ce685ac41e9f7ca170964e252baf8f0412bd2"
+  },
+  {
+    "name": "20260903000001_add_popular_pin",
+    "sha256": "3c0c3c8cfb087239e3eddec3761ca732b5cf4af215639f5c8a79cda0b04f31a6"
+  },
+  {
+    "name": "20260918000001_add_professional_access",
+    "sha256": "5957f6484d1a7e00a88f28347f592d01171fa2671d62383bac16e8a720715310"
+  },
+  {
+    "name": "20260919000001_add_variant_professional",
+    "sha256": "5eea3814a9d44431fc4782de1ada36aa4bcf8c1cdcece4e6e14804ce146757b6"
+  },
+  {
+    "name": "20260920000001_add_partners_and_synclog",
+    "sha256": "b0c47d44f35f65d6ef1be8c2efc8673242b54f6c81bb2d598b30807c34754997"
+  },
+  {
+    "name": "20260926000001_add_consent_records",
+    "sha256": "4bb92357c0b9c4211d58a07891399d9130ba3c910e2a7e5f9f867f1870e8c812"
+  },
+  {
+    "name": "20260926000002_add_registry_profiles",
+    "sha256": "aedabda3a2a443175a20f3907783833831af5f24f084ee4c05b25333e9486c68"
+  },
+  {
+    "name": "20260926000003_add_pro_documents",
+    "sha256": "0d4b4630d4acee688e6cb7624b280974228e49408d48f0445f8076e086b7f04f"
+  },
+  {
+    "name": "20260927000001_add_telegram",
+    "sha256": "d54bd7b551ff380bc5b8485a578e8381bd163fee31db99937fe064b807855e60"
+  },
+  {
+    "name": "20260927000002_consultation_fields",
+    "sha256": "94006741f53bbfe7953f8a6df61ff346b15895ed26816f08a495c2379fcf79f9"
+  },
+  {
+    "name": "20260928000001_staff_login",
+    "sha256": "1597bf86bf85b61fda8ce21fba5b4661c6140d6906bb6fca1de7871110bd943a"
+  },
+  {
+    "name": "20260930000001_telegram_bot_kind",
+    "sha256": "2abab058ea17a0600fdd29efd19625e9668675cd7c0fd5e2c986ee262b20aac2"
+  },
+  {
+    "name": "20260930000002_consultation_consents",
+    "sha256": "cadb142be2c8115cc2d2c7ef2c33ad36bf2f378e39d841bc0a7dc581d9dc4942"
+  },
+  {
+    "name": "20261010000001_product_details",
+    "sha256": "2ac13f3c96662d04ea1886924720970ba3a876e7003988f24c3b73fabbce97b9"
+  },
+  {
+    "name": "20261015000001_add_concern_oxidative_stress",
+    "sha256": "46db3b2d5e3b8857e1588b8b760adb0593e24ecf3ec38d7852bcb3700b6bb9a7"
+  },
+  {
+    "name": "20261016000001_product_previous_slugs",
+    "sha256": "bce05266d8e220a4cfd6ac009fc4969884e702beed45856d879b3436bbbbc243"
+  },
+  {
+    "name": "20261016000002_care_requests",
+    "sha256": "812067b6190702058d4a59ac3986ab05a705070b7d04d49a8d372d322456f932"
+  },
+  {
+    "name": "20261017000001_account_consents_anonymize",
+    "sha256": "7b01aa439e02770d8c3ecb30fd75187d3fa7b4c2f7ab18c088355aa289bbdf29"
+  },
+  {
+    "name": "20261023000001_post_kind",
+    "sha256": "567e6e572ef179f1f312b21ee6d9cb2412dd7ac43b2ce5b48d670b3d21a8e3eb"
+  },
+  {
+    "name": "20261023000002_video_reviews",
+    "sha256": "ddc427847f09ab540314db9851a15de222cc8f68b438539c065b4111605d9286"
+  },
+  {
+    "name": "20261031000001_cdek_integration",
+    "sha256": "57f01502f359c4a17a81e4ad09f3a4d98700dc5f8797dd80c73e174f9d0f3d57"
+  },
+  {
+    "name": "20261101000001_bonus_program",
+    "sha256": "ecac8771b3e66415c68073bc1e2f77c1b0752f9dadb6929b540525af812b7141"
+  },
+  {
+    "name": "20261101000002_consent_records_set_null",
+    "sha256": "79e4dc85d7ca00284c8174d856693d34562769cb0e28ea00159b6864aba0b3c6"
+  },
+  {
+    "name": "20261102000001_cdek_state_checks",
+    "sha256": "b0e6156d9cfb5e0d44e55dc1bbb6d32b392ce1c042621b3aa011967544b4d4b7"
+  },
+  {
+    "name": "20261224000000_yookassa_test_payment",
+    "sha256": "8fb5972209618457e26d733a955e5fed47d99cb046693726a6c36c641864d70d"
+  }
+]

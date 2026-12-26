@@ -1,0 +1,59 @@
+name: Perfect Skin migration history (ephemeral CI)
+'on':
+  push:
+    branches: [ci/ps-migration-history-r31]
+    paths:
+      - '.github/workflows/ps-migration-history.yml'
+      - 'ci/migration-history/**'
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ps_ci
+          POSTGRES_PASSWORD: ps_ci_ephemeral
+          POSTGRES_DB: postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U ps_ci -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: ci/migration-history
+    env:
+      CHECKPOINT_DISABLE: '1'
+      PRISMA_HIDE_UPDATE_MESSAGE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify payload and dependencies
+        run: |
+          python3 contract.py
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/@prisma/engines/scripts/postinstall.js
+          command -v psql
+      - name: Fresh history and legacy upgrade
+        env:
+          PS_CI_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: timeout 600s bash run.sh
+      - name: Save actual command records, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ps-migration-history-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci/migration-history/results/
+          if-no-files-found: warn
+          retention-days: 7
