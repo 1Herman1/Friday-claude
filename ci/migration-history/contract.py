@@ -3,7 +3,11 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
+import subprocess
+import tempfile
 import unittest
 from history import validate, compare
 
@@ -114,6 +118,66 @@ class Contract(unittest.TestCase):
         legacy = (ROOT/'legacy-snapshot.sql').read_text()
         for table in ['users u', 'orders o', 'bonus_accounts b']:
             self.assertIn(table, legacy)
+
+    def test_fake_psql_actual_sql_helper_argv(self):
+        """Fake boundary only: execute actual helper; no DB/history claim."""
+        run = (ROOT/'run.sh').read_text()
+        helper = re.search(r'^sql\(\) \{[^\n]+\n', run, re.M).group()
+        service = re.search(r'^service=.*$', run, re.M).group()
+        initial = re.search(r'^export PS_DATABASE_URL=.*$', run, re.M).group()
+        per_mode = re.search(r'^  export PS_DATABASE_URL=.*$', run, re.M).group()
+        with tempfile.TemporaryDirectory(prefix='ps-fake-psql-') as tmp:
+            fake = Path(tmp)/'psql'
+            fake.write_text('#!/bin/bash\nprintf "%s\\0" "$@"\n')
+            fake.chmod(0o700)
+            env = dict(os.environ, PATH=tmp+os.pathsep+os.environ['PATH'],
+                       PGHOST='untrusted.invalid', PGPORT='1', PGDATABASE='wrong',
+                       PGUSER='wrong', PGOPTIONS='bad', PS_DATABASE_URL='untrusted')
+            for port in ['5432', '49173']:
+                for database in ['postgres', 'ps_fresh', 'ps_upgrade']:
+                    with self.subTest(port=port, database=database):
+                        env['PS_CI_PORT'] = port
+                        mode = database.removeprefix('ps_')
+                        assignment = initial if database == 'postgres' else per_mode
+                        script = (service+'\nmode='+mode+'\n'+assignment+'\n'+helper+
+                                  'printf "%s\\n" "$PS_DATABASE_URL" >&2\nsql "$@"\n')
+                        args = ['-c', 'SELECT current_database(), current_user();']
+                        result = subprocess.run(['bash', '-c', script, 'fake-boundary', *args],
+                                                env=env, capture_output=True)
+                        uri = f'postgresql://ps_ci:ps_ci_ephemeral@127.0.0.1:{port}/{database}'
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(result.stdout.decode().split('\0')[:-1],
+                                         ['-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1',
+                                          '--dbname='+uri, *args])
+                        self.assertEqual(result.stderr.decode(), uri+'?schema=public\n')
+
+    def test_fake_psql_actual_sql_and_record_error_propagation(self):
+        """Fake psql errors must survive both sql() and record() unchanged."""
+        run = (ROOT/'run.sh').read_text()
+        helper = re.search(r'^sql\(\) \{[^\n]+\n', run, re.M).group()
+        record = re.search(r'^record\(\) \{\n.*?^\}\n', run, re.M | re.S).group()
+        with tempfile.TemporaryDirectory(prefix='ps-fake-errors-') as tmp:
+            fake = Path(tmp)/'psql'
+            fake.write_text('#!/bin/bash\nprintf "fake psql stdout\\n"\n'
+                            'printf "fake psql original error\\n" >&2\nexit "${!#}"\n')
+            fake.chmod(0o700)
+            (Path(tmp)/'results').mkdir()
+            env = dict(os.environ, PATH=tmp+os.pathsep+os.environ['PATH'])
+            for code in [2, 42]:
+                for call in ['sql', 'record fake-error sql']:
+                    with self.subTest(code=code, call=call):
+                        script = ('set -euo pipefail\nPS_DATABASE_URL='
+                                  'postgresql://ps_ci:ps_ci_ephemeral@127.0.0.1:49173/postgres?schema=public\n'+
+                                  helper+record+call+' -c "$1"\necho unreachable\n')
+                        result = subprocess.run(['bash', '-c', script, 'fake-boundary', str(code)],
+                                                cwd=tmp, env=env, capture_output=True)
+                        self.assertEqual(result.returncode, code)
+                        self.assertEqual(result.stdout, b'fake psql stdout\n')
+                        self.assertEqual(result.stderr, b'fake psql original error\n')
+                        if call.startswith('record'):
+                            self.assertEqual((Path(tmp)/'results/fake-error.exit').read_text(), str(code)+'\n')
+                            self.assertEqual((Path(tmp)/'results/fake-error.stdout').read_bytes(), result.stdout)
+                            self.assertEqual((Path(tmp)/'results/fake-error.stderr').read_bytes(), result.stderr)
 
 
 if __name__ == '__main__':

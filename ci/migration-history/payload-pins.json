@@ -25,6 +25,7 @@
   "baseline24/migrations/20261102000001_cdek_state_checks/migration.sql": "b0e6156d9cfb5e0d44e55dc1bbb6d32b392ce1c042621b3aa011967544b4d4b7",
   "baseline24/migrations/migration_lock.toml": "693566b52c49db47a2b0901d12400aa3d710d13a49f4a2a154b80c0505ed737c",
   "baseline24/schema.prisma": "5196ba901f0e0724256287a334ee05fef3377cf5819a2b8ba69fce627004dfca",
+  "contract.py": "d12215606d194639f141c6d62e4248cd40f7eb03827a3e2c33360242c205de1d",
   "expected.json": "9483ad11db42e8b70bb8c3d896c4671193c9151f4b0ddf57f2f4ca10f4c8f78f",
   "legacy-check.sql": "2d8bab40d88fba1732052d28a0eedfade08c7265a3b095233193d2f34c06de4d",
   "legacy.sql": "48161d7af66c2bf53467a8c76bf43a1a44def870a938d50508b5775f8d1537da",
@@ -56,5 +57,6 @@
   "projects/perfect-skin/server/prisma/migrations/20261102000001_cdek_state_checks/migration.sql": "b0e6156d9cfb5e0d44e55dc1bbb6d32b392ce1c042621b3aa011967544b4d4b7",
   "projects/perfect-skin/server/prisma/migrations/20261224000000_yookassa_test_payment/migration.sql": "8fb5972209618457e26d733a955e5fed47d99cb046693726a6c36c641864d70d",
   "projects/perfect-skin/server/prisma/migrations/migration_lock.toml": "693566b52c49db47a2b0901d12400aa3d710d13a49f4a2a154b80c0505ed737c",
-  "projects/perfect-skin/server/prisma/schema.prisma": "1fe0897737e469a71dcdb8a6a28fdb29fc8a1ee717b7c7432a0f4c9f3f51609f"
+  "projects/perfect-skin/server/prisma/schema.prisma": "1fe0897737e469a71dcdb8a6a28fdb29fc8a1ee717b7c7432a0f4c9f3f51609f",
+  "run.sh": "df0eda26ee20a4ffa338b658a610042f5468aabcfb3d7b8b6945499dacaf9212"
 }

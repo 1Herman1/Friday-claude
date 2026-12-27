@@ -31,7 +31,8 @@ record() {
   return "$rc"
 }
 # psql ignores user configuration and inherited PG connection/options variables.
-sql() { env -i PATH="$PATH" LC_ALL=C PGCONNECT_TIMEOUT=10 psql -X -A -t -v ON_ERROR_STOP=1 --dbname="$PS_DATABASE_URL" "$@"; }
+# Strip only the fixed Prisma schema suffix for libpq; leave Prisma's URL intact.
+sql() { env -i PATH="$PATH" LC_ALL=C PGCONNECT_TIMEOUT=10 psql -X -A -t -v ON_ERROR_STOP=1 --dbname="${PS_DATABASE_URL%\?schema=public}" "$@"; }
 history() {
   record "$1" sql -f history.sql
   python3 history.py history "results/$1.stdout" "$2"
