@@ -1,0 +1,8 @@
+.codex/
+.env*
+data/
+*.sqlite*
+*.db*
+*.csv
+__pycache__/
+.DS_Store
