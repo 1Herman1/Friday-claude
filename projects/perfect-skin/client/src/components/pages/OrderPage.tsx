@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext'
 import { fetchApi } from '@/lib/api'
 import { IconSearch } from '@/components/icons'
 import { OrderSkeleton, OrderView, type OrderDetail } from '@/components/orders/OrderView'
+import { PaymentPanel } from '@/components/checkout/PaymentPanel'
 
 export function OrderPage() {
   const { number } = useParams<{ number: string }>()
@@ -60,6 +61,8 @@ export function OrderPage() {
     <div aria-busy={loading}>
       <OrderView order={order} />
       <div className="container-app pb-12">
+        {order.payment && order.payment.paymentStatus !== 'paid' && order.status !== 'cancelled' &&
+          <PaymentPanel key={order.number} number={order.number} availability={order.payment.status} />}
         {error && <LoadError error={error} retry={retry} />}
         <div className="flex justify-center">
           <a

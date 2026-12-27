@@ -3,7 +3,11 @@ import { Fragment, useState, useEffect } from 'react'
 import { ReadSkeleton, PageReadError, LoadError } from '@/components/loading/LoadingState'
 import { readRequest } from '@/hooks/read-request'
 import { formatPrice } from '@/lib/format'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { OrderConfirmationEmailState } from '@ps/shared'
+import { OrderConfirmationNotice } from '@/components/checkout/OrderConfirmationNotice'
+import { PaymentPanel } from '@/components/checkout/PaymentPanel'
+import type { PaymentAvailability } from '@/lib/payment-api'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { fetchApi, ApiError } from '@/lib/api'
@@ -21,8 +25,10 @@ interface DeliveryMethodResponse extends DeliveryMethod {
 }
 
 interface Order {
+  confirmationEmail?: OrderConfirmationEmailState
   number: string
   createdAt: string
+  payment: { status: PaymentAvailability; paymentStatus: string }
 }
 
 const BONUS_ERROR_TEXT: Record<string, string> = {
@@ -37,6 +43,8 @@ const BONUS_ERROR_TEXT: Record<string, string> = {
 }
 
 export function CheckoutPage() {
+  const [searchParams] = useSearchParams()
+  const returnNumber = searchParams.get('payment')
   const { user, isAuthed, isLoading: authLoading, sessionError, retrySession } = useAuth()
   const { cart, isLoading: cartLoading, readError: cartError, refresh: refreshCart, writeError, getWriteError } = useCart()
   const api = cartApi()
@@ -187,6 +195,10 @@ export function CheckoutPage() {
 
   // Отправка заказа
   const handleSubmit = async () => {
+    if (!consentPD || !consentOffer) {
+      setSubmitError('Для оформления заказа нужны оба согласия')
+      return
+    }
     if (getWriteError()) return
     // Для гостя требуем email
     if (!isAuthed && !recipient.email.trim()) {
@@ -221,6 +233,7 @@ export function CheckoutPage() {
         },
         expectedTotal: total,
         consentGiven: consentPD,
+        consentOffer: consentOffer,
       }
 
       // Добавляем адрес если требуется
@@ -308,6 +321,14 @@ export function CheckoutPage() {
     }
   }
 
+  if (returnNumber && /^PS-\d{6}$/.test(returnNumber)) {
+    return <div className="container-app py-12 max-w-lg">
+      <h1 className="text-2xl font-heading">Проверка тестовой оплаты {returnNumber}</h1>
+      <PaymentPanel key={returnNumber} number={returnNumber} returnFromProvider />
+      <Link to="/orders" className="underline">Мои заказы</Link>
+    </div>
+  }
+
   // Экран успеха
   if (orderPlaced) {
     return (
@@ -322,9 +343,8 @@ export function CheckoutPage() {
           <p className="text-body text-muted-foreground mb-1">
             Номер заказа: <span className="font-semibold">{orderPlaced.number}</span>
           </p>
-          <p className="text-body-sm text-muted-foreground mb-8">
-            Мы напишем вам на почту о статусе заказа
-          </p>
+          <PaymentPanel key={orderPlaced.number} number={orderPlaced.number} availability={orderPlaced.payment?.status ?? 'disabled'} />
+          <OrderConfirmationNotice state={orderPlaced.confirmationEmail} />
 
           {!isAuthed && (
             <div className="bg-primary/5 border border-primary/20 rounded-block p-4 mb-8">

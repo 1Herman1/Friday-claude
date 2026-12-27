@@ -155,7 +155,7 @@ function placeOrder(token: string, payload: Record<string, unknown>) {
   return app.inject({
     method: 'POST',
     url: '/api/v1/orders',
-    payload: { deliveryMethod: 'pickup', recipient: RECIPIENT, ...payload },
+    payload: { consentGiven: true, consentOffer: true, deliveryMethod: 'pickup', recipient: RECIPIENT, ...payload },
     headers: { authorization: `Bearer ${token}` },
   })
 }
@@ -221,6 +221,8 @@ describe('Списание бонусов в заказе (HTTP)', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { ...RECIPIENT, email: `guest-${RUN}${MAIL_DOMAIN}` },
         expectedTotal: 0,

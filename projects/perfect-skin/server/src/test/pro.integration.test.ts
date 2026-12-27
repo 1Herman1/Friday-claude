@@ -314,6 +314,8 @@ describe('Professional (wholesale) Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Pro User', phone: '+79991110011' },
         expectedTotal: WHOLESALE_PRICE,
@@ -341,6 +343,8 @@ describe('Professional (wholesale) Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Retail User', phone: '+79991110022' },
         expectedTotal: WHOLESALE_PRICE,
@@ -380,6 +384,8 @@ describe('Professional (wholesale) Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Pro User', phone: '+79991110033' },
         promoCode: code,

@@ -7,6 +7,7 @@ import { ApiError } from '../../lib/errors.js'
 
 const querySchema = z.object({
   active: activeQuerySchema,
+  q: z.string().trim().min(2).max(64).optional(),
   category: z.string().regex(/^[a-z0-9-]{1,64}$/).optional(),
   brand: z
     .union([z.string(), z.array(z.string())])
@@ -125,6 +126,7 @@ export default async function facetsRoute(app: FastifyInstance) {
       const viewer = viewerFromRequest(request)
 
       const result = await getFacets(app.prisma, {
+        q: q.q,
         category: q.category,
         brand: q.brand,
         line: q.line,

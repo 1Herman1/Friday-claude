@@ -312,6 +312,8 @@ describe('Checkout Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Test User', phone: '+79999999999' },
         expectedTotal: cartData.subtotal,
@@ -346,6 +348,8 @@ describe('Checkout Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Test User', phone: '+79999999999' },
         expectedTotal: cartData.subtotal,
@@ -421,6 +425,8 @@ describe('Checkout Integration Tests', () => {
         method: 'POST',
         url: '/api/v1/orders',
         payload: {
+          consentGiven: true,
+          consentOffer: true,
           deliveryMethod: 'pickup',
           recipient: { name: 'User 1', phone: '+79998888888' },
           expectedTotal: 100000,
@@ -431,6 +437,8 @@ describe('Checkout Integration Tests', () => {
         method: 'POST',
         url: '/api/v1/orders',
         payload: {
+          consentGiven: true,
+          consentOffer: true,
           deliveryMethod: 'pickup',
           recipient: { name: 'User 2', phone: '+79997777777' },
           expectedTotal: 100000,
@@ -497,6 +505,8 @@ describe('Checkout Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Test', phone: '+79999999999' },
         expectedTotal: correctTotal + 10000, // Wrong amount
@@ -633,6 +643,8 @@ describe('Checkout Integration Tests', () => {
       url: '/api/v1/orders',
       headers: { cookie: sessionCookie! },
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Guest User', phone: '+79999999999', email: guestEmail },
         expectedTotal: cartData.subtotal,
@@ -725,6 +737,8 @@ describe('Checkout Integration Tests', () => {
       url: '/api/v1/orders',
       headers: { cookie: sessionCookie! },
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Guest', phone: '+79999999999' },
         expectedTotal: cartData.subtotal,
@@ -791,6 +805,8 @@ describe('Checkout Integration Tests', () => {
       url: '/api/v1/orders',
       headers: { cookie: sessionCookie! },
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Guest User', phone: '+79999999999', email: guestEmail },
         expectedTotal: cartData.subtotal,
@@ -881,6 +897,8 @@ describe('Checkout Integration Tests', () => {
       method: 'POST',
       url: '/api/v1/orders',
       payload: {
+        consentGiven: true,
+        consentOffer: true,
         deliveryMethod: 'pickup',
         recipient: { name: 'Test', phone: '+79999999999' },
         expectedTotal: cartData.subtotal,

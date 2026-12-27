@@ -1,3 +1,4 @@
+import { productSearchRank } from '@ps/shared'
 import type { PrismaClient, Prisma } from '../lib/db.js'
 import { ACTIVE, productVisibleFor, variantVisibleFor } from '../lib/prisma-filters.js'
 import { CONCERNS, SKIN_TYPES } from '../lib/dictionaries.js'
@@ -205,6 +206,16 @@ export function photoFirst<T extends { images: string[] }>(items: T[]): T[] {
   return [...items.filter((p) => p.images.length > 0), ...items.filter((p) => p.images.length === 0)]
 }
 
+// Resolve search membership once, using the snapshot's existing Unicode/alias
+// matcher. Every list/facet predicate still applies its own visibility and filters.
+async function searchProductIds(prisma: PrismaClient, q: string, viewer: PriceViewer): Promise<string[]> {
+  const products = await prisma.product.findMany({
+    where: { ...ACTIVE, variants: { some: ACTIVE }, AND: [productVisibleFor(viewer)] },
+    select: { id: true, name: true, shortDescription: true, description: true, brand: { select: { name: true } } },
+  })
+  return products.filter(product => productSearchRank(product, q) !== null).map(product => product.id)
+}
+
 export async function getProducts(
   prisma: PrismaClient,
   filters: CatalogFilters,
@@ -237,17 +248,8 @@ export async function getProducts(
 
   const andConditions: any[] = []
 
-  // Text search: ILIKE over name/descriptions/brand. On 57 products a
-  // pg_trgm index is unnecessary; add one when the catalog grows.
   if (filters.q) {
-    andConditions.push({
-      OR: [
-        { name: { contains: filters.q, mode: 'insensitive' } },
-        { shortDescription: { contains: filters.q, mode: 'insensitive' } },
-        { description: { contains: filters.q, mode: 'insensitive' } },
-        { brand: { name: { contains: filters.q, mode: 'insensitive' } } },
-      ]
-    })
+    andConditions.push({ id: { in: await searchProductIds(prisma, filters.q, viewer) } })
   }
 
   // Professional products filter: товар профессиональный ИЛИ имеет профессиональные варианты
@@ -460,6 +462,7 @@ export async function getFacets(
   filters: Omit<CatalogFilters, 'sort' | 'limit' | 'offset'>,
   viewer: PriceViewer = null
 ): Promise<any> {
+  const searchIds = filters.q ? await searchProductIds(prisma, filters.q, viewer) : undefined
   const activeIndex = await catalogActives(prisma, viewer)
   const activeIds = activeProductIds(activeIndex, filters.active)
 
@@ -516,6 +519,8 @@ export async function getFacets(
       variants: { some: ACTIVE },
     }
 
+    // Search is context, never a disjunctive dimension. Keep it alongside active IDs.
+    if (searchIds) where.AND = [{ id: { in: searchIds } }]
     if (excludeGroup !== 'active' && activeIds) where.id = { in: activeIds }
 
     if (excludeGroup !== 'category' && categoryIds) {

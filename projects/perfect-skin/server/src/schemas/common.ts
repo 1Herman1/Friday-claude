@@ -703,7 +703,7 @@ export function registerCommonSchemas(app: FastifyInstance) {
     additionalProperties: false,
     required: ['status', 'provider', 'confirmationUrl', 'paymentStatus'],
     properties: {
-      status: { type: 'string', const: 'not_implemented' },
+      status: { type: 'string', enum: ['disabled', 'test_available'] },
       provider: { type: 'string' },
       confirmationUrl: { type: ['string', 'null'] },
       paymentStatus: { type: 'string', enum: ['pending', 'paid', 'failed', 'refunded'] },
@@ -1027,6 +1027,7 @@ export function registerCommonSchemas(app: FastifyInstance) {
       },
       bonus: { anyOf: [{ $ref: 'ps.orderBonus#' }, { type: 'null' }] },
       payment: { $ref: 'ps.orderPayment#' },
+      confirmationEmail: { type: 'string', enum: ['disabled', 'unavailable', 'failed', 'preview', 'smtp_accepted'] },
     },
   })
 

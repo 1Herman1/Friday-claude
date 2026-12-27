@@ -11,6 +11,7 @@ import { loyaltySettingsService } from './loyalty-settings.service.js'
 import type { CdekPoint } from './cdek/client.js'
 import type { FastifyBaseLogger } from 'fastify'
 import crypto from 'crypto'
+import { PaymentService, paymentConfig } from './payment/payment.service.js'
 
 // CJS-пакет: vitest кладёт экспорты в namespace, tsx — в default. Берём оба.
 const shared = ((psSharedNs as { default?: typeof PsShared }).default ?? psSharedNs) as typeof PsShared
@@ -431,6 +432,12 @@ export class OrderService {
         include: { items: true },
       })
 
+      if ('sessionId' in owner.cart) {
+        // Same transaction as order/cart/stock: only the session that actually checked out can pay as guest.
+        await tx.$executeRaw`INSERT INTO payment_checkout_contexts ("orderId", "guestHash")
+          VALUES (${newOrder.id}, ${PaymentService.guestHash(owner.cart.sessionId)})`
+      }
+
       // Create OrderItems with snapshots
       for (const item of availableItems) {
         const resolvedPrice = resolvePrice({ retailPrice: item.productVariant.retailPrice, wholesalePrice: item.productVariant.wholesalePrice }, viewer)
@@ -578,7 +585,7 @@ export class OrderService {
       delivery: toDeliveryView(order),
       bonus: toBonusView(order),
       payment: {
-        status: 'not_implemented',
+        status: paymentConfig(process.env) ? 'test_available' : 'disabled',
         provider: 'yookassa',
         confirmationUrl: null,
         paymentStatus: order.paymentStatus,

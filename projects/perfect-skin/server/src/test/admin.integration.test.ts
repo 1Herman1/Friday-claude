@@ -113,6 +113,8 @@ async function createGuestOrder(promoCode?: string) {
   )
 
   const payload: any = {
+    consentGiven: true,
+    consentOffer: true,
     deliveryMethod: 'pickup',
     recipient: { name: 'Admin Test Guest', phone: '+79990000000', email },
     expectedTotal: cart.subtotal,

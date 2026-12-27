@@ -89,6 +89,8 @@ async function methodsCost(code: 'cdek_pvz' | 'cdek_courier'): Promise<number> {
 
 function orderPayload(overrides: Record<string, unknown>) {
   return {
+    consentGiven: true,
+    consentOffer: true,
     recipient: { name: 'Тест Тестов', phone: '+79990000000', email },
     expectedTotal: variantPrice + 50_000,
     ...overrides,

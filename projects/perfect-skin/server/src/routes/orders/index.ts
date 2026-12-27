@@ -6,9 +6,12 @@ import { cartService } from '../../services/cart.service.js'
 import { otpService } from '../../services/otp.service.js'
 import { db } from '../../lib/db.js'
 import { ApiError } from '../../lib/errors.js'
+import { sendOrderConfirmation } from '../../services/mail/order-confirmation.js'
 import { trackOrderRoute } from './track.js'
 
 const createOrderSchema = z.object({
+  consentGiven: z.literal(true),
+  consentOffer: z.literal(true),
   deliveryMethod: z.enum(['pickup', 'cdek_pvz', 'cdek_courier']),
   cdekPvzCode: z.string().min(2).max(20).regex(/^[A-Z0-9-]+$/).optional(),
   address: z
@@ -54,8 +57,11 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
       schema: {
         body: {
           type: 'object',
-          required: ['deliveryMethod', 'recipient', 'expectedTotal'],
+          required: ['deliveryMethod', 'recipient', 'expectedTotal', 'consentGiven', 'consentOffer'],
           properties: {
+            // No boolean type: AJV must not coerce strings, numbers or arrays to true.
+            consentGiven: { const: true },
+            consentOffer: { const: true },
             deliveryMethod: { type: 'string', enum: ['pickup', 'cdek_pvz', 'cdek_courier'] },
             cdekPvzCode: { type: 'string', minLength: 2, maxLength: 20 },
             address: {
@@ -148,7 +154,12 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
         app.log.warn({ orderId: order.id, error: err }, 'Failed to send order notification')
       })
 
-      reply.status(201).send(order)
+      const confirmationEmail = await sendOrderConfirmation(order)
+      if (confirmationEmail === 'failed') {
+        app.log.warn({ orderId: order.id }, 'Order confirmation email failed')
+      }
+
+      reply.status(201).send({ ...order, confirmationEmail })
     }
   )
 

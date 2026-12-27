@@ -215,7 +215,10 @@ export class CdekOrderSync {
         where: { id: orderId },
         data: { cdekState: 'accepted', cdekUuid: uuid, cdekError: null },
       })
-      await this.pollForNumber(orderId, uuid)
+      const info = await this.pollForNumber(orderId, uuid)
+      if (info?.requestState === 'INVALID') {
+        throw new ApiError(422, 'CDEK_REJECTED', 'СДЭК отклонил заказ', { messages: info.requestErrors })
+      }
     } catch (error) {
       if (error instanceof CdekRejectedError) {
         await this.markInvalid(orderId, error.messages, 'creating')
@@ -401,8 +404,7 @@ export class CdekOrderSync {
     if (order.deliveryMethod === 'pickup' || order.status === 'cancelled' || order.status === 'delivered') {
       return new ApiError(409, 'CDEK_NOT_APPLICABLE', 'Передача в СДЭК для этого заказа не нужна')
     }
-    const claimable = order.cdekState === null || order.cdekState === 'invalid' || order.cdekState === 'creating'
-    if (!options.allowUnpaid && order.paymentStatus !== 'paid' && claimable) {
+    if (!options.allowUnpaid && order.paymentStatus !== 'paid') {
       return new ApiError(409, 'ORDER_NOT_PAID', 'Сначала отметьте оплату заказа')
     }
     return new ApiError(409, 'CDEK_ALREADY_SUBMITTED', 'Заказ уже передан в СДЭК')
@@ -460,18 +462,40 @@ export class CdekOrderSync {
     await this.applyOrderInfo(orderId, info, source)
   }
 
-  private async pollForNumber(orderId: string, uuid: string): Promise<void> {
+  private async pollForNumber(orderId: string, uuid: string): Promise<CdekOrderInfo | null> {
     for (let attempt = 1; attempt <= POLL_ATTEMPTS; attempt += 1) {
       if (attempt > 1) await this.sleep(POLL_PAUSE_MS)
+      let info: CdekOrderInfo
       try {
-        const info = await this.client.getOrder(uuid)
-        await this.applyOrderInfo(orderId, info, 'submit')
-        if (info.cdekNumber !== null || info.requestState === 'INVALID') return
+        info = await this.client.getOrder(uuid)
       } catch (error) {
-        this.deps.log.warn({ orderId, reason: describeError(error) }, 'СДЭК: опрос после передачи не удался, подберёт сверка')
-        return
+        if (error instanceof CdekUnavailableError && (error.reason === 'network' || error.reason === 'timeout')) {
+          this.deps.log.warn({ orderId, reason: describeError(error) }, 'СДЭК: опрос после передачи не удался, подберёт сверка')
+          return null
+        }
+        // A failed lookup does not establish INVALID for the saved shipment.
+        if (error instanceof CdekUnavailableError || error instanceof CdekRejectedError) {
+          throw Object.assign(
+            new ApiError(503, 'CDEK_UNAVAILABLE', 'Заказ передан в СДЭК, но проверить его статус не удалось'),
+            { cause: error }
+          )
+        }
+        throw error
       }
+      try {
+        await this.applyOrderInfo(orderId, info, 'submit')
+      } catch (error) {
+        if (info.requestState !== 'INVALID') throw error
+        // Keep the known provider rejection even when persistence or notification fails.
+        this.deps.log.warn({ orderId, reason: describeError(error) }, 'СДЭК: не удалось применить результат INVALID')
+        throw Object.assign(
+          new ApiError(422, 'CDEK_REJECTED', 'СДЭК отклонил заказ', { messages: info.requestErrors }),
+          { cause: error }
+        )
+      }
+      if (info.cdekNumber !== null || info.requestState === 'INVALID') return info
     }
+    return null
   }
 
   private async resolveStaleCreating(orderId: string, number: string): Promise<void> {

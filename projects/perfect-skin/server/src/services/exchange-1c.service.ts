@@ -45,8 +45,52 @@ export class Exchange1CService {
    * Сохраняет XML-файл во временный каталог.
    */
   saveXmlFile(filename: string, content: string): void {
-    const filepath = path.join(this.inboxDir, filename)
-    fs.writeFileSync(filepath, content, 'utf-8')
+    const filepath = this.stagedPath(filename)
+    if (!content || Buffer.byteLength(content, 'utf8') > 10_000_000) {
+      throw new ApiError(400, 'IMPORT_ERROR', 'Empty or oversized XML file')
+    }
+    let fd: number | undefined
+    try {
+      fd = fs.openSync(filepath, fs.constants.O_WRONLY | fs.constants.O_CREAT |
+        fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o600)
+      if (!fs.fstatSync(fd).isFile()) throw new Error('Not a regular file')
+      fs.ftruncateSync(fd, 0)
+      fs.writeFileSync(fd, content, 'utf8')
+    } catch {
+      throw new ApiError(400, 'IMPORT_ERROR', 'Unable to save XML file')
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd)
+    }
+  }
+
+  readXmlFile(filename: string): string {
+    const filepath = this.stagedPath(filename)
+    let fd: number | undefined
+    try {
+      fd = fs.openSync(filepath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      const stat = fs.fstatSync(fd)
+      if (!stat.isFile() || stat.size === 0 || stat.size > 10_000_000) {
+        throw new Error('Invalid staged file')
+      }
+      const content = fs.readFileSync(fd, 'utf8')
+      if (!content || Buffer.byteLength(content, 'utf8') > 10_000_000) throw new Error('Invalid staged file')
+      return content
+    } catch {
+      throw new ApiError(400, 'IMPORT_ERROR', 'Missing or invalid staged XML file')
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd)
+    }
+  }
+
+  private stagedPath(filename: string): string {
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(filename) || filename.includes('..')) {
+      throw new ApiError(400, 'IMPORT_ERROR', 'Invalid XML filename')
+    }
+    const inbox = fs.lstatSync(this.inboxDir)
+    if (!inbox.isDirectory() || inbox.isSymbolicLink()) {
+      throw new ApiError(400, 'IMPORT_ERROR', 'Invalid XML inbox')
+    }
+    return path.join(this.inboxDir, filename)
   }
 
   /**

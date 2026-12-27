@@ -27,6 +27,7 @@ interface OrderDelivery {
 }
 
 interface OrderDetail {
+  payment?: { status: 'disabled' | 'test_available'; paymentStatus: string; confirmationUrl: null; provider: string }
   number: string
   createdAt: string
   status: string

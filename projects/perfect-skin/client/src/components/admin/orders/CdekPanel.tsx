@@ -59,7 +59,12 @@ export function CdekPanel({ order, onUpdated }: CdekPanelProps) {
         setError(err.message)
         setErrorLines(err.code === 'CDEK_REJECTED' ? rejectedMessages(err) : [])
         if (err.code === 'CDEK_REJECTED' || err.code === 'CDEK_UNAVAILABLE') {
-          onUpdated(await adminGetOrder(order.id))
+          try {
+            onUpdated(await adminGetOrder(order.id))
+          } catch (refreshError) {
+            const reason = refreshError instanceof ApiError ? refreshError.message : 'Нет соединения с сервером'
+            setError(`${err.message}. Не удалось обновить состояние заказа: ${reason}`)
+          }
         }
       } else {
         setError('Нет соединения с сервером')
@@ -67,6 +72,11 @@ export function CdekPanel({ order, onUpdated }: CdekPanelProps) {
     } finally {
       setBusy(null)
     }
+  }
+
+  const submitPackedOrder = () => {
+    if (!window.confirm('Фактическое наличие проверено, оплаченный заказ собран и готов к передаче. Создать отправление в СДЭК?')) return
+    void perform('submit', () => adminCdekSubmit(order.id))
   }
 
   const submitWithoutPayment = () => {
@@ -165,7 +175,7 @@ export function CdekPanel({ order, onUpdated }: CdekPanelProps) {
             {cdek.canSubmit && (
               <button
                 type="button"
-                onClick={() => perform('submit', () => adminCdekSubmit(order.id))}
+                onClick={submitPackedOrder}
                 disabled={busy !== null}
                 className={`${BUTTON} bg-primary text-primary-foreground hover:bg-primary/90`}
               >

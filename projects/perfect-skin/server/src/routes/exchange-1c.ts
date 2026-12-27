@@ -48,11 +48,49 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
     }
   }
 
+  const importFile = async (filename: string | undefined, reply: FastifyReply) => {
+    try {
+      const content = exchange1cService.readXmlFile(filename ?? '')
+
+      const result = await exchange1cService.importCatalog(content)
+      if (result.error) throw new ApiError(400, 'IMPORT_ERROR', result.error)
+
+      await db.syncLog.create({
+        data: {
+          direction: 'import',
+          status: 'success',
+          itemsCount: result.imported,
+          errorText: result.skipped > 0 ? `${result.skipped} items skipped` : null,
+        },
+      })
+
+      return reply.type('text/plain').send('success')
+    } catch (error) {
+      const msg = error instanceof ApiError && error.status < 500 ? error.message : 'Import failed'
+      app.log.error({ error }, 'Import failed')
+
+      try {
+        await db.syncLog.create({
+          data: {
+            direction: 'import',
+            status: 'failed',
+            itemsCount: 0,
+            errorText: msg,
+          },
+        })
+      } catch {
+        // игнорируем ошибки логирования
+      }
+
+      return reply.type('text/plain').send(`failure\n${msg}`)
+    }
+  }
+
   // GET /exchange/1c — обработка всех режимов
   app.get<{ Querystring: Exchange1CQueryString }>(
     '/exchange/1c',
     async (request: FastifyRequest<{ Querystring: Exchange1CQueryString }>, reply: FastifyReply) => {
-      const { type, mode } = request.query
+      const { type, mode, filename } = request.query
 
       // Проверка авторизации
       if (!checkBasicAuth(request)) {
@@ -80,6 +118,8 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
         return reply.type('text/plain').send('zip=no\nfile_limit=10000000')
       }
 
+      if (mode === 'import') return importFile(filename, reply)
+
       // type=sale&mode=query — выгрузка заказов
       if (type === 'sale' && mode === 'query') {
         try {
@@ -99,7 +139,7 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
   // POST /exchange/1c — загрузка и импорт
   app.post<{ Querystring: Exchange1CQueryString }>(
     '/exchange/1c',
-    {},
+    { bodyLimit: 10_000_000 },
     async (request: FastifyRequest<{ Querystring: Exchange1CQueryString }>, reply: FastifyReply) => {
       const { type, mode, filename } = request.query
 
@@ -111,58 +151,20 @@ export default fastifyPlugin(async (app: FastifyInstance) => {
       // mode=file — сохранение XML
       if (mode === 'file') {
         try {
-          const body = request.body as string | Buffer
-          const content = typeof body === 'string' ? body : body.toString('utf-8')
-
-          const safeFilename = filename ? filename.replace(/[^a-zA-Z0-9._-]/g, '_') : 'upload.xml'
-          exchange1cService.saveXmlFile(safeFilename, content)
+          const body = request.body
+          const content = typeof body === 'string' ? body : Buffer.isBuffer(body) ? body.toString('utf-8') : ''
+          exchange1cService.saveXmlFile(filename ?? '', content)
 
           return reply.type('text/plain').send('success')
         } catch (error) {
-          const msg = error instanceof Error ? error.message : String(error)
+          const msg = error instanceof ApiError && error.status < 500 ? error.message : 'File save failed'
           app.log.error({ error }, 'File save failed')
           return reply.type('text/plain').send(`failure\n${msg}`)
         }
       }
 
       // mode=import — применение загруженного XML
-      if (mode === 'import') {
-        try {
-          const body = request.body as string | Buffer
-          const content = typeof body === 'string' ? body : body.toString('utf-8')
-
-          const result = await exchange1cService.importCatalog(content)
-
-          await db.syncLog.create({
-            data: {
-              direction: 'import',
-              status: 'success',
-              itemsCount: result.imported,
-              errorText: result.skipped > 0 ? `${result.skipped} items skipped` : null,
-            },
-          })
-
-          return reply.type('text/plain').send('success')
-        } catch (error) {
-          const msg = error instanceof Error ? error.message : String(error)
-          app.log.error({ error }, 'Import failed')
-
-          try {
-            await db.syncLog.create({
-              data: {
-                direction: 'import',
-                status: 'failed',
-                itemsCount: 0,
-                errorText: msg,
-              },
-            })
-          } catch {
-            // игнорируем ошибки логирования
-          }
-
-          return reply.type('text/plain').send(`failure\n${msg}`)
-        }
-      }
+      if (mode === 'import') return importFile(filename, reply)
 
       // type=sale&mode=success
       if (type === 'sale' && mode === 'success') {

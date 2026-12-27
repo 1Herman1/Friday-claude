@@ -618,6 +618,8 @@ model CartItem {
 }
 
 model Order {
+  paymentCheckoutContext PaymentCheckoutContext?
+  paymentAttempt PaymentAttempt?
   id     String      @id @default(uuid())
   number String      @unique // PS-000123
   userId String
@@ -708,6 +710,28 @@ model CdekStatusEvent {
   @@unique([orderId, code, occurredAt])
   @@index([orderId, occurredAt])
   @@map("cdek_status_events")
+}
+
+/// Bound to the signed guest cart session, never email-only authorization.
+model PaymentCheckoutContext {
+  orderId String @id
+  guestHash String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  @@map("payment_checkout_contexts")
+}
+
+/// One attempt per order. Ambiguous failures reuse the immutable key/payload; no automatic replacement charge.
+model PaymentAttempt {
+  orderId String @id
+  key String @unique
+  startedAt DateTime
+  amount Int
+  shopId String
+  returnUrl String
+  providerId String? @unique
+  status String @default("unknown")
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  @@map("payment_attempts")
 }
 
 /// Снапшот позиции: цена и прайс фиксируются на строке, чтобы возврат считался

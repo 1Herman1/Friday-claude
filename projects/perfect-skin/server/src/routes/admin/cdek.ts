@@ -54,7 +54,18 @@ export async function cdekAdminRoutes(app: FastifyInstance, preHandlers: any[]) 
       if (force && request.user?.role !== 'super_admin') {
         throw new ApiError(403, 'FORBIDDEN', 'Передача без оплаты доступна только главному администратору')
       }
-      await requireSync().submit(request.params.id, 'manager', { allowUnpaid: force })
+      try {
+        await requireSync().submit(request.params.id, 'manager', { allowUnpaid: force })
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'CDEK_ALREADY_SUBMITTED') {
+          const existing = await adminOrderService.getOrder(request.params.id)
+          if (existing.deliveryMethod !== 'pickup' && existing.status !== 'cancelled' && existing.status !== 'delivered'
+            && existing.cdek.uuid && (existing.cdek.state === 'accepted' || existing.cdek.state === 'created')) {
+            return reply.code(200).send(existing)
+          }
+        }
+        throw error
+      }
       if (force) {
         request.log.warn({ orderId: request.params.id, actorId: request.user?.id }, 'СДЭК: заказ передан без оплаты')
       }

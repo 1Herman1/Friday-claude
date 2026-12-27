@@ -18,6 +18,8 @@ import cartRoutes from './routes/cart/index.js'
 import promoRoutes from './routes/promo/index.js'
 import deliveryRoutes from './routes/delivery/index.js'
 import ordersRoutes from './routes/orders/index.js'
+import { registerPaymentRoutes } from './routes/payments.js'
+import { paymentService } from './services/payment/runtime.js'
 import bonusRoutes from './routes/bonus/index.js'
 import authRoutes from './routes/auth/index.js'
 import postsRoutes from './routes/posts/index.js'
@@ -195,6 +197,7 @@ await app.register(cartRoutes)
 await app.register(deliveryRoutes)
 await app.register(promoRoutes)
 await app.register(ordersRoutes)
+registerPaymentRoutes(app, paymentService)
 await app.register(bonusRoutes)
 await app.register(authRoutes)
 await app.register(proRoutes)
