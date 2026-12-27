@@ -13,11 +13,14 @@ test('manager-expert: воронка, смена этапа, сохранени�
     await go(page,'funnel');
     await page.getByRole('button',{name:'Список в работе',exact:true}).click();
     card=cardFor(page,FIXTURE_ID);await expect(card).toHaveCount(1);
+    await card.locator('summary').first().click();await expect(card).toHaveAttribute('open','');
     await card.getByRole('combobox',{name:new RegExp('Этап закупки '+FIXTURE_ID)}).selectOption('pricing');
     await expect.poll(()=>qa.board.rows[0].triage.phase).toBe('pricing');
     await page.reload();await expect(page.locator('#page-load')).toBeEmpty();
     await page.getByRole('button',{name:'Список в работе',exact:true}).click();
-    await expect(cardFor(page,FIXTURE_ID).getByRole('combobox',{name:new RegExp('Этап закупки '+FIXTURE_ID)})).toHaveValue('pricing');
+    card=cardFor(page,FIXTURE_ID);await expect(card).toHaveCount(1);
+    await card.locator('summary').first().click();await expect(card).toHaveAttribute('open','');
+    await expect(card.getByRole('combobox',{name:new RegExp('Этап закупки '+FIXTURE_ID)})).toHaveValue('pricing');
   });
   await test.step('Архивирует и возвращает запись, не теряя исходные файлы',async()=>{
     card=cardFor(page,FIXTURE_ID);

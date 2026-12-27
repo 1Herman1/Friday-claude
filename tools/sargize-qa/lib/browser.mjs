@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import { expect,test as base } from 'playwright/test';
 import { mode,targetURL,isSafeRead,expectedItems,FIXTURE_ID,HASH } from './contract.mjs';
 import { freshBoard,procurement } from './fixtures.mjs';
@@ -8,6 +9,8 @@ export const test=base.extend({
   qa:async({context},use)=>{
     base.skip(!target,'BLOCKED: задайте SARGIZE_QA_TARGET_URL');
     const board=freshBoard(), violations=[];
+    // Optional bundled HTML is read locally only in fixture mode; no static fallback to a live server.
+    const htmlFixture=runMode==='fixture'&&env.SARGIZE_QA_DASHBOARD_HTML?readFileSync(env.SARGIZE_QA_DASHBOARD_HTML,'utf8'):null;
     const specimen=expectedItems(env);
     let workFailure=0,workTimeout=false,itemFailure=0;
     const setFailure=(status)=>{workFailure=status;};
@@ -22,6 +25,11 @@ export const test=base.extend({
       }
       if(url.origin!==target.origin) return route.abort('blockedbyclient');
       if(!url.pathname.startsWith('/api/')){
+        if(htmlFixture!==null){
+          if(method==='GET'&&url.pathname==='/')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:htmlFixture});
+          if(method==='GET'&&url.pathname==='/favicon.ico')return route.fulfill({status:204,body:''});
+          violations.push(method+' '+url.pathname);return route.abort('blockedbyclient');
+        }
         // Static QA target only, never proxy application mutations to a backend.
         if(!isSafeRead(method)){violations.push(method+' '+url.pathname);return route.abort('blockedbyclient');}
         return route.continue();
@@ -36,7 +44,7 @@ export const test=base.extend({
         if(p==='/api/procurement-items'){
           if(itemFailure)return reply(route,itemFailure,{error:'Моделируем сетевой отказ'});
           if(url.searchParams.get('id')===FIXTURE_ID&&url.searchParams.get('version')===HASH)return reply(route,200,procurement);
-          return reply(route,200,{schema:1,version:'',status:'no-originals',items:[],warnings:[]});
+          return reply(route,200,{schema:2,version:'',status:'no-originals',items:[],warnings:[]});
         }
         if(p.startsWith('/api/file/'))return route.fulfill({status:200,contentType:'text/plain',headers:{'content-disposition':'attachment; filename=fixture.txt'},body:'Synthetic QA fixture. No customer data.'});
       }

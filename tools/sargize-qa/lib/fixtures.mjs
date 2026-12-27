@@ -1,7 +1,7 @@
 import { FIXTURE_ID,UNKNOWN_ID,CLOSED_ID,APPROX_ID,FOREIGN_ID,HASH,HASH_CLOSED } from './contract.mjs';
 const future=()=>new Date(Date.now()+36*3600000).toISOString();
 const item=(qty,unit,price,total,charValue,line)=>({name:'Тестовое средство',code:'TEST',qty,unit,price,total,characteristics:[{name:'Фасовка',value:charValue,unit:'',source:{file:'Тестовая спецификация.txt',hash:HASH,line}}],sources:[{file:'Тестовая спецификация.txt',hash:HASH,line}]});
-export const procurement={schema:1,version:HASH,status:'extracted',items:[item(12,'шт',10000,120000,'500 мл',5),item(4,'шт',30000,120000,'5 л',8)],warnings:[]};
+export const procurement={schema:2,version:HASH,status:'extracted',items:[item(12,'шт',10000,120000,'500 мл',5),item(4,'шт',30000,120000,'5 л',8)],warnings:[]};
 function row(id,overrides={}){
   const base={reg:id,title:'Тестовая поставка',buyer:'Тестовый заказчик',source:'Тестовый источник',place:'Москва',group:'Услуги',amount:240000,currency:'RUB',deadline:future(),stage:'Приём заявок',assessment:'Кандидат',documentCheck:{status:'pending'},triage:{phase:'inbox',favorite:false,archive:''},history:[],log:[]};
   return {...base,...overrides};
