@@ -1,0 +1,16 @@
+{
+  "name": "sargize-qa-agents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "test:unit": "node --test lib/*.test.mjs",
+    "test:agents": "playwright init-agents --loop=codex",
+    "test:agents:claude": "playwright init-agents --loop=claude",
+    "report": "playwright show-report"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}
